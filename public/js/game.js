@@ -352,9 +352,19 @@
         const box = graph.getBoundingClientRect();
         go(Math.round(((e.clientX - box.left) / box.width) * moves.length));
       });
+      // النقلات اللي بتستاهل ترجع تشوفها
+      const KEY = ['brilliant', 'great', 'miss', 'mistake', 'blunder'];
+      const moments = moves.map((m, k) => ({ m, k })).filter(({ m }) => KEY.includes(m.review.grade));
+      const keyList = h('div', { class: 'moments' }, h('h2', {}, 'أهم اللحظات'),
+        moments.length ? moments.map(({ m, k }) => {
+          const g = Coach.GRADES[m.review.grade];
+          return h('button', { type: 'button', class: 'moment' + (cursor === k + 1 ? ' on' : ''), style: `--grade:${g.color}`, onclick: () => go(k + 1) },
+            h('b', {}, g.mark), h('bdi', { dir: 'ltr' }, `${Math.floor(k / 2) + 1}${k % 2 ? '...' : '.'} ${m.san}`), h('span', {}, `${g.label}، ${m.by === 'w' ? 'الأبيض' : 'الأسود'}`));
+        }) : h('p', {}, 'ما في أغلاط كبيرة ولا نقلات مذهلة بهالمباراة.'));
       return h('div', { class: 'summary' }, graph,
         h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'أبيض'), h('th', {}, 'الدقة'), h('th', {}, 'أسود'))),
-          h('tbody', {}, h('tr', { class: 'acc' }, h('td', {}, acc('w')), h('th', { scope: 'row' }, 'من 100'), h('td', {}, acc('b'))), rows)));
+          h('tbody', {}, h('tr', { class: 'acc' }, h('td', {}, acc('w')), h('th', { scope: 'row' }, 'من 100'), h('td', {}, acc('b'))), rows)),
+        keyList);
     }
 
     const restart = () => { options.moves = []; start(); };

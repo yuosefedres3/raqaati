@@ -78,7 +78,7 @@
           h('h1', {}, 'العب، واعرف ليش غلطت'),
           h('p', {}, 'إنت بتلعب ضد Stockfish، والمدرب بيقيّم كل نقلة من بريليانت لغلطة كبيرة وبيورجيك الأحسن. وإذا لسا مبتدئ، ابدأ من أول درس.'),
           h('div', { class: 'row' },
-            h('a', { class: 'btn primary big', href: '#play' }, Store.pref('current', null) ? 'كمّل مباراتك' : 'العب هلأ'),
+            h('a', { class: 'btn primary big', href: Store.pref('current', null) ? '#play-game' : '#play' }, Store.pref('current', null) ? 'كمّل مباراتك' : 'العب هلأ'),
             next ? h('a', { class: 'btn big', href: `#lesson-${next.id}` }, Store.done.size ? `كمّل: ${next.title}` : 'ابدأ أول درس') : null),
           h('p', { class: 'muted' }, h('a', { href: '#games' }, `تقييمك ${Rating.mine().value}`), '، ', h('a', { href: '#online' }, 'والعب مع صاحبك أونلاين'))),
         host),
@@ -222,6 +222,7 @@
   // ---------- اللعب والتحليل ----------
   let restored = null; // مباراة محفوظة من قبل تحديث الصفحة
   function playPage(id) {
+    if (!id && restored?.page !== location.hash) return Game.pick();
     const from = lessons.find((l) => l.id === id);
     const options = { mode: 'play' };
     if (from) Object.assign(options, { fen: from.fen, color: from.side || 'w', level: '6', title: from.title });

@@ -123,7 +123,7 @@
     // الساعة: كل نقلة بتحفظ الوقت الباقي لصاحبها
     let timeId = analysis || custom ? 'none' : online ? online.time : Store.pref('time', '10_0');
     let tc = Rating.parseTime(timeId), turnAt = Date.now(), ticked = -1;
-    let assisted = false, delta = null, openSetup = false;
+    let assisted = false, delta = null;
     const clocks = { w: h('span', { class: 'clock', dir: 'ltr', role: 'timer' }), b: h('span', { class: 'clock', dir: 'ltr', role: 'timer' }) };
     // المباراة ضد الروبوت بتنحفظ، حتى إذا طلعت من الصفحة ترجع تكمّلها
     const keeps = bot && !custom;
@@ -159,10 +159,8 @@
     const bar = evalBar();
     const topBar = h('div', { class: 'player' }), bottomBar = h('div', { class: 'player' });
     const result = h('div', { class: 'gameover', hidden: true, role: 'status' });
-    // على الموبايل الإعدادات تحت الرقعة، وهالزر بيوصلك إلها
-    const quick = btn('', () => panel.querySelector('.setup')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 'quick', { hidden: true });
     UI.main.replaceChildren(h('div', { class: 'stage with-eval game' }, bar.el,
-      h('div', { class: 'boardcol' }, quick, topBar, h('div', { class: 'boardwrap' }, host, result), bottomBar), panel));
+      h('div', { class: 'boardcol' }, topBar, h('div', { class: 'boardwrap' }, host, result), bottomBar), panel));
     if (online) { bar.el.hidden = true; bar.el.parentNode.classList.add('no-eval'); }
     const board = createBoard(host, onUserMove);
     const alive = (r) => UI.alive(token) && r === run;
@@ -566,29 +564,9 @@
         online && theirRematch && !rematch && h('p', { class: 'good' }, 'خصمك بدّو مباراة تانية.'),
         h('div', { class: 'row' }, btn('حلّل المباراة', review, 'btn primary'),
           online ? btn(rematch ? 'بانتظاره…' : 'مباراة تانية', offerRematch, 'btn', { disabled: rematch }) : btn('مباراة جديدة', restart)),
+        bot && !custom && h('a', { class: 'link', href: '#play' }, 'غيّر الخصم'),
         btn('شوف الرقعة', () => { closed = true; render(); }, 'link')));
     }
-
-    const segment = (label, value, list, onpick) => h('div', { class: 'field' }, h('span', {}, label),
-      h('div', { class: 'seg', role: 'group', 'aria-label': label }, list.map(([v, t]) => btn(t, () => onpick(v), '', { 'aria-pressed': String(v === value) }))));
-
-    function setup() {
-      if (!bot) return null;
-      const fresh = !moves.some((m) => m.by === color);
-      const current = LEVELS.find((l) => l.id === level);
-      const bots = h('div', { class: 'field' }, h('span', {}, `اختار خصمك (تقييمك ${Rating.mine().value})`),
-        h('div', { class: 'bots', role: 'group', 'aria-label': 'الخصم' }, LEVELS.map((l) =>
-          btn([h('span', { class: 'face', 'aria-hidden': 'true' }, root.pieceIcon(l.piece)), h('span', { class: 'bot-text' }, h('strong', {}, l.name), h('small', {}, l.about)), h('b', {}, l.elo)],
-            () => { level = l.id; Store.setPref('level', l.id); render(); }, 'bot', { 'aria-pressed': String(l.id === level) }))),
-        h('small', { class: 'muted' }, 'تقييمات الروبوتات تقريبية.'));
-      // تغيير الخصم أو الوقت بنص المباراة بيبلّش وحدة جديدة
-      if (!fresh) return null;
-      return h('div', { class: 'setup' }, bots,
-        !custom && segment('الوقت', timeId, Rating.TIMES, (v) => { timeId = v; tc = Rating.parseTime(v); Store.setPref('time', v); restart(); }),
-        !custom && segment('العب بـ', choice, [['w', 'الأبيض'], ['r', 'عشوائي'], ['b', 'الأسود']], (v) => { choice = v; Store.setPref('color', v); restart(); }),
-        coachSwitch());
-    }
-    const coachSwitch = () => h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: coach, onchange: (e) => { coach = e.target.checked; Store.setPref('coach', coach); render(); } }), h('span', {}, 'المدرب بيقيّم كل نقلة'));
 
     function moveList() {
       if (!moves.length) return null;
@@ -625,9 +603,6 @@
       player(bottomBar, flip ? 'b' : 'w', position);
       drawClocks();
       gameOver();
-      quick.hidden = !bot || custom || moves.some((m) => m.by === color);
-      if (!quick.hidden) fill(quick, h('span', {}, `ضد ${LEVELS.find((l) => l.id === level).name}، ${Rating.TIMES.find(([id]) => id === timeId)?.[1] || 'بلا وقت'}`), h('b', {}, 'غيّر'));
-
       // آخر تقييم لنقلتك، حتى بعد ما يرد الكمبيوتر
       let shown = current, shownReview = rv;
       let replyNote = null;
@@ -644,9 +619,9 @@
       const scroller = panel.querySelector('.feed');
       const keep = scroller ? scroller.scrollTop : 0;
       fill(panel,
-        h('h1', {}, options.title || (analysis ? 'لوحة التحليل' : 'العب ضد المحرك')),
+        h('div', { class: 'panel-head' }, h('h1', {}, options.title || (analysis ? 'لوحة التحليل' : `ضد ${LEVELS.find((l) => l.id === level).name}`)),
+          bot && !custom && h('a', { class: 'btn', href: '#play' }, 'غيّر الخصم')),
         h('div', { class: 'feed' },
-          setup(),
           retry && h('div', { class: 'offer retry', role: 'status' }, h('p', { class: retry.done ? 'good' : '' }, retry.message),
             h('div', { class: 'row' }, !retry.done && btn('ورجيني', () => { hint = retry.best; render(); }), btn(retry.done ? 'رجوع للمباراة' : 'إلغاء', stopRetry))),
           resumed && !over && h('p', { class: 'muted' }, 'كمّلنا مباراتك من وين ما وقفت.'),
@@ -673,7 +648,7 @@
             online && !over && moves.length > 1 && tool('draw', drawOffer === moves.length ? 'انعرض' : 'تعادل', offerDraw, { disabled: drawOffer === moves.length || !joined }),
             tool(Sound.on() ? 'sound' : 'mute', 'الصوت', () => { Sound.toggle(); Sound.play('move'); render(); }, { 'aria-pressed': String(Sound.on()) }),
             !analysis && !over && moves.length > 1 && tool('flag', resignArmed ? 'أكيد؟' : 'استسلم', resign),
-            tool('plus', analysis ? 'من الأول' : 'جديدة', online ? () => { location.hash = '#online'; } : restart))),
+            tool('plus', analysis ? 'من الأول' : 'جديدة', online ? () => { location.hash = '#online'; } : bot && !custom ? () => { location.hash = '#play'; } : restart))),
       );
       // سجل النقلات بيلحق النقلة الحالية بدون ما تتحرك الصفحة
       const feed = panel.querySelector('.feed');
@@ -687,5 +662,33 @@
     start();
   }
 
-  root.Game = { game, analyse, evalBar, LEVELS };
+  // شاشة الاختيار: الخصم والوقت واللون، وبعدها بتفوت على المباراة
+  function pick() {
+    let level = Store.pref('level', '2'), timeId = Store.pref('time', '10_0'), choice = Store.pref('color', 'w');
+    const host = h('div', { class: 'pickpage' });
+    const nameOf = (id) => (LEVELS.find((l) => l.id === id) || LEVELS[1]).name;
+    const segment = (label, value, list, onpick) => h('div', { class: 'field' }, h('span', {}, label),
+      h('div', { class: 'seg', role: 'group', 'aria-label': label }, list.map(([v, t]) => btn(t, () => onpick(v), '', { 'aria-pressed': String(v === value) }))));
+    function render() {
+      const saved = Store.pref('current', null);
+      fill(host,
+        h('h1', {}, 'اختار خصمك'),
+        saved && h('div', { class: 'offer resume' }, h('p', {}, `عندك مباراة ما خلصت ضد ${nameOf(saved.level)}.`), h('a', { class: 'btn primary', href: '#play-game' }, 'كمّلها')),
+        h('div', { class: 'pickgrid' },
+          h('div', { class: 'field' }, h('span', {}, `تقييمك ${Rating.mine().value}`),
+            h('div', { class: 'bots', role: 'group', 'aria-label': 'الخصم' }, LEVELS.map((l) =>
+              btn([h('span', { class: 'face', 'aria-hidden': 'true' }, root.pieceIcon(l.piece)), h('span', { class: 'bot-text' }, h('strong', {}, l.name), h('small', {}, l.about)), h('b', {}, l.elo)],
+                () => { level = l.id; Store.setPref('level', level); render(); }, 'bot', { 'aria-pressed': String(l.id === level) }))),
+            h('small', { class: 'muted' }, 'تقييمات الروبوتات تقريبية.')),
+          h('div', { class: 'panel options' },
+            segment('الوقت', timeId, Rating.TIMES, (v) => { timeId = v; Store.setPref('time', v); render(); }),
+            segment('العب بـ', choice, [['w', 'الأبيض'], ['r', 'عشوائي'], ['b', 'الأسود']], (v) => { choice = v; Store.setPref('color', v); render(); }),
+            h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: Store.pref('coach', true), onchange: (e) => Store.setPref('coach', e.target.checked) }), h('span', {}, 'المدرب بيقيّم كل نقلة')),
+            h('div', { class: 'startbar' }, btn(`ابدأ ضد ${nameOf(level)}`, () => { Store.setPref('current', null); location.hash = '#play-game'; }, 'btn primary big wide')))));
+    }
+    UI.main.replaceChildren(host);
+    render();
+  }
+
+  root.Game = { game, pick, analyse, evalBar, LEVELS };
 })(this);

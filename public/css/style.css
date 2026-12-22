@@ -355,7 +355,15 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); }
 .offer p { margin: 0; }
 .offer .row { margin: 0; flex: none; }
 .offer.retry { flex-wrap: wrap; }
-.quick { display: none; }
+
+/* ---------- اختيار الخصم ---------- */
+.pickpage { max-width: 940px; }
+.pickgrid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.pickgrid .options { display: grid; gap: 16px; position: sticky; top: 16px; }
+.resume { margin-bottom: 16px; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.panel-head h1 { margin: 0; }
+.panel-head .btn { flex: none; font-size: .85rem; }
 
 /* ---------- صفحة الأونلاين ---------- */
 .lobby { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; align-items: start; max-width: 900px; }
@@ -386,6 +394,7 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); }
 /* ---------- الموبايل والتابلت ---------- */
 .side .more, .dots3 { display: none; }
 @media (min-width: 1101px) { .stage:not(.game) .board { max-width: max(320px, calc(100vh - 190px)); margin-inline: auto; } }
+@media (max-width: 800px) { .pickgrid { grid-template-columns: minmax(0, 1fr); } .pickgrid .options { position: static; } }
 @media (max-width: 1100px) { .lobby { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) {
   .side { padding: max(6px, env(safe-area-inset-top)) 10px 6px; }
@@ -401,13 +410,13 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); }
   .side.open nav a, .side.open .more { flex: 0 0 calc(20% - 2px); }
   .side.open nav a.extra { order: -1; flex-basis: calc(33.33% - 2px); }
   main { padding: 10px 8px calc(84px + env(safe-area-inset-bottom)); }
-  .quick { display: flex; justify-content: space-between; align-items: center; gap: 8px; font: inherit; font-size: .9rem; background: var(--surface); color: var(--ink); border: 0; border-radius: 10px; padding: 8px 14px; min-height: 44px; cursor: pointer; }
-  .quick b { color: var(--accent-ink); }
-  .quick[hidden] { display: none; }
   .clock { font-size: 1.05rem; padding: 2px 8px; }
   .who strong { font-size: .92rem; }
   .taken .piece { margin-right: -8px; }
-  .setup { scroll-margin-top: 12px; }
+  .game .panel-head { display: none; }
+  .startbar { position: fixed; inset: auto 0 calc(64px + env(safe-area-inset-bottom)) 0; padding: 8px 10px; background: var(--bg); z-index: 15; }
+  .startbar .btn { width: 100%; }
+  .pickpage { padding-bottom: 72px; }
   .bot { min-height: 56px; }
   .btn.big { min-height: 52px; }
   .lobby .panel { padding: 14px; }

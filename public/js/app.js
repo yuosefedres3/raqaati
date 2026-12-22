@@ -12,7 +12,7 @@
     return { page: page || 'home', id: rest.join('-') };
   };
   const PAGES = [
-    ['home', 'الرئيسية', 'K'], ['play', 'العب', 'N'], ['online', 'أونلاين', 'R'], ['learn', 'تعلّم', 'P'], ['openings', 'الافتتاحيات', 'B'],
+    ['home', 'الرئيسية', 'K'], ['play', 'العب', 'N'], ['puzzles', 'ألغاز', 'Q'], ['online', 'أونلاين', 'R'], ['learn', 'تعلّم', 'P'], ['openings', 'الافتتاحيات', 'B'],
     ['analysis', 'حلّل', 'Q'], ['library', 'الموسوعة', 'R'], ['stories', 'قصص', 'Q'], ['news', 'الأخبار', 'P'], ['games', 'مبارياتي', 'R'],
   ];
   function drawNav() {
@@ -21,7 +21,7 @@
     // على الموبايل: أربع أقسام تحت، والباقي ورا «المزيد»
     const side = nav.closest('.side');
     side.classList.remove('open');
-    const TABS = ['home', 'play', 'online', 'learn'];
+    const TABS = ['play', 'puzzles', 'online', 'learn'];
     const more = btn([h('span', { class: 'dots3', 'aria-hidden': 'true' }, h('i', {}), h('i', {}), h('i', {})), h('span', {}, 'المزيد')],
       () => more.setAttribute('aria-expanded', String(side.classList.toggle('open'))), 'more' + (TABS.includes(active) ? '' : ' on'), { 'aria-expanded': 'false' });
     nav.replaceChildren(...PAGES.map(([id, title, piece]) => h('a', { href: '#' + id, class: TABS.includes(id) ? '' : 'extra', 'aria-current': active === id ? 'page' : null }, icon(piece), h('span', {}, title))), more);
@@ -406,7 +406,7 @@
     UI.view++;
     const { page, id } = parse();
     drawNav();
-    const pages = { home, learn, cat: () => category(id), lesson: () => lessonPage(id), play: () => playPage(id), analysis: () => analysisPage(id), openings: Pages.openings, library, online: () => Lobby(...id.split('-')), stories: storiesPage, story: () => storyPage(id), news: newsPage, games: gamesPage };
+    const pages = { home, learn, cat: () => category(id), lesson: () => lessonPage(id), play: () => playPage(id), analysis: () => analysisPage(id), openings: Pages.openings, library, online: () => Lobby(...id.split('-')), stories: storiesPage, story: () => storyPage(id), news: newsPage, games: gamesPage, puzzles: root.Puzzles };
     (pages[page] || home)();
     window.scrollTo(0, 0);
   }

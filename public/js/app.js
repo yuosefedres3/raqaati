@@ -21,7 +21,7 @@
     // على الموبايل: أربع أقسام تحت، والباقي ورا «المزيد»
     const side = nav.closest('.side');
     side.classList.remove('open');
-    const TABS = ['play', 'puzzles', 'online', 'learn'];
+    const TABS = ['home', 'play', 'puzzles', 'learn'];
     const more = btn([h('span', { class: 'dots3', 'aria-hidden': 'true' }, h('i', {}), h('i', {}), h('i', {})), h('span', {}, 'المزيد')],
       () => more.setAttribute('aria-expanded', String(side.classList.toggle('open'))), 'more' + (TABS.includes(active) ? '' : ' on'), { 'aria-expanded': 'false' });
     nav.replaceChildren(...PAGES.map(([id, title, piece]) => h('a', { href: '#' + id, class: TABS.includes(id) ? '' : 'extra', 'aria-current': active === id ? 'page' : null }, icon(piece), h('span', {}, title))), more);
@@ -36,6 +36,9 @@
   };
   const linkRow = (to, piece, title, text, end) => h('li', {}, h('a', { href: '#' + to },
     icon(piece), h('span', { class: 'row-text' }, h('strong', {}, title), h('span', {}, text)), end));
+  const chapters = () => h('ol', { class: 'rows chapters' }, CATEGORIES.map((c, i) => h('li', {}, h('a', { href: `#cat-${c.id}` },
+    h('b', { class: 'chapter', 'aria-hidden': 'true' }, '١٢٣٤٥٦٧٨٩'[i]),
+    h('span', { class: 'row-text' }, h('strong', {}, c.title), h('span', {}, c.lessons.slice(0, 2).map((l) => l.title).join('، '))), progress(c.lessons)))));
   const lessonList = (cat) => {
     const next = cat.lessons.find((l) => !Store.done.has(l.id));
     return h('ol', { class: 'lessons' }, cat.lessons.map((l, i) => {
@@ -72,26 +75,26 @@
     const next = lessons.find((l) => !Store.done.has(l.id));
     const playing = Store.pref('current', null);
     const host = h('div', { class: 'hero-board' });
+    const title = h('h1', {}, 'وضعية اليوم');
+    const status = h('p', { class: 'status', 'aria-live': 'polite' }, 'عم حمّل الوضعية…');
     const headlines = h('ul', { class: 'rows news-rows' });
     const section = (title, more, ...children) => h('section', { class: 'home-block' },
       h('header', {}, h('h2', {}, title), more && h('a', { href: '#' + more[0] }, more[1])), ...children);
     fill(main, h('div', { class: 'home' },
       h('section', { class: 'hero' },
-        h('div', { class: 'hero-text' },
-          h('h1', {}, 'العب، واعرف ليش غلطت'),
-          h('p', {}, 'المدرب بيقيّم كل نقلة، وبيورجيك الأحسن.'),
-          h('a', { class: 'btn primary big', href: playing ? '#play-game' : '#play' }, playing ? 'كمّل مباراتك' : 'العب هلأ'),
-          next && h('a', { class: 'quiet', href: `#lesson-${next.id}` }, Store.done.size ? `أو كمّل الدرس: ${next.title}` : 'أو ابدأ من أول درس')),
+        h('div', { class: 'hero-text' }, title, status,
+          h('div', { class: 'hero-actions' },
+            h('a', { class: 'btn primary big', href: playing ? '#play-game' : '#play' }, playing ? 'كمّل مباراتك' : 'العب مباراة'),
+            next && h('a', { class: 'quiet', href: `#lesson-${next.id}` }, Store.done.size ? `أو كمّل الدرس: ${next.title}` : 'أو ابدأ من أول درس'))),
         host),
-      section('شو بدك تعمل؟', null, h('ul', { class: 'rows' },
-        linkRow('puzzles', 'Q', 'ألغاز تكتيكية', 'لاقي النقلة اللي بتربح', h('b', {}, Store.pref('puzzles', {}).value || 800)),
+      section('الفهرس', ['learn', 'كل الدروس'], chapters()),
+      section('كمان', null, h('ul', { class: 'rows' },
         linkRow('online', 'R', 'العب مع صاحبك', 'رابط واحد وبتبلّشوا'),
+        linkRow('puzzles', 'Q', 'ألغاز تكتيكية', 'لاقي النقلة اللي بتربح', h('b', {}, Store.pref('puzzles', {}).value || 800)),
         linkRow('analysis', 'B', 'حلّل وضعية', 'حرّك القطع وشوف تقييم المحرك'),
         linkRow('games', 'K', 'مبارياتي', 'راجع أغلاطك ونقلاتك الحلوة', h('b', {}, Rating.mine().value)))),
-      section('طريق التعلّم', ['learn', 'كل الدروس'], h('ul', { class: 'rows' }, CATEGORIES.map((c) =>
-        linkRow(`cat-${c.id}`, CAT_ICON[c.id], c.title, c.lessons.slice(0, 2).map((l) => l.title).join('، '), progress(c.lessons))))),
       section('آخر الأخبار', ['news', 'كل الأخبار'], headlines)));
-    createBoard(host, () => {}).set(new Chess('r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3'), { last: ['f1', 'c4'], arrows: ['c4f7'] });
+    root.Puzzles.daily(host, title, status);
     loadNews().then((news) => {
       if (UI.alive(token)) fill(headlines, news.items.slice(0, 3).map((item) => h('li', {}, h('a', { href: '#news' }, h('span', { class: 'row-text' }, h('strong', {}, item.title), h('span', {}, item.tag || ''))))));
     }).catch(() => {});
@@ -102,7 +105,7 @@
     fill(main, h('div', { class: 'narrow' },
       h('header', { class: 'page-head' }, h('h1', {}, 'تعلّم'), h('p', {}, 'امشي بالترتيب، وتقدّمك بينحفظ لحاله.'),
         next && h('a', { class: 'btn primary big', href: `#lesson-${next.id}` }, `${Store.done.size ? 'كمّل' : 'ابدأ'}: ${next.title}`)),
-      h('ul', { class: 'rows' }, CATEGORIES.map((c) => linkRow(`cat-${c.id}`, CAT_ICON[c.id], c.title, c.lessons.slice(0, 2).map((l) => l.title).join('، '), progress(c.lessons))))));
+      chapters()));
   }
   function category(id) {
     const cat = CATEGORIES.find((c) => c.id === id) || CATEGORIES[0];
@@ -442,8 +445,10 @@
     const host = document.getElementById('settings');
     const apply = () => {
       document.documentElement.dataset.board = Store.pref('board', 'green');
-      const theme = Store.pref('theme', null);
-      if (theme) document.documentElement.dataset.theme = theme;
+      // بدون اختيار محفوظ منمشي على إعداد الجهاز
+      const theme = Store.pref('theme', null) || (root.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme === 'light' ? '#ecede6' : '#0f151c');
     };
     // مربعات صغيرة بألوان الرقعة الحقيقية بدل القائمة
     const boardSwatches = () => {
@@ -467,6 +472,7 @@
       return button;
     };
     apply();
+    root.matchMedia('(prefers-color-scheme: light)').addEventListener('change', apply);
     fill(host,
       boardSwatches(),
       themeButton());
@@ -485,6 +491,7 @@
   if (!root.claude && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
   async function boot(data) {
+    settings();
     if (data && data.page) { restored = data; history.replaceState(null, '', data.page); }
     try {
       const sprite = await (await fetch('assets/pieces.svg')).text();
@@ -493,7 +500,6 @@
       svg.setAttribute('aria-hidden', 'true');
       document.body.append(document.importNode(svg, true));
     } catch { /* بدون القطع منكمّل */ }
-    settings();
     Store.onChange(() => { drawNav(); });
     window.addEventListener('hashchange', route);
     document.querySelector('.skip').addEventListener('click', (e) => { e.preventDefault(); main.focus(); });

@@ -235,5 +235,56 @@
     load();
   }
 
+  // وضعية اليوم على الرئيسية: نفس اللغز لكل الناس طول اليوم، وما بيأثر على التقييم
+  async function daily(host, title, status) {
+    const { UI, Chess, Sound, createBoard } = root;
+    const token = UI.view;
+    let list = puzzles;
+    try {
+      if (!list) list = puzzles = await (await fetch('data/puzzles.json')).json();
+    } catch {
+      status.textContent = 'ما قدرت حمّل وضعية اليوم. حدّث الصفحة.';
+      return;
+    }
+    if (!UI.alive(token)) return;
+    const easy = list.filter((p) => p.rating <= 1200);
+    const now = new Date();
+    const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+    const puzzle = easy[(day * 37) % easy.length];
+    const chess = new Chess(puzzle.fen);
+    const side = chess.turn === 'w' ? 'b' : 'w';
+    let at = 0, last = [], solving = false;
+    const board = createBoard(host, onMove);
+    const show = () => board.set(chess, { flip: side === 'b', last, interactive: solving });
+    const say = (text, kind = '') => { status.textContent = text; status.className = 'status ' + kind; };
+    const reply = () => {
+      const m = chess.move(puzzle.moves[at++]);
+      last = [m.from, m.to];
+      solving = true;
+      show();
+    };
+    function onMove(input) {
+      const probe = new Chess(chess.fen());
+      const m = probe.move(input);
+      if (!m) return;
+      const mate = probe.result()?.type === 'mate';
+      if (m.uci !== puzzle.moves[at] && !mate) { Sound.play('tick'); return say('مش هاي. جرّب مرة تانية.', 'bad'); }
+      chess.move(input);
+      last = [m.from, m.to];
+      at++;
+      solving = false;
+      show();
+      if (mate || at >= puzzle.moves.length) { say('صح! حلّيت وضعية اليوم.', 'good'); return Sound.play('win'); }
+      say('صح، كمّل.', 'good');
+      setTimeout(() => { if (UI.alive(token)) reply(); }, 600);
+    }
+    const color = side === 'w' ? 'الأبيض' : 'الأسود';
+    title.textContent = puzzle.theme.startsWith('mate') ? `${color} بيلعب، وبيموّت` : `${color} بيلعب، وبيربح`;
+    say(`وضعية اليوم. ${GOALS[puzzle.theme] || 'لاقي النقلة.'}`);
+    show();
+    setTimeout(() => { if (UI.alive(token)) reply(); }, 700);
+  }
+
+  page.daily = daily;
   root.Puzzles = page;
 })(this);

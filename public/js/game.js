@@ -730,14 +730,15 @@
         h('div', { class: 'pickgrid' },
           h('div', { class: 'field' }, h('span', {}, `تقييمك ${Rating.mine().value}`),
             h('div', { class: 'bots', role: 'group', 'aria-label': 'الخصم' }, LEVELS.map((l) =>
-              btn([h('span', { class: 'face', 'aria-hidden': 'true' }, root.pieceIcon(l.piece)), h('span', { class: 'bot-text' }, h('strong', {}, l.name), h('small', {}, l.about)), h('b', {}, l.elo)],
+              btn([h('span', { class: 'face', 'data-bot': l.id, 'aria-hidden': 'true' }, root.pieceIcon(l.piece)), h('span', { class: 'bot-text' }, h('strong', {}, l.name), h('small', {}, l.about)), h('b', {}, l.elo)],
                 () => { level = l.id; Store.setPref('level', level); render(); }, 'bot', { 'aria-pressed': String(l.id === level) }))),
             h('small', { class: 'muted' }, 'تقييمات الروبوتات تقريبية.')),
           h('div', { class: 'panel options' },
-            segment('الوقت', timeId, Rating.TIMES, (v) => { timeId = v; Store.setPref('time', v); render(); }),
             segment('العب بـ', choice, [['w', 'الأبيض'], ['r', 'عشوائي'], ['b', 'الأسود']], (v) => { choice = v; Store.setPref('color', v); render(); }),
             h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: Store.pref('coach', true), onchange: (e) => Store.setPref('coach', e.target.checked) }), h('span', {}, 'المدرب بيقيّم كل نقلة')),
-            h('div', { class: 'startbar' }, btn(`ابدأ ضد ${nameOf(level)}`, () => { Store.setPref('current', null); location.hash = '#play-game'; }, 'btn primary big wide')))));
+            h('div', { class: 'startbar' },
+              segment('الوقت', timeId, Rating.TIMES, (v) => { timeId = v; Store.setPref('time', v); render(); }),
+              btn(`ابدأ ضد ${nameOf(level)}`, () => { Store.setPref('current', null); location.hash = '#play-game'; }, 'btn primary big wide')))));
     }
     UI.main.replaceChildren(host);
     render();

@@ -80,8 +80,13 @@
           h('div', { class: 'row' },
             h('a', { class: 'btn primary big', href: Store.pref('current', null) ? '#play-game' : '#play' }, Store.pref('current', null) ? 'كمّل مباراتك' : 'العب هلأ'),
             next ? h('a', { class: 'btn big', href: `#lesson-${next.id}` }, Store.done.size ? `كمّل: ${next.title}` : 'ابدأ أول درس') : null),
-          h('p', { class: 'muted' }, h('a', { href: '#games' }, `تقييمك ${Rating.mine().value}`), '، ', h('a', { href: '#online' }, 'والعب مع صاحبك أونلاين'))),
+          ),
         host),
+      h('div', { class: 'cards shortcuts' }, [
+        ['puzzles', 'Q', 'ألغاز تكتيكية', `تقييمك بالألغاز ${Store.pref('puzzles', {}).value || 800}`],
+        ['online', 'R', 'العب مع صاحبك', 'رابط واحد وبتبلّشوا'],
+        ['games', 'K', 'مبارياتي', `تقييمك ${Rating.mine().value}`],
+      ].map(([to, piece, title, text]) => h('a', { class: 'card', href: '#' + to }, icon(piece), h('strong', {}, title), h('span', {}, text)))),
       h('h2', {}, 'طريق التعلّم'), catCards(),
       h('h2', {}, 'آخر الأخبار'), headlines);
     createBoard(host, () => {}).set(new Chess('r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3'), { last: ['f1', 'c4'], arrows: ['c4f7'] });
@@ -204,7 +209,7 @@
           explain || (text && h('p', {}, text)),
           myTurn && h('p', { class: 'status' }, `دورك (${side === 'w' ? 'أبيض' : 'أسود'}).`),
           finished && trying && h('p', { class: 'good' }, assisted ? 'خلصت مع مساعدة. أعدها لحالك لتنحسب.' : 'ممتاز، خلّصت الدرس.')),
-        h('div', { class: 'row' },
+        h('div', { class: 'row lesson-nav' },
           !trying && btn('السابق', () => { goto(at - 1); render(); }, 'btn', { disabled: at === 0 || (at === 1 && !lesson.steps[0][0]) }),
           !trying && btn('التالي', () => { goto(at + 1); render(); }, 'btn primary', { disabled: finished }),
           myTurn && btn('ورجيني النقلة', () => { revealed = true; assisted = true; render(); }),

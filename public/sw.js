@@ -1,8 +1,8 @@
 // بدون نت: منجرّب الشبكة أول (حتى توصلك التحديثات)، وإذا ما في منرجع للنسخة المحفوظة
-const CACHE = 'raqaati-2';
+const CACHE = 'raqaati-3';
 const CORE = ['./', 'index.html', 'css/style.css', 'assets/pieces.svg', 'data/openings.json', 'data/stories.json', 'data/news.json', 'data/puzzles.json',
   'engine/stockfish-19-lite-single.js', 'engine/stockfish-19-lite-single.wasm',
-  ...['chess', 'explain', 'data', 'encyclopedia', 'engine', 'rating', 'board', 'store', 'sound', 'ui', 'online', 'game', 'openings', 'lobby', 'puzzles', 'app'].map((n) => `js/${n}.js`)];
+  ...['chess', 'explain', 'data', 'encyclopedia', 'engine', 'rating', 'mistakes', 'board', 'store', 'sound', 'ui', 'online', 'game', 'openings', 'lobby', 'puzzles', 'app'].map((n) => `js/${n}.js`)];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(CORE)).then(() => self.skipWaiting()));

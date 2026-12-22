@@ -204,6 +204,8 @@
         drop: Math.max(0, Coach.winChance(side * before.cp) - Coach.winChance(side * after.cp)),
         best: before.best,
       };
+      // غلطتك إنت (مش الخصم ولا تجارب التحليل) بتصير لغز
+      if (!custom && (m.real || (!analysis && m.by === color))) Mistakes.record({ fen: m.fen, played: m.uci, best: before.best, grade: g });
       return m.review;
     }
 
@@ -324,6 +326,7 @@
       loading = true;
       for (const s of (resumed ? stored.moves : options.moves) || []) {
         if (!push(s)) break;
+        if (options.mine && moves[moves.length - 1].by === color) moves[moves.length - 1].real = true;
         if (resumed) moves[moves.length - 1].left = stored.left[moves.length - 1];
       }
       loading = false;

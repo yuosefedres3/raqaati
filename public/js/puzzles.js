@@ -7,7 +7,7 @@
   const dayOf = (date) => `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
   let puzzles = null;
 
-  async function page() {
+  async function page(tab) {
     const { h, fill, btn, main } = root.UI;
     const { Store, Chess, Rating, Sound, createBoard } = root;
     const token = root.UI.view;
@@ -24,6 +24,7 @@
       if (!root.UI.alive(token)) return;
     }
 
+    if (tab === 'mine') return mistakesPage();
     const stats = () => Object.assign({}, START, Store.pref('puzzles', {}));
     const save = (patch) => Store.setPref('puzzles', Object.assign(stats(), patch));
     const host = h('div', {}), panel = h('div', { class: 'panel' });
@@ -143,6 +144,7 @@
       const playedToday = s.day === dayOf(new Date()) ? s.today : 0;
       fill(panel,
         h('h1', {}, 'ألغاز'),
+        tabs(false),
         h('div', { class: 'stats three' }, stat(s.value, 'تقييمك بالألغاز'), stat(s.streak, 'أيام ورا بعض'), stat(playedToday, 'حلّيت اليوم')),
         h('p', { class: 'turnline' }, `إنت ${side === 'w' ? 'الأبيض' : 'الأسود'}. ${GOALS[puzzle.theme] || 'لاقي النقلة اللي بتربح.'}`),
         h('p', { class: 'status' + (state === 'solved' ? ' good' : message.startsWith('مش') ? ' bad' : ''), 'aria-live': 'polite' }, message || (state === 'solve' ? 'دورك.' : '…')),
@@ -153,6 +155,82 @@
           ]),
         delta ? h('p', {}, 'تقييمك ', h('bdi', { dir: 'ltr', class: delta > 0 ? 'good' : 'bad' }, delta > 0 ? `+${delta}` : delta)) : null,
         done ? h('p', { class: 'muted' }, `${THEMES[puzzle.theme]}، صعوبة ${puzzle.rating}`) : null);
+    }
+    load();
+  }
+
+  function tabs(mine) {
+    const { h } = root.UI;
+    const waiting = root.Mistakes.due(root.Store.pref('mistakes', []), Date.now()).length;
+    const tab = (href, label, on) => h('a', { href, 'aria-current': on ? 'page' : null }, label);
+    return h('nav', { class: 'kinds', 'aria-label': 'نوع الألغاز' }, tab('#puzzles', 'عامة', !mine), tab('#puzzles-mine', waiting ? `من أغلاطك (${waiting})` : 'من أغلاطك', mine));
+  }
+
+  function mistakesPage() {
+    const { h, fill, btn, main } = root.UI;
+    const { Store, Chess, Mistakes, Sound, createBoard } = root;
+    const token = root.UI.view;
+    const all = () => Store.pref('mistakes', []);
+    if (!Mistakes.due(all(), Date.now()).length) {
+      const later = all().length;
+      fill(main, h('h1', {}, 'ألغاز'), tabs(true),
+        h('p', {}, later ? `خلّصت ألغازك لليوم. في ${later} رح يرجعولك بعدين.` : 'ما في أغلاط محفوظة لسا. العب مباراة وكبوس «حلّل المباراة»، وأغلاطك بتصير ألغاز هون.'),
+        h('a', { class: 'btn primary', href: '#play' }, 'العب مباراة'));
+      return;
+    }
+    const host = h('div', {}), panel = h('div', { class: 'panel' });
+    main.replaceChildren(h('div', { class: 'stage game puzzle' }, h('div', { class: 'boardcol' }, host), panel));
+    let item, chess, state, message, last, clean, hint;
+    const board = createBoard(host, onMove);
+
+    function load() {
+      item = Mistakes.due(all(), Date.now())[0];
+      if (!item) return page('mine');
+      chess = new Chess(item.fen);
+      state = 'solve'; message = ''; last = []; clean = true; hint = null;
+      render();
+    }
+    function close(text) {
+      Store.setPref('mistakes', Mistakes.answer(all(), item.id, clean, Date.now()));
+      state = 'done'; message = text; hint = null;
+      render();
+    }
+    function onMove(input) {
+      if (state !== 'solve') return;
+      const probe = new Chess(item.fen);
+      const m = probe.move(input);
+      if (!m) return;
+      if (m.uci !== item.best && probe.result()?.type !== 'mate') {
+        clean = false;
+        message = m.uci === item.played ? 'هاي نفس الغلطة اللي لعبتها. دوّر على أحسن منها.' : 'في أحسن منها. جرّب مرة تانية.';
+        Sound.play('tick');
+        return render();
+      }
+      chess.move(input);
+      last = [m.from, m.to];
+      close(clean ? 'صح! هيك كان لازم تلعب.' : 'صح. رح يرجعلك بكرا لتثبّتها.');
+      Sound.play('win');
+    }
+    function reveal() {
+      clean = false;
+      chess = new Chess(item.fen);
+      const m = chess.move({ from: item.best.slice(0, 2), to: item.best.slice(2, 4), promotion: item.best[4] });
+      last = m ? [m.from, m.to] : [];
+      close('هاي أحسن نقلة.');
+    }
+    function render() {
+      if (!root.UI.alive(token)) return;
+      const side = item.fen.split(' ')[1];
+      board.set(chess, { flip: side === 'b', last, arrows: hint ? [hint] : [], interactive: state === 'solve' });
+      fill(panel,
+        h('h1', {}, 'ألغاز'),
+        tabs(true),
+        h('p', { class: 'turnline' }, `من مباراتك: إنت ${side === 'w' ? 'الأبيض' : 'الأسود'} وهون غلطت. لاقي النقلة الأحسن.`),
+        h('p', { class: 'status' + (state === 'done' ? ' good' : message ? ' bad' : ''), 'aria-live': 'polite' }, message || 'دورك.'),
+        h('div', { class: 'row' }, state === 'done' ? btn('التالي', load, 'btn primary big wide') : [
+          btn('تلميح', () => { clean = false; hint = item.best.slice(0, 2).repeat(2); render(); }),
+          btn('ورجيني الحل', reveal),
+        ]));
     }
     load();
   }

@@ -86,5 +86,23 @@
     },
     pref(key, fallback) { return read('pref-' + key, fallback); },
     setPref(key, value) { write('pref-' + key, value); },
+    // نسخة احتياطية: كل شي محفوظ بهالمتصفح بملف واحد
+    exportData() {
+      const prefs = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k.startsWith('pref-') && !['pref-turn', 'pref-counted'].includes(k)) prefs[k.slice(5)] = read(k, null);
+      }
+      return { app: 'raqaati', version: 1, done: [...done], games, prefs };
+    },
+    importData(data) {
+      if (data?.app !== 'raqaati' || !Array.isArray(data.done) || !Array.isArray(data.games)) throw new Error('bad file');
+      data.done.filter((x) => typeof x === 'string').forEach((x) => done.add(x));
+      mergeGames(data.games.filter((g) => typeof g?.moves === 'string' && typeof g?.played_at === 'string'));
+      write('done', [...done]);
+      write('games', games);
+      for (const [k, v] of Object.entries(data.prefs || {})) write('pref-' + k, v);
+      if (mode === 'cloud') pushCloud();
+    },
   };
 })(this);

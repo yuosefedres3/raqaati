@@ -330,7 +330,6 @@
       h('h2', {}, 'الحقوق'),
       h('ul', {}, [
         ['القطع: Staunty من مشروع Lichess وتعديل cm-chessboard، رخصة CC BY-NC-SA 4.0 (غير تجارية)', 'https://github.com/shaack/cm-chessboard'],
-        ['الأصوات: مجموعة sfx من Enigmahack بمشروع Lichess، رخصة AGPL-3.0', 'https://github.com/lichess-org/lila/tree/master/public/sound/sfx'],
         ['المحرك: Stockfish.js، رخصة GPL-3.0', 'https://github.com/nmrugg/stockfish.js'],
         ['أسماء الافتتاحيات: lichess-org/chess-openings، رخصة CC0', 'https://github.com/lichess-org/chess-openings'],
       ].map(([text, url]) => h('li', {}, h('a', { href: url, target: '_blank', rel: 'noopener' }, text)))),

@@ -1,0 +1,331 @@
+(function (root) {
+  'use strict';
+  const { h, fill, btn, san, icon, main } = UI;
+  const nav = document.getElementById('nav');
+  const lessons = CATEGORIES.flatMap((c) => c.lessons.map((l) => Object.assign(l, { cat: c })));
+  const CAT_ICON = { basics: 'P', openings: 'N', tactics: 'B', middlegame: 'R', endgame: 'K' };
+
+  // ---------- التنقّل ----------
+  // الروابط بشكل #page أو #page-id حتى تشتغل جوا الرابط المنشور
+  const parse = () => {
+    const [page, ...rest] = location.hash.slice(1).split('-');
+    return { page: page || 'home', id: rest.join('-') };
+  };
+  const PAGES = [
+    ['home', 'الرئيسية', 'K'], ['play', 'العب', 'N'], ['learn', 'تعلّم', 'P'], ['openings', 'الافتتاحيات', 'B'],
+    ['analysis', 'حلّل', 'Q'], ['library', 'الموسوعة', 'R'], ['news', 'الأخبار', 'P'], ['games', 'مبارياتي', 'R'],
+  ];
+  function drawNav() {
+    const { page } = parse();
+    const active = page === 'lesson' || page === 'cat' ? 'learn' : page;
+    nav.replaceChildren(...PAGES.map(([id, title, piece]) => h('a', { href: '#' + id, 'aria-current': active === id ? 'page' : null }, icon(piece), h('span', {}, title))));
+  }
+
+  // ---------- الرئيسية والدروس ----------
+  const progress = (list) => {
+    const count = list.filter((l) => Store.done.has(l.id)).length;
+    return h('div', { class: 'progress' }, h('progress', { value: count, max: list.length, 'aria-label': 'الدروس المخلّصة' }), h('small', {}, `${count} من ${list.length}`));
+  };
+  const catCards = () => h('div', { class: 'cards' }, CATEGORIES.map((c) => h('a', { class: 'card', href: `#cat-${c.id}` },
+    icon(CAT_ICON[c.id]), h('strong', {}, c.title), h('span', {}, c.lessons.slice(0, 3).map((l) => l.title).join('، ')), progress(c.lessons))));
+  const lessonList = (cat) => h('ol', { class: 'lessons' }, cat.lessons.map((l) => h('li', {},
+    h('a', { href: `#lesson-${l.id}`, class: Store.done.has(l.id) ? 'done' : '' },
+      h('strong', {}, l.title), h('span', {}, l.summary), Store.done.has(l.id) ? h('em', {}, '✓ خلّصته') : null))));
+
+  // الأخبار من قاعدة البيانات (بتتحدّث يومياً)، وإذا مش متاحة من الملف
+  async function storedNews() {
+    if (!root.claude?.use) return null;
+    const read = async () => {
+      const db = await root.claude.use('db');
+      const snap = db && await db.doc('news/latest').get();
+      const news = snap && snap.exists ? snap.data() : null;
+      return news && Array.isArray(news.items) && news.items.length && news.items.every((n) => n && typeof n.url === 'string') ? news : null;
+    };
+    return Promise.race([read().catch(() => null), new Promise((done) => setTimeout(done, 4000, null))]);
+  }
+  async function loadNews() {
+    const stored = await storedNews();
+    if (stored) return stored;
+    const res = await fetch('data/news.json');
+    if (!res.ok) throw new Error(res.status);
+    return res.json();
+  }
+  const newsCard = (n) => h('article', { class: 'news' }, h('small', {}, n.tag), h('h3', {}, n.title), h('p', {}, n.body),
+    n.url.startsWith('https://') ? h('a', { href: n.url, target: '_blank', rel: 'noopener' }, `المصدر: ${n.source}`) : null);
+
+  function home() {
+    const token = UI.view;
+    const next = lessons.find((l) => !Store.done.has(l.id));
+    const host = h('div', {});
+    const headlines = h('div', { class: 'cards' });
+    fill(main,
+      h('section', { class: 'hero' },
+        h('div', {},
+          h('h1', {}, 'العب، واعرف ليش غلطت'),
+          h('p', {}, 'إنت بتلعب ضد Stockfish، والمدرب بيقيّم كل نقلة من بريليانت لغلطة كبيرة وبيورجيك الأحسن. وإذا لسا مبتدئ، ابدأ من أول درس.'),
+          h('div', { class: 'row' },
+            h('a', { class: 'btn primary big', href: '#play' }, 'العب هلأ'),
+            next ? h('a', { class: 'btn big', href: `#lesson-${next.id}` }, Store.done.size ? `كمّل: ${next.title}` : 'ابدأ أول درس') : null)),
+        host),
+      h('h2', {}, 'طريق التعلّم'), catCards(),
+      h('h2', {}, 'آخر الأخبار'), headlines);
+    createBoard(host, () => {}).set(new Chess('r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3'), { last: ['f1', 'c4'], arrows: ['c4f7'] });
+    loadNews().then((news) => { if (UI.alive(token)) fill(headlines, news.items.slice(0, 3).map(newsCard)); }).catch(() => {});
+  }
+
+  function learn() {
+    fill(main, h('h1', {}, 'تعلّم'), h('p', { class: 'muted' }, 'ابدأ من الأساسيات وامشي بالترتيب. تقدّمك بينحفظ لحاله.'), catCards(),
+      CATEGORIES.map((c) => h('section', {}, h('h2', {}, c.title), lessonList(c))));
+  }
+  function category(id) {
+    const cat = CATEGORIES.find((c) => c.id === id) || CATEGORIES[0];
+    fill(main, h('h1', {}, cat.title), progress(cat.lessons), lessonList(cat));
+  }
+
+  // ---------- صفحة الدرس ----------
+  function lessonPage(id) {
+    const lesson = lessons.find((l) => l.id === id);
+    if (!lesson) return learn();
+    const token = UI.view;
+    const side = lesson.side || 'w';
+    const hasMoves = lesson.steps.some((s) => s[0]);
+    let trying = !!lesson.puzzle, at, chess, previous, message, revealed, assisted, timer;
+
+    const host = h('div', {});
+    const panel = h('div', { class: 'panel' });
+    const siblings = lesson.cat.lessons, i = siblings.indexOf(lesson);
+    main.replaceChildren(h('div', { class: 'stage' }, host, panel));
+    const board = createBoard(host, onMove);
+
+    // at = عدد الخطوات اللي انعرضت
+    function goto(n) {
+      clearTimeout(timer);
+      chess = new Chess(lesson.fen);
+      previous = null;
+      for (const [s] of lesson.steps.slice(0, n)) {
+        if (!s) continue;
+        const fen = chess.fen();
+        const m = chess.move(s);
+        previous = { fen, uci: m.uci, from: m.from, to: m.to, san: m.san };
+      }
+      at = n;
+      message = null;
+      revealed = false;
+    }
+    function reset() {
+      assisted = false;
+      goto(trying || lesson.steps[0][0] ? 0 : 1);
+      render();
+      autoplay();
+    }
+    // بوضع التجربة: الكمبيوتر بيلعب نقلات الطرف التاني والخطوات النصية
+    function autoplay() {
+      if (!trying || at >= lesson.steps.length) return;
+      if (lesson.steps[at][0] && chess.turn === side) return;
+      timer = setTimeout(() => { if (!UI.alive(token)) return; goto(at + 1); render(); autoplay(); }, 750);
+    }
+    function onMove(input) {
+      const expected = lesson.steps[at][0];
+      const played = chess.find(input);
+      if (!played || chess.san(played) !== expected) {
+        message = { bad: true, text: 'مش هاي النقلة. فكّر كمان مرة.' };
+        return render();
+      }
+      goto(at + 1);
+      message = { bad: false, text: 'صح!' };
+      render();
+      autoplay();
+    }
+
+    function render() {
+      if (!UI.alive(token)) return;
+      const finished = at >= lesson.steps.length;
+      const current = lesson.steps[at - 1];
+      const nextStep = lesson.steps[at];
+      const myTurn = trying && !finished && nextStep[0] && chess.turn === side;
+      const movedNow = current && current[0] ? previous : null;
+      let arrows = (!trying && current && current[2]) || [];
+      if (revealed && nextStep) {
+        const m = chess.find(nextStep[0]);
+        arrows = [Chess.squareName(m.from) + Chess.squareName(m.to)];
+      }
+      if (trying && current && chess.turn === side && current[2]) arrows = arrows.concat(current[2]);
+      if (finished && (!trying || !assisted)) Store.markDone(lesson.id);
+      const brilliant = movedNow && lesson.puzzle && movedNow.fen.split(' ')[1] === side && Coach.isSacrifice(movedNow.fen, movedNow.uci);
+      board.set(chess, {
+        flip: side === 'b',
+        last: previous ? [previous.from, previous.to] : [],
+        arrows,
+        interactive: !!myTurn,
+        badge: brilliant ? Object.assign({ square: movedNow.to }, Coach.GRADES.brilliant) : null,
+      });
+
+      let text = current ? current[1] : '';
+      if (!text && trying && !previous) text = lesson.puzzle ? lesson.hint : `إنت ${side === 'w' ? 'الأبيض' : 'الأسود'}. العب نقلات الافتتاحية من ذاكرتك.`;
+      const explain = movedNow && h('div', { class: 'coach', style: brilliant ? `--grade:${Coach.GRADES.brilliant.color}` : null },
+        h('p', { class: 'grade' }, brilliant ? h('b', {}, '!! ') : null, san(movedNow.san), ' ', Coach.describe(movedNow.fen, movedNow.uci), brilliant ? ' (بريليانت)' : ''),
+        text ? h('p', {}, text) : null,
+        Coach.ideas(movedNow.fen, movedNow.uci).map((x) => h('p', { class: 'muted' }, x)));
+
+      let ply = 0;
+      const startsBlack = lesson.fen && lesson.fen.split(' ')[1] === 'b';
+      const list = h('p', { class: 'moves', dir: 'ltr' }, lesson.steps.map((s, k) => {
+        if (!s[0]) return null;
+        const n = ply++ + (startsBlack ? 1 : 0);
+        if (trying && k >= at) return null;
+        return [n % 2 === 0 ? h('span', { class: 'num' }, `${n / 2 + 1}.`) : null,
+          h('button', { type: 'button', class: 'chip' + (k === at - 1 ? ' on' : ''), onclick: () => { trying = false; goto(k + 1); render(); } }, s[0])];
+      }));
+
+      fill(panel,
+        h('p', { class: 'crumb' }, h('a', { href: `#cat-${lesson.cat.id}` }, lesson.cat.title)),
+        h('h1', {}, lesson.title),
+        h('p', { class: 'muted' }, lesson.summary),
+        hasMoves && !lesson.puzzle && h('div', { class: 'tabs', role: 'group', 'aria-label': 'طريقة الدرس' },
+          btn('الشرح', () => { trying = false; reset(); }, 'tab', { 'aria-pressed': String(!trying) }),
+          btn('جرّب بنفسك', () => { trying = true; reset(); }, 'tab', { 'aria-pressed': String(trying) })),
+        h('div', { class: 'say', 'aria-live': 'polite' },
+          message && h('p', { class: message.bad ? 'bad' : 'good' }, message.text),
+          explain || (text && h('p', {}, text)),
+          myTurn && h('p', { class: 'status' }, `دورك (${side === 'w' ? 'أبيض' : 'أسود'}).`),
+          finished && trying && h('p', { class: 'good' }, assisted ? 'خلصت مع مساعدة. أعدها لحالك لتنحسب.' : 'ممتاز، خلّصت الدرس.')),
+        h('div', { class: 'row' },
+          !trying && btn('السابق', () => { goto(at - 1); render(); }, 'btn', { disabled: at === 0 || (at === 1 && !lesson.steps[0][0]) }),
+          !trying && btn('التالي', () => { goto(at + 1); render(); }, 'btn primary', { disabled: finished }),
+          myTurn && btn('ورجيني النقلة', () => { revealed = true; assisted = true; render(); }),
+          btn('من الأول', reset),
+          lesson.vs && h('a', { class: 'btn', href: `#play-${lesson.id}` }, 'العبها ضد الكمبيوتر')),
+        list,
+        h('div', { class: 'row between' },
+          siblings[i - 1] ? h('a', { href: `#lesson-${siblings[i - 1].id}` }, `السابق: ${siblings[i - 1].title}`) : h('span', {}),
+          siblings[i + 1] ? h('a', { href: `#lesson-${siblings[i + 1].id}` }, `الدرس الجاي: ${siblings[i + 1].title}`) : null),
+      );
+    }
+    reset();
+  }
+
+  // ---------- اللعب والتحليل ----------
+  let restored = null; // مباراة محفوظة من قبل تحديث الصفحة
+  function playPage(id) {
+    const from = lessons.find((l) => l.id === id);
+    const options = { mode: 'play' };
+    if (from) Object.assign(options, { fen: from.fen, color: from.side || 'w', level: '6', title: from.title });
+    if (id === 'line') Object.assign(options, { moves: Pages.currentLine(), title: 'كمّل الافتتاحية' });
+    if (restored && restored.page === location.hash) Object.assign(options, { moves: restored.moves, color: restored.color, level: restored.level });
+    restored = null;
+    Game.game(options);
+  }
+  function analysisPage(id) {
+    const saved = id && Store.games.find((g) => String(Date.parse(g.played_at)) === id);
+    Game.game(saved ? { mode: 'analysis', moves: saved.moves.split(' '), color: saved.color, title: 'تحليل مباراتك' } : { mode: 'analysis', color: 'w' });
+  }
+
+  // ---------- الموسوعة والأخبار والمباريات ----------
+  function library() {
+    fill(main,
+      h('h1', {}, 'الموسوعة'),
+      h('div', { class: 'cards' },
+        h('a', { class: 'card', href: '#openings' }, icon('B'), h('strong', {}, 'كل الافتتاحيات'), h('span', {}, 'أكتر من 3800 خط بأسمائهم')),
+        h('a', { class: 'card', href: '#lesson-notation' }, icon('P'), h('strong', {}, 'كيف تقرا النقلات'), h('span', {}, 'الرموز والمربعات')),
+        h('a', { class: 'card', href: '#cat-endgame' }, icon('K'), h('strong', {}, 'النهايات'), h('span', {}, 'المات، لوسينا، فيليدور'))),
+      h('h2', {}, 'قاموس المصطلحات'),
+      h('dl', { class: 'glossary' }, GLOSSARY.map(([term, meaning]) => h('div', {}, h('dt', {}, term), h('dd', {}, meaning)))),
+      h('h2', {}, 'أبطال العالم'),
+      h('ol', { class: 'champions' }, CHAMPIONS.slice().reverse().map(([year, name, country, note]) => h('li', {},
+        h('b', {}, year), h('strong', {}, name), h('span', {}, `${country}. ${note}`)))),
+      h('h2', {}, 'الحقوق'),
+      h('ul', {}, [
+        ['القطع: Staunty من مشروع Lichess وتعديل cm-chessboard، رخصة CC BY-NC-SA 4.0 (غير تجارية)', 'https://github.com/shaack/cm-chessboard'],
+        ['المحرك: Stockfish.js، رخصة GPL-3.0', 'https://github.com/nmrugg/stockfish.js'],
+        ['أسماء الافتتاحيات: lichess-org/chess-openings، رخصة CC0', 'https://github.com/lichess-org/chess-openings'],
+      ].map(([text, url]) => h('li', {}, h('a', { href: url, target: '_blank', rel: 'noopener' }, text)))),
+    );
+  }
+
+  function newsPage() {
+    const token = UI.view;
+    fill(main, h('h1', {}, 'الأخبار'), h('p', {}, 'عم حمّل…'));
+    loadNews().then((news) => {
+      if (!UI.alive(token)) return;
+      fill(main, h('h1', {}, 'الأخبار'),
+        h('p', { class: 'muted' }, `آخر تحديث: ${new Date(news.updated).toLocaleDateString('ar', { day: 'numeric', month: 'long', year: 'numeric' })}.`),
+        h('div', { class: 'cards' }, news.items.map(newsCard)));
+    }).catch(() => { if (UI.alive(token)) fill(main, h('h1', {}, 'الأخبار'), h('p', { class: 'bad' }, 'ما قدرت حمّل الأخبار. حدّث الصفحة.')); });
+  }
+
+  function gamesPage() {
+    const results = { win: 'ربح', loss: 'خسارة', draw: 'تعادل' };
+    fill(main, h('h1', {}, 'مبارياتي'),
+      Store.games.length ? h('ul', { class: 'games' }, Store.games.map((g) => h('li', {},
+        h('strong', { class: g.result }, results[g.result]),
+        h('span', {}, `${Game.LEVELS.find((l) => l.id === g.level)?.name || ''}، ${g.color === 'w' ? 'أبيض' : 'أسود'}، ${new Date(g.played_at).toLocaleDateString('ar')}`),
+        h('bdi', { dir: 'ltr' }, g.moves),
+        h('a', { class: 'btn', href: `#analysis-${Date.parse(g.played_at)}` }, 'حلّلها'))))
+        : h('p', {}, 'لسا ما خلّصت أي مباراة. ', h('a', { href: '#play' }, 'العب وحدة هلأ')),
+      h('p', { class: 'muted' }, { cloud: 'محفوظة بحسابك أونلاين.', server: 'محفوظة بقاعدة البيانات على جهازك.', browser: 'محفوظة بهالمتصفح بس.' }[Store.mode]));
+  }
+
+  // ---------- الإعدادات: لون الرقعة والمظهر ----------
+  function settings() {
+    const host = document.getElementById('settings');
+    const apply = () => {
+      document.documentElement.dataset.board = Store.pref('board', 'green');
+      const theme = Store.pref('theme', null);
+      if (theme) document.documentElement.dataset.theme = theme;
+    };
+    // مربعات صغيرة بألوان الرقعة الحقيقية بدل القائمة
+    const boardSwatches = () => {
+      const current = () => Store.pref('board', 'green');
+      const buttons = [['green', 'أخضر'], ['wood', 'خشبي'], ['blue', 'أزرق'], ['purple', 'بنفسجي']].map(([id, name]) =>
+        btn('', () => {
+          Store.setPref('board', id);
+          apply();
+          buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+        }, 'swatch', { 'data-id': id, title: name, 'aria-label': `رقعة ${name}`, 'aria-pressed': String(current() === id) }));
+      return h('div', { class: 'swatches', role: 'group', 'aria-label': 'لون الرقعة' }, buttons);
+    };
+    // زر واحد بيقلب بين الغامق والفاتح، ومكتوب عليه المظهر اللي رح ينقلك إله
+    const themeButton = () => {
+      const name = () => (document.documentElement.dataset.theme === 'light' ? 'مظهر غامق' : 'مظهر فاتح');
+      const button = btn(name(), () => {
+        Store.setPref('theme', document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+        apply();
+        button.textContent = name();
+      });
+      return button;
+    };
+    apply();
+    fill(host,
+      boardSwatches(),
+      themeButton());
+  }
+
+  function route() {
+    UI.view++;
+    const { page, id } = parse();
+    drawNav();
+    const pages = { home, learn, cat: () => category(id), lesson: () => lessonPage(id), play: () => playPage(id), analysis: () => analysisPage(id), openings: Pages.openings, library, news: newsPage, games: gamesPage };
+    (pages[page] || home)();
+    window.scrollTo(0, 0);
+  }
+
+  async function boot(data) {
+    if (data && data.page) { restored = data; history.replaceState(null, '', data.page); }
+    try {
+      const sprite = await (await fetch('assets/pieces.svg')).text();
+      const svg = new DOMParser().parseFromString(sprite, 'image/svg+xml').documentElement;
+      svg.setAttribute('class', 'sprite');
+      svg.setAttribute('aria-hidden', 'true');
+      document.body.append(document.importNode(svg, true));
+    } catch { /* بدون القطع منكمّل */ }
+    settings();
+    Store.onChange(() => { drawNav(); });
+    window.addEventListener('hashchange', route);
+    document.querySelector('.skip').addEventListener('click', (e) => { e.preventDefault(); main.focus(); });
+    route();
+    Store.connect();
+  }
+
+  if (root.claude?.hot?.ready) root.claude.hot.ready(boot);
+  else boot(root.claude?.hot?.data);
+})(this);

@@ -476,39 +476,80 @@
     };
     document.addEventListener('keydown', onKey);
 
+    // تقرير المباراة: دقة كل لاعب، منحنى التقييم، توزيع النقلات، وأهم اللحظات
     function summary() {
       if (!moves.length || moves.some((m) => !m.review)) return null;
+      const SVG = 'http://www.w3.org/2000/svg';
       const by = (c) => moves.filter((m) => m.by === c);
-      const acc = (c) => Coach.accuracy(by(c).map((m) => m.review.drop)) ?? '-';
-      const rows = Object.entries(Coach.GRADES).map(([key, g]) => {
-        const w = by('w').filter((m) => m.review.grade === key).length, b = by('b').filter((m) => m.review.grade === key).length;
-        return w + b ? h('tr', { style: `--grade:${g.color}` }, h('td', {}, w), h('th', { scope: 'row' }, h('b', {}, g.mark), ` ${g.label}`), h('td', {}, b)) : null;
-      });
+      const nameOf = (c) => {
+        if (analysis) return c === 'w' ? 'الأبيض' : 'الأسود';
+        if (c === color) return Store.pref('name', '') || 'إنت';
+        return online ? rival.name || 'صاحبك' : LEVELS.find((l) => l.id === level).name;
+      };
+      // الانتقال لنقلة، وعلى الموبايل منطلع للرقعة حتى تشوفها
+      const show = (k) => {
+        go(k + 1);
+        if (root.innerWidth <= 600) host.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      };
+      const score = (c) => {
+        const acc = Coach.accuracy(by(c).map((m) => m.review.drop));
+        const tone = acc == null ? 'var(--muted)' : acc >= 85 ? '#4caf50' : acc >= 65 ? '#f0b52e' : '#e0662f';
+        return h('div', { class: 'score' },
+          h('div', { class: 'ring', style: `--p:${acc ?? 0};--tone:${tone}` }, h('b', {}, acc ?? '-')),
+          h('strong', {}, h('i', { class: 'side-dot ' + c, 'aria-hidden': 'true' }), nameOf(c)),
+          h('small', {}, 'الدقة من 100'));
+      };
+
       const points = [0.5].concat(moves.map((m) => { const s = cache.get(m.after); return s ? Coach.winChance(s.cp) : 0.5; }));
-      const graph = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      graph.setAttribute('viewBox', `0 0 ${points.length - 1} 1`);
+      const n = moves.length;
+      const graph = document.createElementNS(SVG, 'svg');
+      graph.setAttribute('viewBox', `0 0 ${n} 1`);
       graph.setAttribute('preserveAspectRatio', 'none');
-      graph.setAttribute('class', 'graph');
-      const area = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-      area.setAttribute('points', `0,1 ${points.map((p, i) => `${i},${1 - p}`).join(' ')} ${points.length - 1},1`);
+      const area = document.createElementNS(SVG, 'polygon');
+      area.setAttribute('points', `0,1 ${points.map((p, k) => `${k},${1 - p}`).join(' ')} ${n},1`);
       graph.append(area);
       graph.addEventListener('click', (e) => {
         const box = graph.getBoundingClientRect();
-        go(Math.round(((e.clientX - box.left) / box.width) * moves.length));
+        go(Math.round(((e.clientX - box.left) / box.width) * n));
       });
-      // النقلات اللي بتستاهل ترجع تشوفها
       const KEY = ['brilliant', 'great', 'miss', 'mistake', 'blunder'];
       const moments = moves.map((m, k) => ({ m, k })).filter(({ m }) => KEY.includes(m.review.grade));
-      const keyList = h('div', { class: 'moments' }, h('h2', {}, 'أهم اللحظات'),
-        moments.length ? moments.map(({ m, k }) => {
-          const g = Coach.GRADES[m.review.grade];
-          return h('button', { type: 'button', class: 'moment' + (cursor === k + 1 ? ' on' : ''), style: `--grade:${g.color}`, onclick: () => go(k + 1) },
-            h('b', {}, g.mark), h('bdi', { dir: 'ltr' }, `${Math.floor(k / 2) + 1}${k % 2 ? '...' : '.'} ${m.san}`), h('span', {}, `${g.label}، ${m.by === 'w' ? 'الأبيض' : 'الأسود'}`));
-        }) : h('p', {}, 'ما في أغلاط كبيرة ولا نقلات مذهلة بهالمباراة.'));
-      return h('div', { class: 'summary' }, graph,
-        h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'أبيض'), h('th', {}, 'الدقة'), h('th', {}, 'أسود'))),
-          h('tbody', {}, h('tr', { class: 'acc' }, h('td', {}, acc('w')), h('th', { scope: 'row' }, 'من 100'), h('td', {}, acc('b'))), rows)),
-        keyList);
+      const title = (m, k) => `${Math.floor(k / 2) + 1}${k % 2 ? '...' : '.'} ${m.san}`;
+      const chart = h('div', { class: 'chart', dir: 'ltr' }, graph,
+        h('i', { class: 'now', style: `left:${(cursor / n) * 100}%` }),
+        moments.map(({ m, k }) => h('button', {
+          type: 'button', class: 'dot', 'aria-label': `${title(m, k)}، ${Coach.GRADES[m.review.grade].label}`,
+          style: `--grade:${Coach.GRADES[m.review.grade].color};left:${((k + 1) / n) * 100}%;top:${(1 - points[k + 1]) * 100}%`, onclick: () => show(k),
+        })));
+
+      // كبسة على العدد بتاخدك على النقلة الجاية من هالنوع
+      const count = (c, key) => {
+        const list = moves.map((m, k) => ({ m, k })).filter(({ m }) => m.by === c && m.review.grade === key);
+        const next = list.find(({ k }) => k >= cursor) || list[0];
+        return h('button', { type: 'button', class: 'count', disabled: !list.length, onclick: () => show(next.k) }, list.length);
+      };
+      const breakdown = h('div', { class: 'breakdown' }, Object.entries(Coach.GRADES)
+        .filter(([key]) => moves.some((m) => m.review.grade === key))
+        .map(([key, g]) => h('div', { class: 'kind', style: `--grade:${g.color}` },
+          count('w', key), h('span', {}, h('b', { class: 'mark' }, g.mark), g.label), count('b', key))));
+
+      const better = (m) => {
+        if (!['miss', 'mistake', 'blunder'].includes(m.review.grade) || !m.review.best) return null;
+        const chess = new Chess(m.fen), found = chess.find(m.review.best);
+        return found ? h('small', {}, 'الأحسن: ', san(chess.san(found))) : null;
+      };
+      return h('div', { class: 'summary' },
+        h('div', { class: 'scores' }, score('w'), score('b')),
+        chart,
+        breakdown,
+        h('div', { class: 'moments' }, h('h2', {}, 'أهم اللحظات'),
+          moments.length ? moments.map(({ m, k }) => {
+            const g = Coach.GRADES[m.review.grade];
+            return h('button', { type: 'button', class: 'moment' + (cursor === k + 1 ? ' on' : ''), style: `--grade:${g.color}`, onclick: () => show(k) },
+              h('b', { class: 'mark' }, g.mark),
+              h('span', { class: 'what' }, h('bdi', { dir: 'ltr' }, title(m, k)), h('small', {}, `${g.label}، ${nameOf(m.by)}`)),
+              better(m));
+          }) : h('p', {}, 'ما في أغلاط كبيرة ولا نقلات مذهلة بهالمباراة.')));
     }
 
     const restart = () => { options.moves = []; Store.setPref('current', null); start(); };

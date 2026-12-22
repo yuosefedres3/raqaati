@@ -43,7 +43,20 @@
       squares.push(b);
     }
 
-    let dragFrom = null;
+    let dragFrom = null, ghost = null, dropped = false, shown = null, pieces = 0;
+    const calm = () => root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const release = () => {
+      if (ghost) { ghost.el.style.transform = ''; ghost.el.classList.remove('dragging'); ghost = null; }
+    };
+    document.addEventListener('pointermove', (e) => {
+      if (!ghost) return;
+      const dx = e.clientX - ghost.x, dy = e.clientY - ghost.y;
+      if (!ghost.moved && Math.hypot(dx, dy) < 5) return;
+      ghost.moved = true;
+      ghost.el.classList.add('dragging');
+      ghost.el.style.transform = `translate(${dx}px, ${dy}px) scale(1.15)`;
+    });
+    document.addEventListener('pointercancel', () => { dragFrom = null; release(); });
     grid.addEventListener('pointerdown', (e) => {
       const b = e.target.closest('.sq');
       if (!b || !state.interactive) return;
@@ -55,11 +68,18 @@
       dragFrom = state.selected;
       if (b.hasPointerCapture && b.hasPointerCapture(e.pointerId)) b.releasePointerCapture(e.pointerId);
       draw();
+      const piece = dragFrom && b.querySelector('.piece');
+      ghost = piece ? { el: piece, x: e.clientX, y: e.clientY, moved: false } : null;
     });
     document.addEventListener('pointerup', (e) => {
+      const moved = ghost?.moved;
+      release();
       if (!dragFrom) return;
       const b = document.elementFromPoint(e.clientX, e.clientY)?.closest('.sq');
-      if (b && grid.contains(b) && b.dataset.square !== dragFrom) tryMove(dragFrom, b.dataset.square);
+      if (b && grid.contains(b) && b.dataset.square !== dragFrom) {
+        dropped = !!moved;
+        if (!tryMove(dragFrom, b.dataset.square)) dropped = false;
+      }
       dragFrom = null;
     });
     // لوحة المفاتيح
@@ -137,6 +157,28 @@
       }
     }
 
+    // القطعة بتنزلق من مربعها القديم للجديد
+    function slide() {
+      const [from, to] = state.last;
+      const position = state.chess.fen();
+      const changed = shown !== null && shown !== position;
+      const count = position.split(' ')[0].replace(/[^a-z]/gi, '').length;
+      const taken = count < pieces;
+      shown = position;
+      pieces = count;
+      if (!changed) return;
+      if (from) root.Sound.play(state.chess.inCheck() ? 'check' : taken ? 'capture' : 'move');
+      const skip = dropped;
+      dropped = false;
+      if (skip || !from || calm()) return;
+      const piece = squares[view(root.Chess.squareIndex(to))].querySelector('.piece');
+      if (!piece?.animate) return;
+      const a = view(root.Chess.squareIndex(from)), b = view(root.Chess.squareIndex(to));
+      const dx = ((a % 8) - (b % 8)) / 0.94 * 100, dy = (Math.floor(a / 8) - Math.floor(b / 8)) / 0.94 * 100;
+      piece.style.zIndex = 2;
+      piece.animate([{ transform: `translate(${dx}%, ${dy}%)` }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+    }
+
     function draw() {
       const { chess } = state;
       const targets = new Map(state.selected ? chess.movesFrom(state.selected).map((m) => [m.to, m.capture]) : []);
@@ -164,6 +206,7 @@
         }
       }
       drawArrows();
+      slide();
     }
 
     function label(cls, text) {

@@ -57,7 +57,7 @@ async function api(db, req, res, route) {
   }
   if (route === '/api/games') {
     const { level, color, result, moves } = body || {};
-    if (!LEVELS.includes(level) || !['w', 'b'].includes(color) || !['win', 'loss', 'draw'].includes(result) ||
+    if (!(LEVELS.includes(level) || level === 'online') || !['w', 'b'].includes(color) || !['win', 'loss', 'draw'].includes(result) ||
         typeof moves !== 'string' || moves.length > 10_000) return send(res, 400, { error: 'bad game' });
     db.prepare('INSERT INTO games (played_at, level, color, result, moves) VALUES (?, ?, ?, ?, ?)')
       .run(new Date().toISOString(), level, color, result, moves);

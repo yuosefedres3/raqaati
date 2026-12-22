@@ -598,15 +598,24 @@
       }
       if (!show) return;
       const title = { win: 'ربحت!', loss: 'خسرت', draw: 'تعادل' }[over.key];
+      // مين لعب مع مين، والنتيجة بينكم
+      const robot = bot ? LEVELS.find((l) => l.id === level) : null;
+      const who = (side, name, piece) => h('div', { class: 'who-end' }, h('span', { class: 'face', 'aria-hidden': 'true' }, root.pieceIcon(side === 'w' ? piece : piece.toLowerCase())), h('span', {}, name));
+      const points = { win: ['1', '0'], loss: ['0', '1'], draw: ['½', '½'] }[over.key];
+      const versus = h('div', { class: 'versus' },
+        who(color, Store.pref('name', '') || 'إنت', 'K'),
+        h('b', { dir: 'ltr', 'aria-label': title }, `${points[1]} - ${points[0]}`),
+        who(color === 'w' ? 'b' : 'w', online ? rival.name || 'صاحبك' : robot.name, robot?.piece || 'K'));
       fill(result, h('div', { class: 'card-over ' + over.key },
-        h('h2', {}, title), h('p', {}, over.text),
+        h('h2', {}, title), h('p', {}, over.text), versus,
         delta != null && h('p', { class: 'rating-change' }, 'تقييمك ', h('b', {}, Rating.mine().value), ' ', h('bdi', { dir: 'ltr', class: delta >= 0 ? 'good' : 'bad' }, delta >= 0 ? `+${delta}` : delta)),
         delta == null && assisted && h('p', {}, 'استعملت تلميح أو تراجع، فالتقييم ما تغيّر.'),
         online && theirRematch && !rematch && h('p', { class: 'good' }, 'خصمك بدّو مباراة تانية.'),
-        h('div', { class: 'row' }, btn('حلّل المباراة', review, 'btn primary'),
+        btn('حلّل المباراة', review, 'btn primary big wide'),
+        h('div', { class: 'row' },
           online ? btn(rematch ? 'بانتظاره…' : 'مباراة تانية', offerRematch, 'btn', { disabled: rematch }) : btn('مباراة جديدة', restart)),
-        bot && !custom && h('a', { class: 'link', href: '#play' }, 'غيّر الخصم'),
-        btn('شوف الرقعة', () => { closed = true; render(); }, 'link')));
+        h('div', { class: 'end-links' }, bot && !custom && h('a', { class: 'link', href: '#play' }, 'غيّر الخصم'),
+          btn('شوف الرقعة', () => { closed = true; render(); }, 'link'))));
     }
 
     function moveList() {

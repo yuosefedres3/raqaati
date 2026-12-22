@@ -70,27 +70,33 @@
   function home() {
     const token = UI.view;
     const next = lessons.find((l) => !Store.done.has(l.id));
-    const host = h('div', {});
-    const headlines = h('div', { class: 'cards' });
-    fill(main,
+    const playing = Store.pref('current', null);
+    const host = h('div', { class: 'hero-board' });
+    const headlines = h('ul', { class: 'rows news-rows' });
+    const row = (to, piece, title, text, end) => h('li', {}, h('a', { href: '#' + to },
+      icon(piece), h('span', { class: 'row-text' }, h('strong', {}, title), h('span', {}, text)), end));
+    const section = (title, more, ...children) => h('section', { class: 'home-block' },
+      h('header', {}, h('h2', {}, title), more && h('a', { href: '#' + more[0] }, more[1])), ...children);
+    fill(main, h('div', { class: 'home' },
       h('section', { class: 'hero' },
-        h('div', {},
+        h('div', { class: 'hero-text' },
           h('h1', {}, 'العب، واعرف ليش غلطت'),
-          h('p', {}, 'إنت بتلعب ضد Stockfish، والمدرب بيقيّم كل نقلة من بريليانت لغلطة كبيرة وبيورجيك الأحسن. وإذا لسا مبتدئ، ابدأ من أول درس.'),
-          h('div', { class: 'row' },
-            h('a', { class: 'btn primary big', href: Store.pref('current', null) ? '#play-game' : '#play' }, Store.pref('current', null) ? 'كمّل مباراتك' : 'العب هلأ'),
-            next ? h('a', { class: 'btn big', href: `#lesson-${next.id}` }, Store.done.size ? `كمّل: ${next.title}` : 'ابدأ أول درس') : null),
-          ),
+          h('p', {}, 'المدرب بيقيّم كل نقلة، وبيورجيك الأحسن.'),
+          h('a', { class: 'btn primary big', href: playing ? '#play-game' : '#play' }, playing ? 'كمّل مباراتك' : 'العب هلأ'),
+          next && h('a', { class: 'quiet', href: `#lesson-${next.id}` }, Store.done.size ? `أو كمّل الدرس: ${next.title}` : 'أو ابدأ من أول درس')),
         host),
-      h('div', { class: 'cards shortcuts' }, [
-        ['puzzles', 'Q', 'ألغاز تكتيكية', `تقييمك بالألغاز ${Store.pref('puzzles', {}).value || 800}`],
-        ['online', 'R', 'العب مع صاحبك', 'رابط واحد وبتبلّشوا'],
-        ['games', 'K', 'مبارياتي', `تقييمك ${Rating.mine().value}`],
-      ].map(([to, piece, title, text]) => h('a', { class: 'card', href: '#' + to }, icon(piece), h('strong', {}, title), h('span', {}, text)))),
-      h('h2', {}, 'طريق التعلّم'), catCards(),
-      h('h2', {}, 'آخر الأخبار'), headlines);
+      section('شو بدك تعمل؟', null, h('ul', { class: 'rows' },
+        row('puzzles', 'Q', 'ألغاز تكتيكية', 'لاقي النقلة اللي بتربح', h('b', {}, Store.pref('puzzles', {}).value || 800)),
+        row('online', 'R', 'العب مع صاحبك', 'رابط واحد وبتبلّشوا'),
+        row('analysis', 'B', 'حلّل وضعية', 'حرّك القطع وشوف تقييم المحرك'),
+        row('games', 'K', 'مبارياتي', 'راجع أغلاطك ونقلاتك الحلوة', h('b', {}, Rating.mine().value)))),
+      section('طريق التعلّم', ['learn', 'كل الدروس'], h('ul', { class: 'rows' }, CATEGORIES.map((c) =>
+        row(`cat-${c.id}`, CAT_ICON[c.id], c.title, c.lessons.slice(0, 2).map((l) => l.title).join('، '), progress(c.lessons))))),
+      section('آخر الأخبار', ['news', 'كل الأخبار'], headlines)));
     createBoard(host, () => {}).set(new Chess('r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3'), { last: ['f1', 'c4'], arrows: ['c4f7'] });
-    loadNews().then((news) => { if (UI.alive(token)) fill(headlines, news.items.slice(0, 3).map(newsCard)); }).catch(() => {});
+    loadNews().then((news) => {
+      if (UI.alive(token)) fill(headlines, news.items.slice(0, 3).map((item) => h('li', {}, h('a', { href: '#news' }, h('span', { class: 'row-text' }, h('strong', {}, item.title), h('span', {}, item.tag || ''))))));
+    }).catch(() => {});
   }
 
   function learn() {

@@ -77,9 +77,6 @@ input[type='search'] { width: 100%; padding: 10px 14px; margin: 0 0 12px; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; align-items: center; }
 .row.between { justify-content: space-between; font-size: .9rem; }
 
-.hero { display: grid; grid-template-columns: 1fr minmax(0, 430px); gap: 36px; align-items: center; margin-bottom: 8px; }
-.hero h1 { font-size: clamp(1.9rem, 3.6vw, 2.9rem); }
-.hero .board { width: 100%; touch-action: auto; }
 
 .stage { display: grid; grid-template-columns: var(--board) minmax(280px, 1fr); gap: 20px; align-items: start; }
 .stage.with-eval { grid-template-columns: 30px var(--board) minmax(270px, 1fr); gap: 14px; }
@@ -351,11 +348,58 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); }
 .panel-head h1 { margin: 0; }
 .panel-head .btn { flex: none; font-size: .85rem; }
 
-/* ---------- اختصارات الرئيسية ---------- */
-.shortcuts { margin: 16px 0 8px; }
 .card:has(> .ico) { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 14px; row-gap: 2px; align-content: start; }
 .card > .ico { grid-row: span 2; width: 48px; height: 48px; }
 .card > .progress { grid-column: 1 / -1; margin-top: 8px; }
+
+/* ---------- الرئيسية: مساحة وتسلسل واضح ---------- */
+.home { max-width: 960px; margin-inline: auto; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 56px; align-items: center; min-height: min(68vh, 560px); padding-block: 16px; }
+.hero-text { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+.hero h1 { font-size: clamp(2.1rem, 4vw, 3.2rem); line-height: 1.3; margin: 0; text-wrap: balance; }
+.hero p { margin: 0; font-size: 1.15rem; color: var(--muted); }
+.hero .btn.big { min-width: 220px; text-align: center; margin-top: 8px; }
+.hero .quiet { color: var(--muted); font-size: .95rem; text-underline-offset: 4px; }
+.hero .board { width: 100%; touch-action: auto; }
+.home-block { margin-top: 72px; }
+.home-block header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.home-block header h2 { margin: 0; font-size: 1.5rem; }
+.home-block header a { color: var(--accent-ink); font-size: .92rem; }
+.rows { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+.rows li { border-bottom: 1px solid color-mix(in srgb, var(--muted) 25%, transparent); }
+.rows a { display: flex; align-items: center; gap: 16px; padding: 20px 6px; min-height: 84px; text-decoration: none; border-radius: 10px; }
+.rows a:hover { background: var(--surface); }
+.rows .ico { width: 42px; height: 42px; }
+.row-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; margin-inline-end: auto; }
+.row-text strong { font: 700 1.08rem var(--display); line-height: 1.5; }
+.row-text span { color: var(--muted); font-size: .9rem; line-height: 1.6; }
+.rows b { font: 800 1.2rem var(--display); color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.rows .progress { margin: 0; flex: none; width: 108px; }
+.news-rows { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 800px) {
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 32px; min-height: 0; }
+  .hero-text { align-items: stretch; text-align: center; gap: 16px; }
+  .hero .quiet { padding-block: 6px; }
+  .hero .board { max-width: 340px; justify-self: center; }
+  .home { padding-inline: 10px; }
+  .home-block { margin-top: 52px; }
+  .rows { grid-template-columns: minmax(0, 1fr); }
+  .rows a { padding-inline: 2px; }
+  .rows .progress { width: 84px; }
+}
+
+/* ---------- نهاية المباراة ---------- */
+.card-over { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+.card-over h2 { line-height: 1.3; }
+.card-over p { margin: 0; }
+.card-over .row { margin: 0; flex-wrap: nowrap; }
+.card-over .row .btn { flex: 1; }
+.end-links { display: flex; justify-content: center; align-items: center; gap: 22px; }
+.versus { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; margin-block: 6px; }
+.versus b { font: 800 1.5rem var(--display); font-variant-numeric: tabular-nums; }
+.who-end { display: grid; justify-items: center; gap: 4px; font-size: .85rem; min-width: 0; }
+.who-end .face { width: 52px; height: 52px; border-radius: 14px; }
+.who-end .face .piece { width: 44px; height: 44px; }
 
 /* ---------- تقرير المباراة ---------- */
 .summary { display: grid; gap: 12px; margin: 12px 0; }
@@ -508,4 +552,21 @@ progress { width: 100%; height: 10px; accent-color: var(--accent); }
 @media (min-width: 601px) and (max-width: 1100px) {
   .side { flex-wrap: wrap; justify-content: space-between; }
   .side nav { order: 3; width: 100%; flex: none; flex-wrap: wrap; justify-content: center; }
+}
+
+/* الموبايل: مساحة أكتر باختيار الخصم وبشاشة اللعب */
+@media (max-width: 600px) {
+  .pickpage { padding-inline: 8px; }
+  .pickpage h1 { margin-block: 8px 4px; }
+  .pickpage .bots { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pickpage .bot { flex-direction: column; justify-content: center; text-align: center; gap: 6px; padding: 16px 8px 12px; border-radius: 16px; }
+  .pickpage .face { width: 56px; height: 56px; border-radius: 14px; }
+  .pickpage .face .piece { width: 48px; height: 48px; }
+  .pickpage .bot-text { align-items: center; }
+  .pickpage .bot-text small { display: none; }
+  .pickpage .bot b { margin: 0; }
+  .pickgrid { gap: 24px; }
+  .pickgrid .options { gap: 24px; padding: 18px 14px; }
+  body:has(.stage.game) .side { padding: max(2px, env(safe-area-inset-top)) 0 0; }
+  body:has(.stage.game) .side .brand { display: none; }
 }

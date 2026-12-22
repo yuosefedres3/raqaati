@@ -332,6 +332,90 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); }
 .moment b { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--grade); color: #fff; font-size: .8rem; direction: ltr; }
 .moment span { color: var(--muted); margin-inline-start: auto; }
 
+/* ---------- الساعة والتقييم ---------- */
+.clock { flex: none; min-width: 4.6em; text-align: center; font: 700 1.15rem var(--display); font-variant-numeric: tabular-nums; background: var(--raised); color: var(--muted); border-radius: 8px; padding: 3px 10px; }
+.clock.on { background: #f4f4f2; color: #17181d; }
+.clock.low { color: var(--bad); }
+.clock.on.low { background: #c9342c; color: #fff; }
+.clock[hidden] { display: none; }
+.who strong em { font-style: normal; font-weight: 500; font-size: .8rem; color: var(--muted); margin-inline-start: 6px; }
+.rating-change b { font: 800 1.3rem var(--display); color: var(--ink); }
+.bots { display: grid; gap: 4px; }
+.bot { display: flex; align-items: center; gap: 10px; text-align: start; font: inherit; background: var(--raised); color: var(--ink); border: 2px solid transparent; border-radius: 11px; padding: 6px 10px; cursor: pointer; }
+.bot:hover { filter: brightness(1.12); }
+.bot[aria-pressed='true'] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--raised)); }
+.face { flex: none; width: 38px; height: 38px; border-radius: 9px; background: var(--dark); display: grid; place-items: center; }
+.face .piece { position: static; width: 32px; height: 32px; }
+.face.both { display: flex; justify-content: center; }
+.face.both .piece { width: 22px; height: 28px; margin-inline: -2px; }
+.bot-text { display: flex; flex-direction: column; line-height: 1.35; min-width: 0; }
+.bot-text small { color: var(--muted); font-size: .75rem; }
+.bot b { margin-inline-start: auto; font: 700 1rem var(--display); color: var(--accent-ink); }
+.offer { background: var(--raised); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.offer p { margin: 0; }
+.quick { display: none; }
+
+/* ---------- صفحة الأونلاين ---------- */
+.lobby { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; align-items: start; max-width: 900px; }
+.lobby .panel { display: grid; gap: 18px; }
+.pick { display: grid; gap: 6px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.pick legend { padding: 0; margin-bottom: 6px; }
+.pick > span, .pick legend { font-weight: 600; font-size: .95rem; }
+.lobby input, .join input { font: inherit; background: var(--bg); color: var(--ink); border: 2px solid var(--raised); border-radius: 10px; padding: 10px 12px; width: 100%; min-width: 0; }
+.lobby input:focus-visible { border-color: var(--accent); }
+.lobby .seg button { min-height: 46px; }
+.seg.colors button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0; }
+.btn.wide { display: block; text-align: center; }
+.steps { padding-inline-start: 1.3em; margin: 0 0 20px; }
+.join { display: flex; gap: 8px; }
+.small { font-size: .85rem; }
+
+/* ---------- مبارياتي ---------- */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 520px; margin-bottom: 16px; }
+.stat { background: var(--surface); border-radius: 12px; padding: 10px; text-align: center; }
+.stat b { display: block; font: 800 1.6rem var(--display); }
+.stat span { color: var(--muted); font-size: .85rem; }
+.games { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.games li { display: grid; grid-template-columns: 116px 1fr; gap: 14px; margin: 0; padding: 12px; justify-items: stretch; align-items: center; }
+.games li > div { display: flex; flex-direction: column; align-items: flex-start; }
+.games li p { margin: 0; display: flex; gap: 8px; align-items: baseline; }
+.games .delta { font-size: .9rem; color: var(--muted); }
+
+/* ---------- الموبايل والتابلت ---------- */
+.side .more, .dots3 { display: none; }
+@media (min-width: 1101px) { .stage:not(.game) .board { max-width: max(320px, calc(100vh - 190px)); margin-inline: auto; } }
+@media (max-width: 1100px) { .lobby { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) {
+  .side { padding: max(6px, env(safe-area-inset-top)) 10px 6px; }
+  .side nav { position: fixed; inset: auto 0 0 0; width: auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; overflow: visible; background: #13151b; padding: 6px 4px max(6px, env(safe-area-inset-bottom)); box-shadow: 0 -6px 18px #0005; z-index: 20; }
+  .side nav a, .side .more { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 52px; padding: 4px 0; font: 500 .72rem var(--body); border-radius: 10px; }
+  .side .more { background: none; border: 0; color: inherit; cursor: pointer; }
+  .side .more.on { box-shadow: inset 0 0 0 2px #f0b52e; }
+  .dots3 { display: flex; gap: 3px; height: 24px; align-items: center; }
+  .dots3 i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .side nav a.extra { display: none; }
+  .side.open nav a.extra { display: flex; }
+  .side.open nav { display: flex; flex-wrap: wrap; box-shadow: 0 -100vh 0 100vh #0008; }
+  .side.open nav a, .side.open .more { flex: 0 0 calc(20% - 2px); }
+  .side.open nav a.extra { order: -1; flex-basis: calc(33.33% - 2px); }
+  main { padding: 10px 8px calc(84px + env(safe-area-inset-bottom)); }
+  .quick { display: flex; justify-content: space-between; align-items: center; gap: 8px; font: inherit; font-size: .9rem; background: var(--surface); color: var(--ink); border: 0; border-radius: 10px; padding: 8px 14px; min-height: 44px; cursor: pointer; }
+  .quick b { color: var(--accent-ink); }
+  .quick[hidden] { display: none; }
+  .clock { font-size: 1.05rem; padding: 2px 8px; }
+  .who strong { font-size: .92rem; }
+  .taken .piece { margin-right: -8px; }
+  .setup { scroll-margin-top: 12px; }
+  .bot { min-height: 56px; }
+  .btn.big { min-height: 52px; }
+  .lobby .panel { padding: 14px; }
+  .lobby input, .join input { font-size: 16px; }
+  .gameover { padding: 8px; }
+  .card-over { padding: 16px; }
+  .games { grid-template-columns: minmax(0, 1fr); }
+  .games li { grid-template-columns: 104px 1fr; }
+}
+
 /* ---------- الدروس والقصص ---------- */
 .lessons { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
 .lessons a { display: flex; align-items: center; gap: 12px; height: 100%; background: var(--surface); border: 2px solid transparent; border-radius: 12px; padding: 12px 14px; text-decoration: none; }

@@ -80,12 +80,14 @@
     };
   }
 
+  const alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
+  // الطرفين بيحسبوا نفس رمز المباراة التانية
+  const nextCode = (code) => [...code].map((c, i) => alphabet[(alphabet.indexOf(c) + i + 1) % alphabet.length]).join('');
   function newCode() {
-    const alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
     return Array.from(root.crypto.getRandomValues(new Uint8Array(8)), (n) => alphabet[n % alphabet.length]).join('');
   }
 
-  const api = { connect, newCode, reader, packet };
+  const api = { connect, newCode, nextCode, reader, packet };
   if (typeof module !== 'undefined') module.exports = api;
   else root.Online = api;
 })(this);

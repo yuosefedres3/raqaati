@@ -43,7 +43,7 @@
       squares.push(b);
     }
 
-    let dragFrom = null, ghost = null, dropped = false, shown = null, pieces = 0;
+    let dragFrom = null, ghost = null, dropped = false, shown = null, pieces = 0, pawns = 0;
     const calm = () => root.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const release = () => {
       if (ghost) { ghost.el.style.transform = ''; ghost.el.classList.remove('dragging'); ghost = null; }
@@ -162,12 +162,18 @@
       const [from, to] = state.last;
       const position = state.chess.fen();
       const changed = shown !== null && shown !== position;
-      const count = position.split(' ')[0].replace(/[^a-z]/gi, '').length;
-      const taken = count < pieces;
+      const placed = position.split(' ')[0];
+      const count = placed.replace(/[^a-z]/gi, '').length, pawnCount = placed.replace(/[^p]/gi, '').length;
+      const taken = count < pieces, promoted = !taken && pawnCount < pawns;
       shown = position;
       pieces = count;
+      pawns = pawnCount;
       if (!changed) return;
-      if (from) root.Sound.play(state.chess.inCheck() ? 'check' : taken ? 'capture' : 'move');
+      if (from) {
+        const king = state.chess.board[root.Chess.squareIndex(to)]?.toLowerCase() === 'k';
+        const castled = king && Math.abs(from.charCodeAt(0) - to.charCodeAt(0)) === 2;
+        root.Sound.play(state.chess.inCheck() ? 'check' : promoted ? 'promote' : taken ? 'capture' : castled ? 'castle' : 'move');
+      }
       const skip = dropped;
       dropped = false;
       if (skip || !from || calm()) return;

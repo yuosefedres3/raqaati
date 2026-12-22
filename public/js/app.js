@@ -18,7 +18,13 @@
   function drawNav() {
     const { page } = parse();
     const active = page === 'lesson' || page === 'cat' ? 'learn' : page === 'story' ? 'stories' : page;
-    nav.replaceChildren(...PAGES.map(([id, title, piece]) => h('a', { href: '#' + id, 'aria-current': active === id ? 'page' : null }, icon(piece), h('span', {}, title))));
+    // على الموبايل: أربع أقسام تحت، والباقي ورا «المزيد»
+    const side = nav.closest('.side');
+    side.classList.remove('open');
+    const TABS = ['home', 'play', 'online', 'learn'];
+    const more = btn([h('span', { class: 'dots3', 'aria-hidden': 'true' }, h('i', {}), h('i', {}), h('i', {})), h('span', {}, 'المزيد')],
+      () => more.setAttribute('aria-expanded', String(side.classList.toggle('open'))), 'more' + (TABS.includes(active) ? '' : ' on'), { 'aria-expanded': 'false' });
+    nav.replaceChildren(...PAGES.map(([id, title, piece]) => h('a', { href: '#' + id, class: TABS.includes(id) ? '' : 'extra', 'aria-current': active === id ? 'page' : null }, icon(piece), h('span', {}, title))), more);
     const current = nav.querySelector('[aria-current]');
     if (current && nav.scrollWidth > nav.clientWidth) nav.scrollBy({ left: current.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - current.offsetWidth) / 2 });
   }
@@ -296,24 +302,6 @@
       show(0);
     }).catch(() => { if (UI.alive(token)) fill(main, h('p', { class: 'bad' }, 'ما قدرت حمّل القصة. حدّث الصفحة.')); });
   }
-  // #online-رمز-لون
-  function onlinePage(code, side) {
-    // الرابط الخاص على claude.ai ما بيسمح باتصال خارجي
-    if (root.claude) return fill(main, h('h1', {}, 'العب أونلاين'), h('p', {}, 'اللعب أونلاين شغال على الموقع العام: ', h('a', { href: 'https://yuosefedres3.github.io/raqaati/#online', target: '_blank', rel: 'noopener' }, 'افتحه من هون')));
-    if (/^[a-z0-9]{8}$/.test(code || '') && /^[wb]$/.test(side || '')) return Game.game({ mode: 'online', title: 'أونلاين مع صاحبك', online: { code, side } });
-    const start = (mine) => {
-      const id = Online.newCode();
-      Store.setPref('invite', id);
-      location.hash = `#online-${id}-${mine === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : mine}`;
-    };
-    fill(main, h('article', { class: 'reading' },
-      h('h1', {}, 'العب أونلاين مع صاحبك'),
-      h('p', {}, 'اختار لونك، بيطلعلك رابط. ابعته لصاحبك، وأول ما يفتحه بتبلّش المباراة. ما في حسابات ولا تسجيل.'),
-      h('p', {}, 'بأي لون بدك تلعب؟'),
-      h('div', { class: 'row' }, btn('الأبيض', () => start('w'), 'btn primary'), btn('عشوائي', () => start('r')), btn('الأسود', () => start('b'))),
-      h('p', { class: 'muted' }, 'النقلات بتمرق عن طريق خادم رسائل عام ومجاني (broker.emqx.io). ما بينبعت غير النقلات.')));
-  }
-
   function analysisPage(id) {
     if (id && id.startsWith('story-')) {
       const token = UI.view;
@@ -361,14 +349,20 @@
 
   function gamesPage() {
     const results = { win: 'ربح', loss: 'خسارة', draw: 'تعادل' };
+    const count = (r) => Store.games.filter((g) => g.result === r).length;
+    const stat = (value, label) => h('div', { class: 'stat' }, h('b', {}, value), h('span', {}, label));
+    const final = (g) => { try { return preview(g.moves.split(' '), Infinity); } catch { return null; } };
     fill(main, h('h1', {}, 'مبارياتي'),
+      h('div', { class: 'stats' }, stat(Rating.mine().value, 'تقييمك'), stat(count('win'), 'ربح'), stat(count('draw'), 'تعادل'), stat(count('loss'), 'خسارة')),
       Store.games.length ? h('ul', { class: 'games' }, Store.games.map((g) => h('li', {},
-        h('strong', { class: g.result }, results[g.result]),
-        h('span', {}, `${g.level === 'online' ? 'أونلاين' : Game.LEVELS.find((l) => l.id === g.level)?.name || ''}، ${g.color === 'w' ? 'أبيض' : 'أسود'}، ${new Date(g.played_at).toLocaleDateString('ar')}`),
-        h('bdi', { dir: 'ltr' }, g.moves),
-        h('a', { class: 'btn', href: `#analysis-${Date.parse(g.played_at)}` }, 'حلّلها'))))
+        final(g),
+        h('div', {},
+          h('p', {}, h('strong', { class: g.result }, results[g.result]), g.delta != null ? h('bdi', { dir: 'ltr', class: 'delta' }, g.delta >= 0 ? `+${g.delta}` : g.delta) : null),
+          h('span', {}, `${g.level === 'online' ? 'أونلاين' : 'ضد ' + (Game.LEVELS.find((l) => l.id === g.level)?.name || 'المحرك')}، ${g.color === 'w' ? 'أبيض' : 'أسود'}`),
+          h('span', { class: 'muted' }, new Date(g.played_at).toLocaleDateString('ar')),
+          h('a', { class: 'btn', href: `#analysis-${Date.parse(g.played_at)}` }, 'حلّلها')))))
         : h('p', {}, 'لسا ما خلّصت أي مباراة. ', h('a', { href: '#play' }, 'العب وحدة هلأ')),
-      h('p', { class: 'muted' }, { cloud: 'محفوظة بحسابك أونلاين.', server: 'محفوظة بقاعدة البيانات على جهازك.', browser: 'محفوظة بهالمتصفح بس.' }[Store.mode]));
+      h('p', { class: 'muted' }, { cloud: 'المباريات محفوظة بحسابك، والتقييم بهالمتصفح.', server: 'المباريات محفوظة بقاعدة البيانات على جهازك، والتقييم بهالمتصفح.', browser: 'محفوظة بهالمتصفح بس.' }[Store.mode]));
   }
 
   // ---------- الإعدادات: لون الرقعة والمظهر ----------
@@ -410,7 +404,7 @@
     UI.view++;
     const { page, id } = parse();
     drawNav();
-    const pages = { home, learn, cat: () => category(id), lesson: () => lessonPage(id), play: () => playPage(id), analysis: () => analysisPage(id), openings: Pages.openings, library, online: () => onlinePage(...id.split('-')), stories: storiesPage, story: () => storyPage(id), news: newsPage, games: gamesPage };
+    const pages = { home, learn, cat: () => category(id), lesson: () => lessonPage(id), play: () => playPage(id), analysis: () => analysisPage(id), openings: Pages.openings, library, online: () => Lobby(...id.split('-')), stories: storiesPage, story: () => storyPage(id), news: newsPage, games: gamesPage };
     (pages[page] || home)();
     window.scrollTo(0, 0);
   }

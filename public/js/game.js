@@ -2,14 +2,7 @@
 (function (root) {
   'use strict';
   const { h, fill, btn, san } = UI;
-  const LEVELS = [
-    { id: '1', name: 'مبتدئ جداً', skill: 0, depth: 1, random: 0.5 },
-    { id: '2', name: 'مبتدئ', skill: 0, depth: 2, random: 0.2 },
-    { id: '3', name: 'هاوي', skill: 3, depth: 4, random: 0 },
-    { id: '4', name: 'متوسط', skill: 8, depth: 8, random: 0 },
-    { id: '5', name: 'قوي', skill: 14, movetime: 800, random: 0 },
-    { id: '6', name: 'أقصى قوة', skill: 20, movetime: 2000, random: 0 },
-  ];
+  const LEVELS = Rating.BOTS;
   const cache = new Map(); // تحليل الوضعيات
   let bookKeys = null;
 
@@ -84,6 +77,7 @@
     mute: 'M4 9v6h4l5 5V4L8 9zm11 .400 1.400-1.400 2.600 2.600L21.600 8 23 9.400 20.400 12 23 14.600 21.600 16 19 13.400 16.400 16 15 14.600l2.600-2.600z',
     plus: 'M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z',
     flag: 'M5 3h2v18H5zm3 1h11l-2.500 4L19 12H8z',
+    draw: 'M5 8h14v3H5zm0 5h14v3H5z',
   };
   function svgIcon(d) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -124,6 +118,31 @@
     const pickColor = () => (choice === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : choice);
     let color = online ? online.side : options.color && options.color !== 'r' ? options.color : pickColor();
     let room = null, linked = false, joined = false, seen = 0, copied = false;
+    // تقييم الخصم واسمه ودعواته (أونلاين)
+    let rival = { name: '', rating: 800 }, drawOffer = null, theirDraw = null, rematch = false, theirRematch = false;
+    // الساعة: كل نقلة بتحفظ الوقت الباقي لصاحبها
+    let timeId = analysis || custom ? 'none' : online ? online.time : Store.pref('time', '10_0');
+    let tc = Rating.parseTime(timeId), turnAt = Date.now(), ticked = -1;
+    let assisted = false, delta = null, openSetup = false;
+    const clocks = { w: h('span', { class: 'clock', dir: 'ltr', role: 'timer' }), b: h('span', { class: 'clock', dir: 'ltr', role: 'timer' }) };
+    const turnNow = () => (moves.length ? moves[moves.length - 1].after : startFen).split(' ')[1];
+    const running = () => !!tc && !over && !grading && moves.length > 0 && !loading;
+    function remaining(side) {
+      for (let k = moves.length - 1; k >= 0; k--) if (moves[k].by === side) return moves[k].left ?? tc.base;
+      return tc.base;
+    }
+    const live = (side) => remaining(side) - (running() && turnNow() === side ? Date.now() - turnAt : 0);
+    function drawClocks() {
+      for (const side of ['w', 'b']) {
+        const el = clocks[side];
+        el.hidden = !tc;
+        if (!tc) continue;
+        const left = live(side);
+        el.textContent = Rating.clockText(left);
+        el.classList.toggle('on', running() && turnNow() === side);
+        el.classList.toggle('low', left < Math.min(20000, tc.base / 6));
+      }
+    }
     let coach = Store.pref('coach', true);
     let moves = [], cursor = 0, over = null, thinking = false, grading = false, hint = null, flip = color === 'b', run = 0, reviewing = null, error = null, saved = false, loading = false, closed = false, resignArmed = false;
 
@@ -132,8 +151,10 @@
     const bar = evalBar();
     const topBar = h('div', { class: 'player' }), bottomBar = h('div', { class: 'player' });
     const result = h('div', { class: 'gameover', hidden: true, role: 'status' });
+    // على الموبايل الإعدادات تحت الرقعة، وهالزر بيوصلك إلها
+    const quick = btn('', () => panel.querySelector('.setup')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 'quick', { hidden: true });
     UI.main.replaceChildren(h('div', { class: 'stage with-eval game' }, bar.el,
-      h('div', { class: 'boardcol' }, topBar, h('div', { class: 'boardwrap' }, host, result), bottomBar), panel));
+      h('div', { class: 'boardcol' }, quick, topBar, h('div', { class: 'boardwrap' }, host, result), bottomBar), panel));
     if (online) { bar.el.hidden = true; bar.el.parentNode.classList.add('no-eval'); }
     const board = createBoard(host, onUserMove);
     const alive = (r) => UI.alive(token) && r === run;
@@ -151,12 +172,15 @@
       const fen = chess.fen();
       const m = chess.move(input);
       if (!m) return null;
+      const by = fen.split(' ')[1];
+      const left = tc && cursor === moves.length ? (moves.length ? Math.max(0, live(by)) + tc.inc : tc.base) : null;
       moves.length = cursor;
-      moves.push({ fen, after: chess.fen(), san: m.san, uci: m.uci, from: m.from, to: m.to, by: fen.split(' ')[1], review: null });
+      moves.push({ fen, after: chess.fen(), san: m.san, uci: m.uci, from: m.from, to: m.to, by, review: null, left });
       cursor = moves.length;
       hint = null;
+      turnAt = Date.now();
+      if (online && !loading) Store.setPref('turn', { code: online.code, ply: moves.length, at: turnAt });
       const ended = chess.result();
-      if (!loading && ended) Sound.play('end');
       if (!analysis && ended) finish(ended);
       return moves[cursor - 1];
     }
@@ -188,6 +212,7 @@
           await grade(m);
           if (!alive(r)) return;
           grading = false;
+          turnAt = Date.now(); // وقت التقييم ما بينحسب على حدا
         }
         render();
         if (!analysis) await reply(r);
@@ -195,22 +220,56 @@
     }
 
     function finish(result) {
+      if (over) return;
       closed = false;
+      const won = result.winner === color;
       over = result.type === 'draw' ? { key: 'draw', text: `تعادل: ${result.reason}` }
-        : result.winner === color ? { key: 'win', text: 'كش مات. ربحت!' } : { key: 'loss', resigned: !!result.resigned, text: result.resigned ? 'استسلمت.' : 'كش مات. خسرت.' };
-      if (!custom && !saved && moves.length) {
-        saved = true;
-        Store.saveGame({ level: online ? 'online' : level, color, result: over.key, moves: moves.map((x) => x.san).join(' ') });
+        : { key: won ? 'win' : 'loss', resigned: !won && !!result.resigned,
+          text: result.resigned ? (won ? 'خصمك استسلم.' : 'استسلمت.') : result.timeout ? (won ? 'خلص وقت خصمك.' : 'خلص وقتك.') : won ? 'كش مات. ربحت!' : 'كش مات. خسرت.' };
+      if (!analysis) Sound.play(over.key);
+      if (custom || saved || !moves.length) return;
+      saved = true;
+      // مباراة الأونلاين ما بتنحسب مرتين إذا تحدّثت الصفحة
+      if (online) {
+        if (Store.pref('counted', '') === online.code) return;
+        Store.setPref('counted', online.code);
       }
+      const opponent = online ? rival.rating : LEVELS.find((l) => l.id === level).elo;
+      if (!assisted && moves.length > 1) delta = Rating.record(opponent, over.key);
+      Store.saveGame({ level: online ? 'online' : level, color, result: over.key, delta, moves: moves.map((x) => x.san).join(' ') });
     }
+
+    // خلص الوقت: تعادل إذا الرابح ما ضل عنده غير الملك
+    function timeout(side) {
+      const winner = side === 'w' ? 'b' : 'w';
+      const bare = !positionAt(moves.length).board.some((p) => p && p.toLowerCase() !== 'k' && (p === p.toUpperCase()) === (winner === 'w'));
+      finish(bare ? { type: 'draw', reason: 'خلص الوقت وما في قطع تعطي مات' } : { type: 'mate', winner, timeout: true });
+    }
+    function tick() {
+      if (!UI.alive(token)) return clearInterval(clockTimer);
+      drawClocks();
+      if (!running()) return;
+      const side = turnNow(), left = live(side);
+      const second = Math.ceil(left / 1000);
+      if (side === color && left > 0 && second <= 10 && second !== ticked) { ticked = second; Sound.play('tick'); }
+      // الخصم الأونلاين بيعلن انتهاء وقته بنفسه، ومنعطيه مهلة إذا رسالته تأخرت
+      if (left > (online && side !== color ? -5000 : 0)) return;
+      run++; thinking = grading = false;
+      timeout(side);
+      if (online) publish(side);
+      render();
+    }
+    const clockTimer = setInterval(tick, 200);
 
     async function reply(r) {
       if (over || positionAt(moves.length).turn === color) return render();
-      const cfg = LEVELS.find((l) => l.id === level);
+      let cfg = LEVELS.find((l) => l.id === level);
+      // بالوقت القصير الروبوت ما بيطوّل
+      if (tc && cfg.movetime) cfg = Object.assign({}, cfg, { movetime: Math.min(cfg.movetime, Math.max(100, remaining(turnNow()) / 30)) });
       thinking = true; render();
       const fen = fenAt(moves.length);
       const [result] = await Promise.all([UI.engine.search(fen, cfg), new Promise((done) => setTimeout(done, 450))]);
-      if (!alive(r)) return;
+      if (!alive(r) || over) return;
       let choice = result.best;
       if (Math.random() < cfg.random) {
         const all = new Chess(fen).legal();
@@ -230,16 +289,24 @@
       if (bot && !custom) { color = pickColor(); flip = color === 'b'; }
       closed = false;
       moves = []; cursor = 0; over = null; thinking = grading = false; hint = null; reviewing = null; error = null; saved = false;
+      assisted = !!options.moves?.length; delta = null; ticked = -1;
       loading = true;
       for (const s of options.moves || []) if (!push(s)) break;
       loading = false;
+      turnAt = Date.now();
+      if (!analysis && !online) Sound.play('start');
       render();
       if (online) join();
       else if (bot) reply(r).catch(failed);
     }
 
     // ---- أونلاين ----
-    const publish = () => room.send(color, { moves: moves.map((m) => m.uci), resigned: !!over?.resigned, at: Date.now() });
+    let flagged = null;
+    const publish = (flag) => {
+      if (flag === 'w' || flag === 'b') flagged = flag;
+      room.send(color, { moves: moves.map((m) => m.uci), times: moves.map((m) => m.left), resigned: !!over?.resigned, flagged,
+        draw: drawOffer, rematch, name: Store.pref('name', ''), rating: Rating.mine().value, at: Date.now() });
+    };
     const opponentHere = () => Date.now() - seen < 25000;
     function receive(side, state, live) {
       if (!UI.alive(token) || !Array.isArray(state?.moves)) return;
@@ -247,20 +314,43 @@
       let changed = false;
       // الرسالة المحفوظة بتقول إنه دخل، بس مش إنه لسا هون
       if (theirs) { changed = !joined || (live && !opponentHere()); joined = true; if (live) seen = Date.now(); }
+      if (theirs) {
+        const name = typeof state.name === 'string' ? state.name.slice(0, 16) : '';
+        const rating = Number.isFinite(state.rating) ? Math.min(3500, Math.max(100, Math.round(state.rating))) : 800;
+        if (name !== rival.name || rating !== rival.rating) { rival = { name, rating }; changed = true; }
+        const offer = Number.isInteger(state.draw) ? state.draw : null;
+        if (offer !== theirDraw) { theirDraw = offer; changed = true; }
+        if (!!state.rematch !== theirRematch) { theirRematch = !!state.rematch; changed = true; }
+      }
       // النقلات الجديدة بس إذا بتكمّل على اللي عندي
       if (state.moves.length > moves.length && moves.every((m, k) => m.uci === state.moves[k])) {
         loading = state.moves.length > moves.length + 1;
         cursor = moves.length;
-        for (const uci of state.moves.slice(moves.length)) if (!push(uci)) break;
+        for (const uci of state.moves.slice(moves.length)) {
+          if (!push(uci)) break;
+          const left = state.times?.[moves.length - 1];
+          if (Number.isFinite(left)) moves[moves.length - 1].left = left;
+        }
         loading = false;
+        // بعد تحديث الصفحة منكمّل الساعة من وين ما كانت
+        const turn = Store.pref('turn', null);
+        turnAt = turn?.code === online.code && turn.ply === moves.length ? turn.at : Date.now();
         changed = true;
       }
+      const otherSide = color === 'w' ? 'b' : 'w';
       if (state.resigned && !over) {
-        finish({ type: 'mate', winner: theirs ? color : color === 'w' ? 'b' : 'w', resigned: !theirs });
-        if (theirs) over = { key: 'win', text: 'صاحبك استسلم. ربحت!' };
-        Sound.play('end');
+        finish({ type: 'mate', winner: theirs ? color : otherSide, resigned: true });
         changed = true;
       }
+      if ((state.flagged === 'w' || state.flagged === 'b') && !over) {
+        timeout(state.flagged);
+        changed = true;
+      }
+      if (!over && drawOffer === moves.length && theirDraw === moves.length) {
+        finish({ type: 'draw', reason: 'بالاتفاق' });
+        changed = true;
+      }
+      if (rematch && theirRematch) return nextRoom();
       if (changed) render();
     }
     function join() {
@@ -275,18 +365,36 @@
       }, 1000);
       let wasAway = true;
     }
+    // المباراة التانية: غرفة جديدة متفق عليها وتبديل ألوان
+    function nextRoom() { location.hash = `#online-${Online.nextCode(online.code)}-${color === 'w' ? 'b' : 'w'}-${timeId}`; }
+    function offerRematch() {
+      rematch = true;
+      publish();
+      if (theirRematch) return nextRoom();
+      render();
+    }
+    function offerDraw() {
+      drawOffer = moves.length;
+      publish();
+      if (theirDraw === moves.length) finish({ type: 'draw', reason: 'بالاتفاق' });
+      render();
+    }
     function invite() {
-      const url = `${location.href.split('#')[0]}#online-${online.code}-${color === 'w' ? 'b' : 'w'}`;
+      const url = `${location.href.split('#')[0]}#online-${online.code}-${color === 'w' ? 'b' : 'w'}-${timeId}`;
+      const label = Rating.TIMES.find(([id]) => id === timeId)?.[1];
+      const whatsapp = `https://wa.me/?text=${encodeURIComponent('تعال العب شطرنج: ' + url)}`;
       const copy = () => navigator.clipboard?.writeText(url).then(() => { copied = true; render(); });
       const share = () => (navigator.share ? navigator.share({ title: 'تعال العب شطرنج', url }).catch(() => {}) : copy());
       return h('div', { class: 'invite card-over' },
         h('strong', {}, 'ابعت هالرابط لصاحبك'),
+        h('small', {}, `إنت ${color === 'w' ? 'أبيض' : 'أسود'}، الوقت: ${label}`),
         h('input', { type: 'text', readonly: true, dir: 'ltr', value: url, 'aria-label': 'رابط الدعوة', onfocus: (e) => e.target.select() }),
-        h('div', { class: 'row' }, btn(copied ? 'انتسخ ✓' : 'انسخ الرابط', copy, 'btn primary'), navigator.share && btn('شارك', share)));
+        h('div', { class: 'row' }, btn(copied ? 'انتسخ ✓' : 'انسخ الرابط', copy, 'btn primary'), h('a', { class: 'btn', href: whatsapp, target: '_blank', rel: 'noopener' }, 'واتساب'), navigator.share && btn('شارك', share)));
     }
 
     function undo() {
       const r = ++run;
+      assisted = true; turnAt = Date.now();
       thinking = grading = false; over = null; hint = null; reviewing = null;
       do { moves.pop(); } while (moves.length && positionAt(moves.length).turn !== color);
       cursor = moves.length;
@@ -296,6 +404,7 @@
 
     async function showHint() {
       const fen = fenAt(cursor), r = run;
+      assisted = true;
       thinking = true; render();
       try {
         const result = await analyse(fen);
@@ -377,7 +486,6 @@
       resignArmed = false; run++; thinking = grading = false;
       finish({ type: 'mate', winner: color === 'w' ? 'b' : 'w', resigned: true });
       if (online) publish();
-      Sound.play('end');
       render();
     };
 
@@ -385,17 +493,20 @@
       const { count, diff } = material(position);
       const other = side === 'w' ? 'b' : 'w';
       const mine = !analysis && side === color;
-      const name = analysis ? (side === 'w' ? 'الأبيض' : 'الأسود') : mine ? 'إنت' : online ? 'صاحبك' : 'المحرك';
-      const level_ = online && !mine ? (opponentHere() ? 'متصل' : 'مش متصل') : bot && !mine ? LEVELS.find((l) => l.id === level).name : '';
+      const robot = bot && !mine ? LEVELS.find((l) => l.id === level) : null;
+      const name = analysis ? (side === 'w' ? 'الأبيض' : 'الأسود') : mine ? Store.pref('name', '') || 'إنت' : online ? rival.name || 'صاحبك' : robot.name;
+      const rating = analysis ? null : mine ? Rating.mine().value : online ? (joined ? rival.rating : null) : robot.elo;
+      const note = online && !mine ? (opponentHere() ? 'متصل' : 'مش متصل') : '';
       const taken = Object.keys(FULL).flatMap((t) => Array(Math.max(0, FULL[t] - (count[other][t] || 0))).fill(other === 'w' ? t.toUpperCase() : t));
       const lead = side === 'w' ? diff : -diff;
       const turn = !over && !position.result() && position.turn === side;
       el.className = 'player' + (turn ? ' turn' : '');
       fill(el,
-        h('span', { class: 'avatar ' + side, 'aria-hidden': 'true' }, root.pieceIcon(side === 'w' ? 'K' : 'k')),
-        h('span', { class: 'who' }, h('strong', {}, name), level_ ? h('small', {}, level_) : null),
+        h('span', { class: 'avatar ' + side, 'aria-hidden': 'true' }, root.pieceIcon(side === 'w' ? (robot?.piece || 'K') : (robot?.piece || 'K').toLowerCase())),
+        h('span', { class: 'who' }, h('strong', {}, name, rating != null ? h('em', {}, rating) : null), note ? h('small', {}, note) : null),
         h('span', { class: 'taken', dir: 'ltr', 'aria-label': lead > 0 ? `متقدّم بـ ${lead}` : null }, taken.map((p) => root.pieceIcon(p)), lead > 0 ? h('b', {}, `+${lead}`) : null),
-        turn && thinking && !mine && !analysis ? h('span', { class: 'dots', 'aria-label': 'عم يفكر' }, h('i', {}), h('i', {}), h('i', {})) : null);
+        turn && thinking && !mine && !analysis ? h('span', { class: 'dots', 'aria-label': 'عم يفكر' }, h('i', {}), h('i', {}), h('i', {})) : null,
+        analysis ? null : clocks[side]);
     }
 
     function gameOver() {
@@ -412,7 +523,11 @@
       const title = { win: 'ربحت!', loss: 'خسرت', draw: 'تعادل' }[over.key];
       fill(result, h('div', { class: 'card-over ' + over.key },
         h('h2', {}, title), h('p', {}, over.text),
-        h('div', { class: 'row' }, btn('حلّل المباراة', review, 'btn primary'), btn('مباراة جديدة', online ? () => { location.hash = '#online'; } : restart)),
+        delta != null && h('p', { class: 'rating-change' }, 'تقييمك ', h('b', {}, Rating.mine().value), ' ', h('bdi', { dir: 'ltr', class: delta >= 0 ? 'good' : 'bad' }, delta >= 0 ? `+${delta}` : delta)),
+        delta == null && assisted && h('p', {}, 'استعملت تلميح أو تراجع، فالتقييم ما تغيّر.'),
+        online && theirRematch && !rematch && h('p', { class: 'good' }, 'خصمك بدّو مباراة تانية.'),
+        h('div', { class: 'row' }, btn('حلّل المباراة', review, 'btn primary'),
+          online ? btn(rematch ? 'بانتظاره…' : 'مباراة تانية', offerRematch, 'btn', { disabled: rematch }) : btn('مباراة جديدة', restart)),
         btn('شوف الرقعة', () => { closed = true; render(); }, 'link')));
     }
 
@@ -422,14 +537,19 @@
     function setup() {
       if (!bot) return null;
       const fresh = !moves.some((m) => m.by === color);
-      const levels = segment('المستوى', level, LEVELS.map((l) => [l.id, l.name]), (v) => { level = v; Store.setPref('level', v); render(); });
-      levels.classList.add('levels');
-      if (!fresh) return h('details', { class: 'setup', open: openSetup, ontoggle: (e) => { openSetup = e.target.open; } }, h('summary', {}, `المستوى: ${LEVELS.find((l) => l.id === level).name}`), levels, coachSwitch());
-      return h('div', { class: 'setup' }, levels,
+      const current = LEVELS.find((l) => l.id === level);
+      const bots = h('div', { class: 'field' }, h('span', {}, `اختار خصمك (تقييمك ${Rating.mine().value})`),
+        h('div', { class: 'bots', role: 'group', 'aria-label': 'الخصم' }, LEVELS.map((l) =>
+          btn([h('span', { class: 'face', 'aria-hidden': 'true' }, root.pieceIcon(l.piece)), h('span', { class: 'bot-text' }, h('strong', {}, l.name), h('small', {}, l.about)), h('b', {}, l.elo)],
+            () => { level = l.id; Store.setPref('level', l.id); render(); }, 'bot', { 'aria-pressed': String(l.id === level) }))),
+        h('small', { class: 'muted' }, 'تقييمات الروبوتات تقريبية.'));
+      // تغيير الخصم أو الوقت بنص المباراة بيبلّش وحدة جديدة
+      if (!fresh) return null;
+      return h('div', { class: 'setup' }, bots,
+        !custom && segment('الوقت', timeId, Rating.TIMES, (v) => { timeId = v; tc = Rating.parseTime(v); Store.setPref('time', v); restart(); }),
         !custom && segment('العب بـ', choice, [['w', 'الأبيض'], ['r', 'عشوائي'], ['b', 'الأسود']], (v) => { choice = v; Store.setPref('color', v); restart(); }),
         coachSwitch());
     }
-    let openSetup = false;
     const coachSwitch = () => h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: coach, onchange: (e) => { coach = e.target.checked; Store.setPref('coach', coach); render(); } }), h('span', {}, 'المدرب بيقيّم كل نقلة'));
 
     function moveList() {
@@ -465,7 +585,10 @@
       if (!online && (known || cursor === 0)) bar.set(known, flip);
       player(topBar, flip ? 'w' : 'b', position);
       player(bottomBar, flip ? 'b' : 'w', position);
+      drawClocks();
       gameOver();
+      quick.hidden = !bot || custom || moves.some((m) => m.by === color);
+      if (!quick.hidden) fill(quick, h('span', {}, `ضد ${LEVELS.find((l) => l.id === level).name}، ${Rating.TIMES.find(([id]) => id === timeId)?.[1] || 'بلا وقت'}`), h('b', {}, 'غيّر'));
 
       // آخر تقييم لنقلتك، حتى بعد ما يرد الكمبيوتر
       let shown = current, shownReview = rv;
@@ -486,6 +609,7 @@
         h('h1', {}, options.title || (analysis ? 'لوحة التحليل' : 'العب ضد المحرك')),
         h('div', { class: 'feed' },
           setup(),
+          online && !over && theirDraw === moves.length && drawOffer !== moves.length && h('div', { class: 'offer' }, h('p', {}, 'خصمك عرض تعادل.'), btn('اقبل التعادل', offerDraw, 'btn primary')),
           h('p', { class: 'status' + (over?.key === 'loss' || error ? ' bad' : over ? ' good' : ''), 'aria-live': 'polite' }, status),
           reviewing !== null && h('progress', { value: reviewing, max: 1, 'aria-label': 'تقدّم التحليل' }),
           replyNote,
@@ -503,6 +627,7 @@
             (!online || over) && tool('hint', 'تلميح', showHint, { disabled: !myTurn }),
             bot && tool('undo', 'تراجع', undo, { disabled: !moves.some((m) => m.by === color) || reviewing !== null }),
             tool('flip', 'اقلب', () => { flip = !flip; render(); }),
+            online && !over && moves.length > 1 && tool('draw', drawOffer === moves.length ? 'انعرض' : 'تعادل', offerDraw, { disabled: drawOffer === moves.length || !joined }),
             tool(Sound.on() ? 'sound' : 'mute', 'الصوت', () => { Sound.toggle(); Sound.play('move'); render(); }, { 'aria-pressed': String(Sound.on()) }),
             !analysis && !over && moves.length > 1 && tool('flag', resignArmed ? 'أكيد؟' : 'استسلم', resign),
             tool('plus', analysis ? 'من الأول' : 'جديدة', online ? () => { location.hash = '#online'; } : restart))),

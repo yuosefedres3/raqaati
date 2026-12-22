@@ -250,8 +250,7 @@
       drawClocks();
       if (!running()) return;
       const side = turnNow(), left = live(side);
-      const second = Math.ceil(left / 1000);
-      if (side === color && left > 0 && second <= 10 && second !== ticked) { ticked = second; Sound.play('tick'); }
+      if (side === color && left > 0 && left <= Math.min(10000, tc.base / 6) && ticked < 0) { ticked = 0; Sound.play('tick'); }
       // الخصم الأونلاين بيعلن انتهاء وقته بنفسه، ومنعطيه مهلة إذا رسالته تأخرت
       if (left > (online && side !== color ? -5000 : 0)) return;
       run++; thinking = grading = false;

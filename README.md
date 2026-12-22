@@ -27,5 +27,6 @@ node server/server.js
 ## الرخص
 - كود الموقع: GPL-3.0 (ملف `LICENSE`).
 - المحرك: [Stockfish.js](https://github.com/nmrugg/stockfish.js) 19.0.2، GPL-3.0، بدون تعديل.
+- الأصوات: مجموعة sfx من [Enigmahack](https://github.com/Enigmahack) بمشروع [Lichess](https://github.com/lichess-org/lila)، AGPL-3.0+، بدون تعديل.
 - القطع: Staunty من Lichess وتعديل cm-chessboard، [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). **غير تجارية**، فإذا حدا بده يستعمل المشروع تجارياً لازم يبدّلها.
 - الافتتاحيات: [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings)، CC0.

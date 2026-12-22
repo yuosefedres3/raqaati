@@ -1,0 +1,4 @@
+Move, Capture, Check, Victory, Defeat, Draw, LowTime, GenericNotify (.mp3)
+"sfx" sound set by Enigmahack (https://github.com/Enigmahack)
+From https://github.com/lichess-org/lila (public/sound/sfx), unmodified.
+License: GNU AGPL v3 or later (https://www.gnu.org/licenses/agpl-3.0.html)

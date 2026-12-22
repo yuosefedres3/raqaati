@@ -334,7 +334,7 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); }
 
 /* ---------- الساعة والتقييم ---------- */
 .clock { flex: none; min-width: 4.6em; text-align: center; font: 700 1.15rem var(--display); font-variant-numeric: tabular-nums; background: var(--raised); color: var(--muted); border-radius: 8px; padding: 3px 10px; }
-.clock.on { background: #f4f4f2; color: #17181d; }
+.clock.on { background: var(--ink); color: var(--bg); }
 .clock.low { color: var(--bad); }
 .clock.on.low { background: #c9342c; color: #fff; }
 .clock[hidden] { display: none; }
@@ -353,6 +353,8 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); }
 .bot b { margin-inline-start: auto; font: 700 1rem var(--display); color: var(--accent-ink); }
 .offer { background: var(--raised); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .offer p { margin: 0; }
+.offer .row { margin: 0; flex: none; }
+.offer.retry { flex-wrap: wrap; }
 .quick { display: none; }
 
 /* ---------- صفحة الأونلاين ---------- */

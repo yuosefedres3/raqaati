@@ -125,6 +125,14 @@
     let tc = Rating.parseTime(timeId), turnAt = Date.now(), ticked = -1;
     let assisted = false, delta = null, openSetup = false;
     const clocks = { w: h('span', { class: 'clock', dir: 'ltr', role: 'timer' }), b: h('span', { class: 'clock', dir: 'ltr', role: 'timer' }) };
+    // المباراة ضد الروبوت بتنحفظ، حتى إذا طلعت من الصفحة ترجع تكمّلها
+    const keeps = bot && !custom;
+    let resumed = false, retry = null;
+    const keep = () => {
+      if (!keeps || loading) return;
+      const mine = moves.some((m) => m.by === color);
+      Store.setPref('current', !over && mine ? { level, color, timeId, assisted, moves: moves.map((m) => m.san), left: moves.map((m) => m.left) } : null);
+    };
     const turnNow = () => (moves.length ? moves[moves.length - 1].after : startFen).split(' ')[1];
     const running = () => !!tc && !over && !grading && moves.length > 0 && !loading;
     function remaining(side) {
@@ -182,6 +190,7 @@
       if (online && !loading) Store.setPref('turn', { code: online.code, ply: moves.length, at: turnAt });
       const ended = chess.result();
       if (!analysis && ended) finish(ended);
+      keep();
       return moves[cursor - 1];
     }
 
@@ -200,7 +209,24 @@
       return m.review;
     }
 
+    function tryAgain(input) {
+      const chess = positionAt(retry.at);
+      const m = chess.move(input);
+      if (!m) return;
+      if (m.uci === retry.best) retry = Object.assign(retry, { done: chess, last: [m.from, m.to], message: 'صح! هاي أحسن نقلة.' });
+      else retry.message = 'مش هاي. جرّب كمان مرة.';
+      render();
+    }
+    function startRetry() {
+      const k = cursor - 1;
+      retry = { at: k, best: moves[k].review.best, message: 'لاقي نقلة أحسن من اللي لعبتها.' };
+      cursor = k; hint = null;
+      render();
+    }
+    function stopRetry() { cursor = retry.at + 1; retry = null; render(); }
+
     async function onUserMove(input) {
+      if (retry) return tryAgain(input);
       const m = push(input);
       if (!m) return;
       const r = ++run;
@@ -256,6 +282,7 @@
       run++; thinking = grading = false;
       timeout(side);
       if (online) publish(side);
+      keep();
       render();
     }
     const clockTimer = setInterval(tick, 200);
@@ -288,12 +315,22 @@
       if (bot && !custom) { color = pickColor(); flip = color === 'b'; }
       closed = false;
       moves = []; cursor = 0; over = null; thinking = grading = false; hint = null; reviewing = null; error = null; saved = false;
-      assisted = !!options.moves?.length; delta = null; ticked = -1;
+      assisted = !!options.moves?.length; delta = null; ticked = -1; retry = null; resumed = false;
+      const stored = keeps && !options.moves?.length ? Store.pref('current', null) : null;
+      if (stored && LEVELS.some((l) => l.id === stored.level)) {
+        ({ level, color, timeId, assisted } = stored);
+        tc = Rating.parseTime(timeId);
+        flip = color === 'b';
+        resumed = true;
+      }
       loading = true;
-      for (const s of options.moves || []) if (!push(s)) break;
+      for (const s of (resumed ? stored.moves : options.moves) || []) {
+        if (!push(s)) break;
+        if (resumed) moves[moves.length - 1].left = stored.left[moves.length - 1];
+      }
       loading = false;
       turnAt = Date.now();
-      if (!analysis && !online) Sound.play('start');
+      if (!analysis && !online && !resumed) Sound.play('start');
       render();
       if (online) join();
       else if (bot) reply(r).catch(failed);
@@ -397,6 +434,7 @@
       thinking = grading = false; over = null; hint = null; reviewing = null;
       do { moves.pop(); } while (moves.length && positionAt(moves.length).turn !== color);
       cursor = moves.length;
+      keep();
       render();
       if (!analysis) reply(r).catch(failed);
     }
@@ -415,7 +453,7 @@
 
     async function review() {
       const r = ++run;
-      reviewing = 0; thinking = grading = false; render();
+      reviewing = 0; thinking = grading = false; retry = null; render();
       try {
         for (let k = 0; k < moves.length; k++) {
           await grade(moves[k]);
@@ -430,7 +468,7 @@
       } catch { failed(); }
     }
 
-    const go = (n) => { cursor = Math.max(0, Math.min(moves.length, n)); hint = null; render(); };
+    const go = (n) => { retry = null; cursor = Math.max(0, Math.min(moves.length, n)); hint = null; render(); };
     const onKey = (e) => {
       if (!UI.alive(token)) return document.removeEventListener('keydown', onKey);
       if (e.target.closest('input, select, textarea')) return;
@@ -475,16 +513,17 @@
         keyList);
     }
 
-    const restart = () => { options.moves = []; start(); };
+    const restart = () => { options.moves = []; Store.setPref('current', null); start(); };
     const resign = () => {
       if (!resignArmed) {
         resignArmed = true; render();
         setTimeout(() => { resignArmed = false; if (UI.alive(token)) render(); }, 3000);
         return;
       }
-      resignArmed = false; run++; thinking = grading = false;
+      resignArmed = false; run++; thinking = grading = false; retry = null;
       finish({ type: 'mate', winner: color === 'w' ? 'b' : 'w', resigned: true });
       if (online) publish();
+      keep();
       render();
     };
 
@@ -567,15 +606,15 @@
 
     function render() {
       if (!UI.alive(token)) return;
-      const position = positionAt(cursor);
-      const current = moves[cursor - 1];
+      const position = retry?.done || positionAt(cursor);
+      const current = retry ? null : moves[cursor - 1];
       const rv = current?.review;
       const atEnd = cursor === moves.length;
       const arrows = hint ? [hint] : [];
-      const myTurn = !thinking && !grading && reviewing === null && (analysis ? !position.result() : !over && atEnd && position.turn === color && (!online || (linked && joined)));
+      const myTurn = retry ? !retry.done : !thinking && !grading && reviewing === null && (analysis ? !position.result() : !over && atEnd && position.turn === color && (!online || (linked && joined)));
       board.set(position, {
         flip,
-        last: current ? [current.from, current.to] : [],
+        last: retry ? retry.last || [] : current ? [current.from, current.to] : [],
         arrows: arrows.map((a) => a.slice(0, 4)),
         interactive: myTurn,
         badge: rv ? Object.assign({ square: current.to }, Coach.GRADES[rv.grade]) : null,
@@ -608,11 +647,16 @@
         h('h1', {}, options.title || (analysis ? 'لوحة التحليل' : 'العب ضد المحرك')),
         h('div', { class: 'feed' },
           setup(),
+          retry && h('div', { class: 'offer retry', role: 'status' }, h('p', { class: retry.done ? 'good' : '' }, retry.message),
+            h('div', { class: 'row' }, !retry.done && btn('ورجيني', () => { hint = retry.best; render(); }), btn(retry.done ? 'رجوع للمباراة' : 'إلغاء', stopRetry))),
+          resumed && !over && h('p', { class: 'muted' }, 'كمّلنا مباراتك من وين ما وقفت.'),
+          !retry && shownReview && (analysis || over) && shown === current && reviewing === null && shownReview.best && ['inaccuracy', 'miss', 'mistake', 'blunder'].includes(shownReview.grade)
+            && btn('جرّب لاقي النقلة الأحسن', startRetry, 'btn primary wide'),
           online && !over && theirDraw === moves.length && drawOffer !== moves.length && h('div', { class: 'offer' }, h('p', {}, 'خصمك عرض تعادل.'), btn('اقبل التعادل', offerDraw, 'btn primary')),
           h('p', { class: 'status' + (over?.key === 'loss' || error ? ' bad' : over ? ' good' : ''), 'aria-live': 'polite' }, status),
           reviewing !== null && h('progress', { value: reviewing, max: 1, 'aria-label': 'تقدّم التحليل' }),
           replyNote,
-          shownReview && (analysis || online || coach || !atEnd) && gradeCard(shown, shownReview),
+          !retry && shownReview && (analysis || online || coach || !atEnd) && gradeCard(shown, shownReview),
           (analysis || over) && moves.length > 0 && reviewing === null && moves.some((m) => !m.review) && btn('حلّل المباراة', review, 'btn primary wide'),
           summary(),
           moveList()),

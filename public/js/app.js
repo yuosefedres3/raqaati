@@ -78,8 +78,9 @@
           h('h1', {}, 'العب، واعرف ليش غلطت'),
           h('p', {}, 'إنت بتلعب ضد Stockfish، والمدرب بيقيّم كل نقلة من بريليانت لغلطة كبيرة وبيورجيك الأحسن. وإذا لسا مبتدئ، ابدأ من أول درس.'),
           h('div', { class: 'row' },
-            h('a', { class: 'btn primary big', href: '#play' }, 'العب هلأ'),
-            next ? h('a', { class: 'btn big', href: `#lesson-${next.id}` }, Store.done.size ? `كمّل: ${next.title}` : 'ابدأ أول درس') : null)),
+            h('a', { class: 'btn primary big', href: '#play' }, Store.pref('current', null) ? 'كمّل مباراتك' : 'العب هلأ'),
+            next ? h('a', { class: 'btn big', href: `#lesson-${next.id}` }, Store.done.size ? `كمّل: ${next.title}` : 'ابدأ أول درس') : null),
+          h('p', { class: 'muted' }, h('a', { href: '#games' }, `تقييمك ${Rating.mine().value}`), '، ', h('a', { href: '#online' }, 'والعب مع صاحبك أونلاين'))),
         host),
       h('h2', {}, 'طريق التعلّم'), catCards(),
       h('h2', {}, 'آخر الأخبار'), headlines);
@@ -408,6 +409,9 @@
     (pages[page] || home)();
     window.scrollTo(0, 0);
   }
+
+  // تنزيل على الموبايل وتشغيل بدون نت (مش جوا claude.ai)
+  if (!root.claude && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
   async function boot(data) {
     if (data && data.page) { restored = data; history.replaceState(null, '', data.page); }

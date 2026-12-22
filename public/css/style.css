@@ -182,6 +182,8 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); }
 .news { background: var(--surface); border-radius: 14px; padding: 18px; }
 .news small { color: var(--accent-ink); font-weight: 600; }
 .news h3 { margin-top: 4px; }
+.stories { display: grid; gap: 14px; max-width: 70ch; }
+.stories h2 { margin: 0; }
 .games { list-style: none; padding: 0; }
 .games li { background: var(--surface); border-radius: 12px; padding: 14px 18px; margin-bottom: 8px; display: grid; gap: 4px; justify-items: start; }
 .games .win { color: var(--good); }
@@ -212,7 +214,7 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); }
 /* موبايل: الرقعة بعرض الشاشة */
 @media (max-width: 600px) {
   .side { position: static; flex-wrap: wrap; }
-  .side nav { order: 3; flex: none; width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); }
+  .side nav { order: 3; flex: none; width: 100%; display: grid; grid-template-columns: repeat(5, 1fr); }
   #settings { margin-inline-start: auto; grid-auto-flow: column; }
   :root { --board: calc(100vw - 16px); }
   main { padding-inline: 8px; }

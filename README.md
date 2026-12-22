@@ -1,9 +1,28 @@
-# رقعتي
+# رقعتي: تعلّم الشطرنج
 
-موقع عربي لتعلّم الشطرنج: لعب ضد Stockfish مع مدرب، دروس، موسوعة افتتاحيات، وأخبار.
+موقع عربي مفتوح المصدر لتعلّم الشطرنج: لعب ضد Stockfish مع مدرب بيقيّم كل نقلة، دروس، موسوعة افتتاحيات، قصص وأخبار.
 
-## Licences / الحقوق
+**الموقع:** https://yuosefedres3.github.io/raqaati/
 
-- Pieces (`assets/pieces.svg`): Staunty set from lichess, adapted by cm-chessboard. CC BY-NC-SA 4.0, non-commercial.
-- Engine (`engine/`): [Stockfish.js](https://github.com/nmrugg/stockfish.js) 19.0.2, GPL-3.0 (see `engine/Copying.txt`). Unmodified.
-- Openings (`data/openings.json`): [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings), CC0.
+## التشغيل على جهازك
+لازم Node.js 24 أو أحدث. على ويندوز دبل كليك على `start.bat`، أو:
+
+```
+node server/server.js
+```
+
+بعدها افتح http://localhost:4173
+
+## المحتويات
+- `public/` الموقع نفسه (بدون خطوة بناء)
+- `server/` باك اند محلي اختياري بيحفظ التقدّم بـ SQLite
+- `tests/` للفحص: `node --test tests/*.test.js`
+- `tools/` بناء ملف الافتتاحيات
+
+بدك تضيف درس أو قصة؟ شوف [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## الرخص
+- كود الموقع: GPL-3.0 (ملف `LICENSE`).
+- المحرك: [Stockfish.js](https://github.com/nmrugg/stockfish.js) 19.0.2، GPL-3.0، بدون تعديل.
+- القطع: Staunty من Lichess وتعديل cm-chessboard، [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). **غير تجارية**، فإذا حدا بده يستعمل المشروع تجارياً لازم يبدّلها.
+- الافتتاحيات: [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings)، CC0.

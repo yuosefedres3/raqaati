@@ -1,0 +1,5 @@
+/data/
+.claude/
+.impeccable/
+node_modules/
+*.db

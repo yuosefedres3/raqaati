@@ -13,7 +13,7 @@
   };
   const PAGES = [
     ['home', 'الرئيسية', 'K'], ['play', 'العب', 'N'], ['learn', 'تعلّم', 'P'], ['openings', 'الافتتاحيات', 'B'],
-    ['analysis', 'حلّل', 'Q'], ['library', 'الموسوعة', 'R'], ['news', 'الأخبار', 'P'], ['games', 'مبارياتي', 'R'],
+    ['analysis', 'حلّل', 'Q'], ['library', 'الموسوعة', 'R'], ['stories', 'قصص', 'Q'], ['news', 'الأخبار', 'P'], ['games', 'مبارياتي', 'R'],
   ];
   function drawNav() {
     const { page } = parse();
@@ -215,7 +215,30 @@
     restored = null;
     Game.game(options);
   }
+  async function loadStories() {
+    const res = await fetch('data/stories.json');
+    if (!res.ok) throw new Error(res.status);
+    return res.json();
+  }
+  function storiesPage() {
+    const token = UI.view;
+    fill(main, h('h1', {}, 'قصص من تاريخ الشطرنج'), h('p', {}, 'عم حمّل…'));
+    loadStories().then((stories) => {
+      if (!UI.alive(token)) return;
+      fill(main, h('h1', {}, 'قصص من تاريخ الشطرنج'),
+        h('div', { class: 'stories' }, stories.map((s) => h('article', { class: 'news' }, h('small', {}, s.when), h('h2', {}, s.title),
+          s.body.map((p) => h('p', {}, p)),
+          s.moves ? h('a', { class: 'btn primary', href: `#analysis-story-${s.id}` }, 'شوف المباراة على الرقعة') : null))));
+    }).catch(() => { if (UI.alive(token)) fill(main, h('h1', {}, 'قصص'), h('p', { class: 'bad' }, 'ما قدرت حمّل القصص. حدّث الصفحة.')); });
+  }
   function analysisPage(id) {
+    if (id && id.startsWith('story-')) {
+      const token = UI.view;
+      return loadStories().then((stories) => {
+        const s = stories.find((x) => x.id === id.slice(6));
+        if (UI.alive(token)) Game.game(s && s.moves ? { mode: 'analysis', moves: s.moves.split(' '), color: 'w', title: s.title } : { mode: 'analysis', color: 'w' });
+      }).catch(() => { if (UI.alive(token)) Game.game({ mode: 'analysis', color: 'w' }); });
+    }
     const saved = id && Store.games.find((g) => String(Date.parse(g.played_at)) === id);
     Game.game(saved ? { mode: 'analysis', moves: saved.moves.split(' '), color: saved.color, title: 'تحليل مباراتك' } : { mode: 'analysis', color: 'w' });
   }
@@ -304,7 +327,7 @@
     UI.view++;
     const { page, id } = parse();
     drawNav();
-    const pages = { home, learn, cat: () => category(id), lesson: () => lessonPage(id), play: () => playPage(id), analysis: () => analysisPage(id), openings: Pages.openings, library, news: newsPage, games: gamesPage };
+    const pages = { home, learn, cat: () => category(id), lesson: () => lessonPage(id), play: () => playPage(id), analysis: () => analysisPage(id), openings: Pages.openings, library, stories: storiesPage, news: newsPage, games: gamesPage };
     (pages[page] || home)();
     window.scrollTo(0, 0);
   }

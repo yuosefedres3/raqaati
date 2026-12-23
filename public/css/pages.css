@@ -86,7 +86,7 @@ main:has(> .home) + .site-foot { display: flex; flex-wrap: wrap; gap: 4px 24px; 
 .consent h2 { margin: 0 0 4px; font-size: 2rem; line-height: 1.25; }
 .consent p { margin: 0; line-height: 1.75; }
 .consent .consent-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0 4px; }
-.consent .btn { min-height: 48px; font-size: 1.05rem; background: var(--primary); color: var(--on-primary); }
+.consent .btn { display: flex; align-items: center; justify-content: center; min-height: 48px; font-size: 1.05rem; background: var(--primary); color: var(--on-primary); }
 .consent a { display: inline-flex; min-height: 44px; align-items: center; color: var(--muted); }
 @media (prefers-reduced-motion: no-preference) {
   .consent .consent-move { animation: consent-move .5s .45s cubic-bezier(.2, .8, .2, 1) backwards; }

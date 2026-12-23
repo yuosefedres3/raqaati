@@ -39,6 +39,12 @@ test('every internal link and file works', () => {
   }
 });
 
+test('the not-found page works from any path', () => {
+  const lost = fs.readFileSync(path.join(dir, '404.html'), 'utf8');
+  assert.ok(lost.includes('noindex') && !lost.includes('canonical'));
+  for (const [, link] of lost.matchAll(/(?:href|src)="([^"]*)"/g)) assert.ok(/^(https:|#)/.test(link), link);
+});
+
 test('sitemap lists every page meant for search, and only those', () => {
   const listed = [...fs.readFileSync(path.join(dir, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].slice(SITE.length));
   assert.deepEqual(listed.sort(), urls.filter((u) => !html.get(u).includes('noindex')).sort());

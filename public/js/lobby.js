@@ -6,7 +6,7 @@
 
   function lobby(code, side, time) {
     // الرابط الخاص على claude.ai ما بيسمح باتصال خارجي
-    if (root.claude) return fill(UI.main, h('h1', {}, 'العب أونلاين'), h('p', {}, 'اللعب أونلاين شغال على الموقع العام: ', h('a', { href: 'https://yuosefedres3.github.io/raqaati/#online', target: '_blank', rel: 'noopener' }, 'افتحه من هون')));
+    if (root.claude) return fill(UI.main, h('h1', {}, 'العب أونلاين'), h('p', {}, 'اللعب أونلاين شغال على الموقع العام: ', h('a', { href: 'https://raqaati.pages.dev/#online', target: '_blank', rel: 'noopener' }, 'افتحه من هون')));
     if (CODE.test(code || '') && /^[wb]$/.test(side || '')) {
       const control = Rating.TIMES.some(([id]) => id === time) ? time : 'none';
       Store.setPref('last-room', `#online-${code}-${side}-${control}`);

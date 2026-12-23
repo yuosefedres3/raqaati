@@ -6,7 +6,7 @@
   root.dataset.theme = pref('theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
   root.dataset.board = pref('board') || 'green';
   document.addEventListener('DOMContentLoaded', () => {
-    const url = document.querySelector('link[rel=canonical]').href;
+    const url = document.querySelector('link[rel=canonical]')?.href;
     for (const button of document.querySelectorAll('[data-share]')) {
       button.hidden = false;
       button.addEventListener('click', async () => {

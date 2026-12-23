@@ -11,7 +11,7 @@ const Coach = require('../public/js/explain.js');
 const CATEGORIES = require('../public/js/data.js');
 const { GLOSSARY } = require('../public/js/encyclopedia.js');
 const { TITLES, COUNTRIES } = require('../public/js/people.js');
-const SITE_URL = process.env.SITE_URL || 'https://yuosefedres3.github.io/raqaati/';
+const SITE_URL = process.env.SITE_URL || 'https://raqaati.pages.dev/';
 
 const read = (name) => JSON.parse(fs.readFileSync(path.join(PUBLIC, 'data', name), 'utf8'));
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -238,6 +238,15 @@ ${news.items.map((n) => `<article class="news-item"><p class="muted">${esc(n.tag
 <dl class="terms">${GLOSSARY.map(([term, text]) => `<div><dt>${esc(term)}</dt><dd>${esc(text)}</dd></div>`).join('')}</dl>
 ${nextLink(`${up}lessons/`, 'شوفهم عالرقعة: دروس الشطرنج')}`,
   });
+
+  // رابط غلط: روابط كاملة لأن الصفحة بتطلع على أي مسار
+  page('404/', {
+    title: 'ما لقينا هالصفحة', image: card('home'), index: false, description: 'الرابط غلط أو الصفحة انتقلت. ارجع للرئيسية أو للدروس.',
+    body: (up) => `<h1>ما لقينا هالصفحة</h1><p class="lead">الرابط غلط أو الصفحة انتقلت.</p><div class="row"><a class="btn primary" href="${up}">الصفحة الرئيسية</a><a class="btn" href="${up}lessons/">الدروس</a></div>`,
+  });
+  const lost = path.join(out, '404', 'index.html');
+  fs.writeFileSync(path.join(out, '404.html'), fs.readFileSync(lost, 'utf8').replace(/<link rel="canonical"[^>]*>\s*/, '').replaceAll('="../', `="${site}`));
+  fs.rmSync(path.join(out, '404'), { recursive: true });
 
   // ---------- الصفحة الرئيسية وخريطة الموقع ----------
   const homeFile = path.join(out, 'index.html');

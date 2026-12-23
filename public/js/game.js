@@ -90,6 +90,12 @@
   }
   const tool = (icon, label, onclick, attrs) => btn([svgIcon(ICONS[icon]), h('span', {}, label)], onclick, 'tool', attrs);
 
+  const stepper = (cursor, end, go) => [
+    btn(arrowIcon('first'), () => go(0), 'btn', { 'aria-label': 'أول المباراة', disabled: cursor === 0 }),
+    btn(arrowIcon('prev'), () => go(cursor - 1), 'btn', { 'aria-label': 'النقلة السابقة', disabled: cursor === 0 }),
+    btn(arrowIcon('next'), () => go(cursor + 1), 'btn', { 'aria-label': 'النقلة التالية', disabled: cursor === end }),
+    btn(arrowIcon('last'), () => go(end), 'btn', { 'aria-label': 'آخر نقلة', disabled: cursor === end })];
+
   // القطع المأكولة وفرق المادة
   const VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9 };
   function material(position) {
@@ -342,6 +348,7 @@
       render();
       if (online) join();
       else if (bot) reply(r).catch(failed);
+      else if (custom) analyse(startFen).then(() => { if (alive(r)) render(); }).catch(() => {}); // العداد بيبلّش من تقييم الوضعية نفسها
     }
 
     // ---- أونلاين ----
@@ -510,7 +517,8 @@
           h('small', {}, 'الدقة من 100'));
       };
 
-      const points = [0.5].concat(moves.map((m) => { const s = cache.get(m.after); return s ? Coach.winChance(s.cp) : 0.5; }));
+      const first = custom && cache.get(startFen);
+      const points = [first ? Coach.winChance(first.cp) : 0.5].concat(moves.map((m) => { const s = cache.get(m.after); return s ? Coach.winChance(s.cp) : 0.5; }));
       const n = moves.length;
       const graph = document.createElementNS(SVG, 'svg');
       graph.setAttribute('viewBox', `0 0 ${n} 1`);
@@ -696,13 +704,11 @@
           !retry && shownReview && (analysis || online || coach || !atEnd) && gradeCard(shown, shownReview),
           (analysis || over) && moves.length > 0 && reviewing === null && moves.some((m) => !m.review) && btn('حلّل المباراة', review, 'btn primary wide'),
           summary(),
-          moveList()),
+          moveList(),
+          analysis && (options.setup || !moves.length) && h('a', { class: 'btn wide', href: '#setup' }, options.setup ? 'ارجع لترتيب الأحجار' : 'رتّب الأحجار على كيفك')),
         h('div', { class: 'dock' },
           h('div', { class: 'stepper', dir: 'ltr' },
-            btn(arrowIcon('first'), () => go(0), 'btn', { 'aria-label': 'أول المباراة', disabled: cursor === 0 }),
-            btn(arrowIcon('prev'), () => go(cursor - 1), 'btn', { 'aria-label': 'النقلة السابقة', disabled: cursor === 0 }),
-            btn(arrowIcon('next'), () => go(cursor + 1), 'btn', { 'aria-label': 'النقلة التالية', disabled: atEnd }),
-            btn(arrowIcon('last'), () => go(moves.length), 'btn', { 'aria-label': 'آخر نقلة', disabled: atEnd })),
+            stepper(cursor, moves.length, go)),
           h('div', { class: 'tools' },
             (!online || over) && tool('hint', 'تلميح', showHint, { disabled: !myTurn }),
             bot && tool('undo', 'تراجع', undo, { disabled: !moves.some((m) => m.by === color) || reviewing !== null }),
@@ -758,5 +764,5 @@
     render();
   }
 
-  root.Game = { game, pick, analyse, evalBar, LEVELS };
+  root.Game = { game, pick, analyse, evalBar, stepper, tool, LEVELS };
 })(this);

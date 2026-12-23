@@ -17,7 +17,7 @@
   ];
   function drawNav() {
     const { page } = parse();
-    const active = page === 'lesson' || page === 'cat' || page === 'plan' ? 'learn' : page === 'story' ? 'stories' : page;
+    const active = page === 'lesson' || page === 'cat' || page === 'plan' ? 'learn' : page === 'story' ? 'stories' : page === 'setup' ? 'analysis' : page;
     // على الموبايل: أربع أقسام تحت، والباقي ورا «المزيد»
     const side = nav.closest('.side');
     side.classList.remove('open');
@@ -177,7 +177,7 @@
       section('كمان', null, h('ul', { class: 'rows' },
         linkRow('online', 'R', 'العب مع صاحبك', 'رابط واحد وبتبلّشوا'),
         linkRow('puzzles', 'Q', 'ألغاز تكتيكية', 'لاقي النقلة اللي بتربح', h('b', {}, Store.pref('puzzles', {}).value || 800)),
-        linkRow('analysis', 'B', 'حلّل وضعية', 'حرّك القطع وشوف تقييم المحرك'),
+        linkRow('setup', 'B', 'رتّب الرقعة', 'حط الأحجار على كيفك، والمحرك بيعطيك أفضل لعب'),
         linkRow('games', 'K', 'مبارياتي', 'راجع أغلاطك ونقلاتك الحلوة', h('b', {}, Rating.mine().value)))),
       section('آخر الأخبار', ['news', 'كل الأخبار'], headlines))));
     root.Puzzles.daily(host, title, status);
@@ -410,6 +410,7 @@
     }).catch(() => { if (UI.alive(token)) fill(main, h('p', { class: 'bad' }, 'ما قدرت حمّل القصة. حدّث الصفحة.')); });
   }
   function analysisPage(id) {
+    if (id === 'setup') return root.Setup.play();
     if (id && id.startsWith('story-')) {
       const token = UI.view;
       return loadStories().then((stories) => {
@@ -574,7 +575,7 @@
     UI.view++;
     const { page, id } = parse();
     drawNav();
-    const pages = { home, learn, plan: planPage, cat: () => category(id), lesson: () => lessonPage(id), play: () => playPage(id), analysis: () => analysisPage(id), openings: Pages.openings, library, people: () => root.People.people(id), videos: () => root.People.videos(), online: () => Lobby(...id.split('-')), stories: storiesPage, story: () => storyPage(id), news: newsPage, games: gamesPage, puzzles: () => root.Puzzles(id) };
+    const pages = { home, learn, plan: planPage, cat: () => category(id), lesson: () => lessonPage(id), play: () => playPage(id), analysis: () => analysisPage(id), setup: () => root.Setup.page(), openings: Pages.openings, library, people: () => root.People.people(id), videos: () => root.People.videos(), online: () => Lobby(...id.split('-')), stories: storiesPage, story: () => storyPage(id), news: newsPage, games: gamesPage, puzzles: () => root.Puzzles(id) };
     (pages[page] || home)();
     window.scrollTo(0, 0);
     root.dispatchEvent(new Event('raqaati:page'));

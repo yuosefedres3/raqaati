@@ -57,7 +57,7 @@
       const row = (p) => h('li', {},
         h('b', { class: 'title-mark' }, p.title),
         h('div', { class: 'who' },
-          h('strong', {}, p.name || h('bdi', { dir: 'ltr' }, p.latin)),
+          h('strong', {}, UI.pageUrl('') ? h('a', { href: UI.pageUrl(`player/${p.id}/`) }, p.name || h('bdi', { dir: 'ltr' }, p.latin)) : p.name || h('bdi', { dir: 'ltr' }, p.latin)),
           h('small', {}, COUNTRIES[p.country], p.name ? [' ', h('bdi', { dir: 'ltr' }, p.latin)] : null),
           p.note ? h('p', {}, p.note) : null),
         h('div', { class: 'elo' }, h('b', {}, p.rating), h('small', {}, 'بشهر ', h('bdi', { dir: 'ltr' }, p.date.replace('-', '/'))), h('small', {}, `أعلى شي ${p.peak}`)),

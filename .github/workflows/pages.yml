@@ -27,8 +27,12 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node tools/build-site.js dist
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: public
+          path: dist
       - id: deploy
         uses: actions/deploy-pages@v4

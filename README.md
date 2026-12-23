@@ -18,6 +18,8 @@ node server/server.js
 
 ## المحتويات
 - `public/` الموقع نفسه (بدون خطوة بناء)
+- `tools/build-site.js` وقت النشر بس: بيعمل صفحة عادية لكل درس وقصة ولاعب، وخريطة الموقع. العنوان بالمتغيّر `SITE_URL`
+- `cards/` بطاقات المشاركة، وبتنرسم بـ `node tools/make-cards.js`
 - `server/` باك اند محلي اختياري بيحفظ التقدّم بـ SQLite
 - `tests/` للفحص: `node --test tests/*.test.js`
 - `tools/` بناء ملف الافتتاحيات

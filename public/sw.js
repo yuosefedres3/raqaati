@@ -1,5 +1,5 @@
 // بدون نت: منجرّب الشبكة أول (حتى توصلك التحديثات)، وإذا ما في منرجع للنسخة المحفوظة
-const CACHE = 'raqaati-7';
+const CACHE = 'raqaati-8';
 const CORE = ['./', 'index.html', 'css/style.css', 'assets/pieces.svg', 'data/openings.json', 'data/stories.json', 'data/news.json', 'data/puzzles.json', 'data/champions.json', 'data/videos.json',
   'engine/stockfish-19-lite-single.js', 'engine/stockfish-19-lite-single.wasm',
   ...['chess', 'explain', 'data', 'encyclopedia', 'engine', 'rating', 'mistakes', 'plan', 'board', 'store', 'sound', 'ui', 'online', 'game', 'openings', 'lobby', 'puzzles', 'people', 'app'].map((n) => `js/${n}.js`)];

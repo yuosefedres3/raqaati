@@ -316,6 +316,7 @@
         h('div', { class: 'row between' },
           siblings[i - 1] ? h('a', { href: `#lesson-${siblings[i - 1].id}` }, `السابق: ${siblings[i - 1].title}`) : h('span', {}),
           siblings[i + 1] ? h('a', { href: `#lesson-${siblings[i + 1].id}` }, `الدرس الجاي: ${siblings[i + 1].title}`) : null),
+        UI.share(`lesson/${lesson.id}/`, lesson.title),
       );
     }
     reset();
@@ -370,7 +371,8 @@
         h('p', { class: 'crumb' }, h('a', { href: '#stories' }, 'كل القصص')),
         h('h1', {}, story.title), h('p', { class: 'muted' }, story.when), story.body.map((p) => h('p', {}, p)),
       ];
-      const more = after ? h('p', {}, h('a', { href: `#story-${after.id}` }, `القصة الجاية: ${after.title}`)) : null;
+      const share = UI.share(`story/${story.id}/`, story.title);
+      const more = [story.moves || !share ? null : h('p', {}, share), after ? h('p', {}, h('a', { href: `#story-${after.id}` }, `القصة الجاية: ${after.title}`)) : null];
       if (story.id === 'mazen') return fill(main, root.People.celebrate(true), h('article', { class: 'reading' }, text[0], story.body.map((p) => h('p', {}, p)), h('p', {}, h('a', { class: 'btn primary', href: '#puzzles' }, 'ابدأ متله: حلّ ألغاز')), more));
       if (!story.moves) return fill(main, h('article', { class: 'reading' }, text, more));
 
@@ -395,7 +397,7 @@
             btn(timer ? 'وقّف' : at === moves.length ? 'أعدها' : 'شغّل المباراة', play, 'btn primary'),
             btn('السابق', () => { stop(); show(at - 1); }, 'btn', { disabled: at === 0 }),
             btn('التالي', () => { stop(); show(at + 1); }, 'btn', { disabled: at === moves.length }),
-            h('a', { class: 'btn', href: `#analysis-story-${story.id}` }, 'حلّلها بالمحرك')),
+            h('a', { class: 'btn', href: `#analysis-story-${story.id}` }, 'حلّلها بالمحرك'), share),
           more);
       }
       function play() {

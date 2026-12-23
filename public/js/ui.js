@@ -42,6 +42,21 @@
     requestAnimationFrame(step);
     return el;
   };
+  // صفحة عادية إلها بطاقة مشاركة. موجودة بس بالنسخة المنشورة، وهناك بس في رابط canonical
+  const site = document.querySelector('link[rel=canonical]')?.href;
+  UI.pageUrl = (path) => (site ? site + path : null);
+  UI.share = (path, title) => {
+    const url = UI.pageUrl(path);
+    if (!url) return null;
+    const button = UI.btn('شارك', async () => {
+      try {
+        if (navigator.share) return await navigator.share({ title, url });
+        await navigator.clipboard.writeText(url);
+        button.textContent = 'انتسخ الرابط';
+      } catch (e) { if (e.name !== 'AbortError') prompt('انسخ الرابط:', url); }
+    });
+    return button;
+  };
   UI.alive = (token) => token === UI.view;
   root.UI = UI;
   root.Pages = {};

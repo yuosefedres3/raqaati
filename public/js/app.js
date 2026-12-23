@@ -576,6 +576,7 @@
     const pages = { home, learn, plan: planPage, cat: () => category(id), lesson: () => lessonPage(id), play: () => playPage(id), analysis: () => analysisPage(id), openings: Pages.openings, library, people: () => root.People.people(id), videos: () => root.People.videos(), online: () => Lobby(...id.split('-')), stories: storiesPage, story: () => storyPage(id), news: newsPage, games: gamesPage, puzzles: () => root.Puzzles(id) };
     (pages[page] || home)();
     window.scrollTo(0, 0);
+    root.dispatchEvent(new Event('raqaati:page'));
   }
 
   // تنزيل على الموبايل وتشغيل بدون نت (مش جوا claude.ai)

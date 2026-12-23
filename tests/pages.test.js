@@ -97,10 +97,18 @@ test('analytics loads only after the visitor agrees', () => {
   for (const v of [visit('no'), visit('yes', { host: 'localhost' }), visit(null, { agent: 'Googlebot/2.1' })]) assert.deepEqual([v.added, v.on.dialog], [[], undefined]);
   assert.equal(visit(null, { path: '/privacy/' }).on.dialog, undefined);
 });
+test('each visit is counted once', () => {
+  const v = visit('yes', { hash: '#learn' });
+  const views = () => v.sent().split('"page_view"').length - 1;
+  v.on['raqaati:page']();
+  assert.equal(views(), 0); // الأولى من config
+  v.location.hash = '#news'; v.on['raqaati:page'](); v.on['raqaati:page']();
+  assert.equal(views(), 1);
+});
 test('analytics never receives an online room code', () => {
   const v = visit('yes', { hash: '#online-abcd1234-w-10_0' });
   assert.ok(v.sent().includes('/app/online') && !v.sent().includes('abcd1234'));
-  v.location.hash = '#lesson-italian'; v.on.hashchange();
-  v.location.hash = '#online-zzzz9999-b-none'; v.on.hashchange();
+  v.location.hash = '#lesson-italian'; v.on['raqaati:page']();
+  v.location.hash = '#online-zzzz9999-b-none'; v.on['raqaati:page']();
   assert.ok(v.sent().includes('/app/lesson-italian') && !v.sent().includes('zzzz9999'));
 });

@@ -18,15 +18,18 @@
     return location.origin + location.pathname + (inApp && name && name !== 'home' && name !== 'main' ? 'app/' + name : '') + location.search;
   }
   function gtag() { root.dataLayer.push(arguments); }
+  // عنوان الصفحة الداخلية من ترويستها. الرئيسية ترويستها لغز بيتغيّر كل يوم، فإلها عنوان الموقع
+  function current() {
+    const url = address(), heading = document.querySelector('main h1');
+    return { page_location: url, page_title: url.includes('/app/') && heading ? heading.textContent : document.title };
+  }
   function view() {
-    const url = address();
-    if (!on || url === last) return;
+    const now = current();
+    if (!on || now.page_location === last) return;
     const before = last;
-    last = url;
-    const heading = document.querySelector('main h1');
-    const title = document.getElementById('nav') && heading ? heading.textContent : document.title;
-    gtag('set', { page_location: url, page_title: title });
-    gtag('event', 'page_view', before ? { page_referrer: before } : {});
+    last = now.page_location;
+    gtag('set', now);
+    gtag('event', 'page_view', { page_referrer: before });
   }
   function start() {
     if (on || !HOSTS.includes(location.hostname)) return;
@@ -34,8 +37,11 @@
     root.dataLayer = root.dataLayer || [];
     gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
     gtag('js', new Date());
-    gtag('config', ID, { send_page_view: false, page_location: address(), allow_google_signals: false, allow_ad_personalization_signals: false, cookie_expires: 180 * 86400, cookie_update: false });
-    view();
+    // أول زيارة بيبعتها غوغل لحاله مع config، واللي بعدها من view
+    const now = current();
+    last = now.page_location;
+    gtag('set', now);
+    gtag('config', ID, { allow_google_signals: false, allow_ad_personalization_signals: false, cookie_expires: 180 * 86400, cookie_update: false });
     const tag = document.createElement('script');
     tag.async = true;
     tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID;
@@ -83,7 +89,7 @@
 
   // الموقع بيبعت أحداثه لهون: UI.track(الاسم، التفاصيل)
   root.addEventListener('raqaati:track', (e) => { if (on) gtag('event', e.detail.name, e.detail.data || {}); });
-  root.addEventListener('hashchange', () => setTimeout(view, 400));
+  root.addEventListener('raqaati:page', () => setTimeout(view, 600)); // بعد ما تترسم الصفحة وتوصل ترويستها
   root.addEventListener('DOMContentLoaded', () => {
     for (const b of document.querySelectorAll('[data-consent]')) { b.hidden = false; b.addEventListener('click', ask); }
     if (/bot|crawl|spider|lighthouse/i.test(navigator.userAgent)) return;

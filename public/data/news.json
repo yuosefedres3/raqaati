@@ -1,11 +1,47 @@
 {
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "items": [
-    {"tag": "بطولات", "title": "هانز نيمان بطل تذكار غاشيموف", "body": "نيمان فاز بالبطولة بمدينة شوشا بأذربيجان، بفارق نقطة ونص عن ياغيز كان أردوغموش (15 سنة). أردوغموش غلبه مرتين بالبليتز، بس ما لحق يعوّض الفارق.", "source": "ChessBase", "url": "https://en.chessbase.com/post/gashimov-memorial-2026-final"},
-    {"tag": "شطرنج سريع", "title": "نيهال وسينداروف بنصف نهائي بطولة Speed Chess", "body": "نيهال سارين طلّع ناكامورا، وسينداروف طلّع فيروزجا. بنصف النهائي بلندن بشباط 2027 بيلعب كارلسن مع نيهال، وسينداروف مع لازافيك.", "source": "Chess.com", "url": "https://www.chess.com/news/view/2026-speed-chess-championship-qf-nakamura-nihal-firouzja-sindarov"},
-    {"tag": "بطولات وطنية", "title": "أدار تارهان بطل تركيا لأول مرة", "body": "تارهان غلب وهاب شانال، بطل 2024، بنهائي بطولة تركيا بمدينة غازي عنتاب. البطولة كانت بنظام خروج المغلوب وفيها 16 لاعب.", "source": "ChessBase", "url": "https://en.chessbase.com/post/turkish-championship-2026-report"},
-    {"tag": "بطولة العالم للسريع", "title": "كارلسن بيدافع عن لقبيه بإسطنبول", "body": "تأكدت مشاركة كارلسن ببطولة العالم للسريع والبليتز بإسطنبول من 26 لـ30 كانون الأول. السريع أول تلات أيام، وبعده البليتز يومين.", "source": "Chess.com", "url": "https://www.chess.com/news/view/2026-world-rapid-blitz-championships-carlsen-fields"},
-    {"tag": "بطولة العالم", "title": "جافوخير سينداروف بطل العالم الجديد", "body": "الأوزبكي سينداروف (21 سنة) غلب حامل اللقب غوكيش 7.5 مقابل 5.5 بمباراة جنيف. حسمها بتعادل بالجولة 13 يوم 10 كانون الأول، وصار بطل العالم التاسع عشر.", "source": "ESPN", "url": "https://www.espn.com/chess/story/_/id/50740555/gukesh-sindarov-live-fide-world-chess-championship-2026-game-13-latest-updates"},
-    {"tag": "التصنيف", "title": "تصنيف كانون الأول: كاروانا بيرجع للمركز الثاني", "body": "ماغنوس كارلسن لسا الأول رغم إنه خسر 19 نقطة، وكاروانا رجع للمركز الثاني.", "source": "Chess.com", "url": "https://www.chess.com/news/view/december-2026-fide-rating-list"}
+    {
+      "tag": "شطرنج أونلاين",
+      "title": "فاشييه لاغراف بيفوز ببطولة Titled Tuesday",
+      "body": "الفرنسي ماكسيم فاشييه لاغراف فاز ببطولة 22 كانون الأول بـ10 نقاط من 11، من بين 587 لاعب. فيروزجا طلع تاني ودودا تالت، وكل واحد معه 9.5.",
+      "source": "Chess.com",
+      "url": "https://www.chess.com/news/view/vachier-lagrave-wins-titled-tuesday-december-22-2026"
+    },
+    {
+      "tag": "بطولات",
+      "title": "هانز نيمان بطل تذكار غاشيموف",
+      "body": "نيمان فاز بالبطولة بمدينة شوشا بأذربيجان، بفارق نقطة ونص عن ياغيز كان أردوغموش (15 سنة). أردوغموش غلبه مرتين بالبليتز، بس ما لحق يعوّض الفارق.",
+      "source": "ChessBase",
+      "url": "https://en.chessbase.com/post/gashimov-memorial-2026-final"
+    },
+    {
+      "tag": "شطرنج سريع",
+      "title": "نيهال وسينداروف بنصف نهائي بطولة Speed Chess",
+      "body": "نيهال سارين طلّع ناكامورا، وسينداروف طلّع فيروزجا. بنصف النهائي بلندن بشباط 2027 بيلعب كارلسن مع نيهال، وسينداروف مع لازافيك.",
+      "source": "Chess.com",
+      "url": "https://www.chess.com/news/view/2026-speed-chess-championship-qf-nakamura-nihal-firouzja-sindarov"
+    },
+    {
+      "tag": "بطولات وطنية",
+      "title": "أدار تارهان بطل تركيا لأول مرة",
+      "body": "تارهان غلب وهاب شانال، بطل 2024، بنهائي بطولة تركيا بمدينة غازي عنتاب. البطولة كانت بنظام خروج المغلوب وفيها 16 لاعب.",
+      "source": "ChessBase",
+      "url": "https://en.chessbase.com/post/turkish-championship-2026-report"
+    },
+    {
+      "tag": "بطولة العالم للسريع",
+      "title": "كارلسن بيدافع عن لقبيه بإسطنبول",
+      "body": "تأكدت مشاركة كارلسن ببطولة العالم للسريع والبليتز بإسطنبول من 26 لـ30 كانون الأول. السريع أول تلات أيام، وبعده البليتز يومين.",
+      "source": "Chess.com",
+      "url": "https://www.chess.com/news/view/2026-world-rapid-blitz-championships-carlsen-fields"
+    },
+    {
+      "tag": "بطولة العالم",
+      "title": "جافوخير سينداروف بطل العالم الجديد",
+      "body": "الأوزبكي سينداروف (21 سنة) غلب حامل اللقب غوكيش 7.5 مقابل 5.5 بمباراة جنيف. حسمها بتعادل بالجولة 13 يوم 10 كانون الأول، وصار بطل العالم التاسع عشر.",
+      "source": "ESPN",
+      "url": "https://www.espn.com/chess/story/_/id/50740555/gukesh-sindarov-live-fide-world-chess-championship-2026-game-13-latest-updates"
+    }
   ]
 }

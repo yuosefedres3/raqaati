@@ -210,6 +210,7 @@
         drop: Math.max(0, Coach.winChance(side * before.cp) - Coach.winChance(side * after.cp)),
         best: before.best,
       };
+      if (g === 'brilliant' && !analysis && !custom && m.by === color) Store.setPref('brilliants', Store.pref('brilliants', 0) + 1);
       // غلطتك إنت (مش الخصم ولا تجارب التحليل) بتصير لغز
       if (!custom && (m.real || (!analysis && m.by === color))) Mistakes.record({ fen: m.fen, played: m.uci, best: before.best, grade: g });
       return m.review;
@@ -244,6 +245,7 @@
           await grade(m);
           if (!alive(r)) return;
           grading = false;
+          if (m.review.grade === 'brilliant') root.Moments.celebrate(host, m.to, flip);
           turnAt = Date.now(); // وقت التقييم ما بينحسب على حدا
         }
         render();
@@ -276,6 +278,7 @@
       const opponent = online ? rival.rating : LEVELS.find((l) => l.id === level).elo;
       if (!assisted && moves.length > 1) delta = Rating.record(opponent, over.key);
       Store.saveGame({ level: online ? 'online' : level, color, result: over.key, delta, moves: moves.map((x) => x.san).join(' ') });
+      root.Moments.check();
     }
 
     // خلص الوقت: تعادل إذا الرابح ما ضل عنده غير الملك
@@ -702,6 +705,7 @@
           reviewing !== null && h('progress', { value: reviewing, max: 1, 'aria-label': 'تقدّم التحليل' }),
           replyNote,
           !retry && shownReview && (analysis || online || coach || !atEnd) && gradeCard(shown, shownReview),
+          !retry && shownReview?.grade === 'brilliant' && (analysis || shown.by === color) && btn('اعمل بطاقة لهالنقلة', () => root.Moments.card(shown), 'btn primary wide'),
           (analysis || over) && moves.length > 0 && reviewing === null && moves.some((m) => !m.review) && btn('حلّل المباراة', review, 'btn primary wide'),
           summary(),
           moveList(),

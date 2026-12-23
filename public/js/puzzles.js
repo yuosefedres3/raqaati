@@ -7,22 +7,26 @@
   const dayOf = (date) => `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
   let puzzles = null;
 
+  // تحميل الألغاز مرة وحدة، وإذا ما زبط منقول ليش
+  async function list(token) {
+    if (puzzles) return puzzles;
+    const { h, fill, main, alive } = root.UI;
+    fill(main, h('p', {}, 'عم حمّل الألغاز…'));
+    try {
+      const res = await fetch('data/puzzles.json');
+      if (!res.ok) throw new Error(res.status);
+      return puzzles = await res.json();
+    } catch {
+      if (alive(token)) fill(main, h('p', { class: 'bad' }, 'ما قدرت حمّل الألغاز. تأكد من الإنترنت وحدّث الصفحة.'));
+      return null;
+    }
+  }
+
   async function page(tab) {
     const { h, fill, btn, main } = root.UI;
     const { Store, Chess, Rating, Sound, createBoard } = root;
     const token = root.UI.view;
-    if (!puzzles) {
-      fill(main, h('p', {}, 'عم حمّل الألغاز…'));
-      try {
-        const res = await fetch('data/puzzles.json');
-        if (!res.ok) throw new Error(res.status);
-        puzzles = await res.json();
-      } catch {
-        if (root.UI.alive(token)) fill(main, h('p', { class: 'bad' }, 'ما قدرت حمّل الألغاز. تأكد من الإنترنت وحدّث الصفحة.'));
-        return;
-      }
-      if (!root.UI.alive(token)) return;
-    }
+    if (!await list(token) || !root.UI.alive(token)) return;
 
     if (tab === 'mine') return mistakesPage();
     // ألغاز خطة اليوم: نفس الموضوع، وبدون تأثير على التقييم
@@ -94,6 +98,7 @@
         patch.today = s.day === today ? s.today + 1 : 1;
         patch.streak = s.day === today ? s.streak : s.day === yesterday ? s.streak + 1 : 1;
         patch.day = today;
+        patch.total = (s.total ?? s.seen.length) + 1;
         if (!daily && !s.spoiled) {
           delta = Rating.change(s.value, puzzle.rating, 1, s.games);
           patch.value = s.value + delta;
@@ -102,6 +107,7 @@
       }
       save(patch);
       state = solved ? 'solved' : 'shown';
+      if (solved) root.Moments.check();
     }
 
     function onMove(input) {
@@ -164,7 +170,7 @@
       const playedToday = s.day === dayOf(new Date()) ? s.today : 0;
       fill(panel,
         h('h1', {}, daily ? 'ألغاز خطتك' : 'ألغاز'),
-        daily ? h('p', { class: 'muted' }, `حلّيت ${plan.solved.length} من ${root.Plan.PUZZLES}. ${plan.kind ? root.Plan.KINDS[plan.kind].tip : ''}`) : tabs(false),
+        daily ? h('p', { class: 'muted' }, `حلّيت ${plan.solved.length} من ${root.Plan.PUZZLES}. ${plan.kind ? root.Plan.KINDS[plan.kind].tip : ''}`) : tabs('all'),
         !daily && h('div', { class: 'stats three' }, stat(score, 'تقييمك بالألغاز'), stat(s.streak, 'أيام ورا بعض'), stat(playedToday, 'حلّيت اليوم')),
         h('p', { class: 'turnline' }, `إنت ${side === 'w' ? 'الأبيض' : 'الأسود'}. ${GOALS[puzzle.theme] || 'لاقي النقلة اللي بتربح.'}`),
         h('p', { class: 'status' + (state === 'solved' ? ' good' : message.startsWith('مش') ? ' bad' : ''), 'aria-live': 'polite' }, message || (state === 'solve' ? 'دورك.' : '…')),
@@ -179,11 +185,11 @@
     load();
   }
 
-  function tabs(mine) {
+  function tabs(at) {
     const { h } = root.UI;
     const waiting = root.Mistakes.due(root.Store.pref('mistakes', []), Date.now()).length;
     const tab = (href, label, on) => h('a', { href, 'aria-current': on ? 'page' : null }, label);
-    return h('nav', { class: 'kinds', 'aria-label': 'نوع الألغاز' }, tab('#puzzles', 'عامة', !mine), tab('#puzzles-mine', waiting ? `من أغلاطك (${waiting})` : 'من أغلاطك', mine));
+    return h('nav', { class: 'kinds', 'aria-label': 'نوع الألغاز' }, tab('#puzzles', 'عامة', at === 'all'), tab('#race', 'سباق', at === 'race'), tab('#puzzles-mine', waiting ? `من أغلاطك (${waiting})` : 'من أغلاطك', at === 'mine'));
   }
 
   function mistakesPage() {
@@ -193,7 +199,7 @@
     const all = () => Store.pref('mistakes', []);
     if (!Mistakes.due(all(), Date.now()).length) {
       const later = all().length;
-      fill(main, h('h1', {}, 'ألغاز'), tabs(true),
+      fill(main, h('h1', {}, 'ألغاز'), tabs('mine'),
         h('p', {}, later ? `خلّصت ألغازك لليوم. في ${later} رح يرجعولك بعدين.` : 'ما في أغلاط محفوظة لسا. العب مباراة وكبوس «حلّل المباراة»، وأغلاطك بتصير ألغاز هون.'),
         h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#plan' }, 'خطة اليوم'), h('a', { class: 'btn', href: '#play' }, 'العب مباراة')));
       return;
@@ -246,7 +252,7 @@
       board.set(chess, { flip: side === 'b', last, arrows: hint ? [hint] : [], interactive: state === 'solve' });
       fill(panel,
         h('h1', {}, 'ألغاز'),
-        tabs(true),
+        tabs('mine'),
         h('p', { class: 'turnline' }, `من مباراتك: إنت ${side === 'w' ? 'الأبيض' : 'الأسود'} وهون غلطت. لاقي النقلة الأحسن.`),
         h('p', { class: 'status' + (state === 'done' ? ' good' : message ? ' bad' : ''), 'aria-live': 'polite' }, message || 'دورك.'),
         h('div', { class: 'row' }, state === 'done' ? btn('التالي', load, 'btn primary big wide') : [
@@ -257,21 +263,22 @@
     load();
   }
 
-  // وضعية اليوم على الرئيسية: نفس اللغز لكل الناس طول اليوم، وما بيأثر على التقييم
-  async function daily(host, title, status) {
-    const { UI, Chess, Sound, createBoard } = root;
+  // تحدّي اليوم على الرئيسية: نفس اللغز لكل الناس طول اليوم، وما بيأثر على التقييم
+  async function daily(host, title, status, end) {
+    const { UI, Chess, Sound, createBoard, Challenge, Store, Moments } = root;
     const token = UI.view;
     let list = puzzles;
     try {
       if (!list) list = puzzles = await (await fetch('data/puzzles.json')).json();
     } catch {
-      status.textContent = 'ما قدرت حمّل وضعية اليوم. حدّث الصفحة.';
+      status.textContent = 'ما قدرت حمّل تحدّي اليوم. حدّث الصفحة.';
       return;
     }
     if (!UI.alive(token)) return;
     const easy = list.filter((p) => p.rating <= 1200);
-    const now = new Date();
-    const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+    const day = Challenge.dayNumber(new Date());
+    let mine = Challenge.open(Store.pref('daily', null), day);
+    const keep = (next) => { mine = next; Store.setPref('daily', mine); };
     const puzzle = easy[(day * 37) % easy.length];
     const chess = new Chess(puzzle.fen);
     const side = chess.turn === 'w' ? 'b' : 'w';
@@ -290,27 +297,42 @@
       const m = probe.move(input);
       if (!m) return;
       const mate = probe.result()?.type === 'mate';
-      if (m.uci !== puzzle.moves[at] && !mate) { Sound.play('tick'); board.shake(); return say('مش هاي. جرّب مرة تانية.', 'bad'); }
+      if (m.uci !== puzzle.moves[at] && !mate) { keep(Challenge.miss(mine)); Sound.play('tick'); board.shake(); return say('مش هاي. جرّب مرة تانية.', 'bad'); }
       chess.move(input);
       last = [m.from, m.to];
       at++;
       solving = false;
       show();
       if (mate || at >= puzzle.moves.length) {
-        say('صح! حلّيت وضعية اليوم. بكرا في وحدة جديدة.', 'good');
+        keep(Challenge.solve(mine));
+        won();
+        UI.track('daily_solved', { tries: mine.tries, streak: mine.streak });
         host.closest('.hero')?.classList.add('won');
-        return Sound.play('win');
+        Sound.play('win');
+        return Moments.check();
       }
       say('صح، كمّل.', 'good');
       setTimeout(() => { if (UI.alive(token)) reply(); }, 600);
     }
+    const won = () => {
+      say(`حلّيته ${Challenge.triesText(mine.tries)}! بكرا في تحدّي جديد.`, 'good');
+      UI.fill(end, mine.streak > 1 ? UI.h('p', { class: 'daily-streak' }, 'أيام ورا بعض: ', UI.h('b', {}, mine.streak)) : UI.h('p', { class: 'daily-streak' }, 'ارجع بكرا لتبلّش سلسلة أيام.'), Moments.shareRow(Challenge.dailyText(mine, Moments.link('')), 'daily'));
+    };
     const color = side === 'w' ? 'الأبيض' : 'الأسود';
     title.textContent = puzzle.theme.startsWith('mate') ? `${color} بيلعب، وبيموّت` : `${color} بيلعب، وبيربح`;
-    say(`وضعية اليوم. ${GOALS[puzzle.theme] || 'لاقي النقلة.'}`);
+    if (mine.solved) {
+      for (const uci of puzzle.moves) { const m = chess.move(uci); last = [m.from, m.to]; }
+      won();
+      return show();
+    }
+    const row = Challenge.streakNow(mine, day);
+    say(`تحدّي اليوم. ${GOALS[puzzle.theme] || 'لاقي النقلة.'}${row > 1 ? ` عندك ${Challenge.days(row)} ورا بعض، كمّلهم.` : ''}`);
     show();
     setTimeout(() => { if (UI.alive(token)) reply(); }, 700);
   }
 
   page.daily = daily;
+  page.list = list;
+  page.tabs = tabs;
   root.Puzzles = page;
 })(this);

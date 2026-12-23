@@ -35,7 +35,8 @@
   function openMore(active) {
     const list = PAGES.filter(([id]) => !['home', 'play', 'puzzles', 'learn'].includes(id));
     list.splice(list.findIndex(([id]) => id === 'analysis') + 1, 0, ['setup', 'رتّب الرقعة', 'N']);
-    const here = parse().page === 'setup' ? 'setup' : active;
+    list.unshift(['race', 'سباق الألغاز', 'Q'], ['champion', 'مكان البطل', 'K']);
+    const here = ['setup', 'race', 'champion'].includes(parse().page) ? parse().page : active;
     fill(tiles, list.map(([id, title, piece]) => h('a', { href: '#' + id, 'aria-current': here === id ? 'page' : null, onclick: closeMore }, icon(piece), h('span', {}, title))));
     if (UI.pageUrl('')) tiles.append(h('a', { class: 'wide', href: 'guide/' }, icon('K'), h('span', {}, 'شو في بالموقع؟', h('small', {}, 'شرح كل قسم وكل زر'))));
     drawer.append(settingsHost);
@@ -63,7 +64,7 @@
 
   function drawNav() {
     const { page } = parse();
-    const active = page === 'lesson' || page === 'cat' || page === 'plan' ? 'learn' : page === 'story' ? 'stories' : page === 'setup' ? 'analysis' : page;
+    const active = page === 'lesson' || page === 'cat' || page === 'plan' ? 'learn' : page === 'story' ? 'stories' : page === 'setup' ? 'analysis' : page === 'race' ? 'puzzles' : page === 'champion' ? 'stories' : page;
     // على الموبايل: أربع أقسام تحت، والباقي ورا «المزيد»
     closeMore();
     const MAIN = ['home', 'play', 'puzzles', 'online', 'learn'];
@@ -200,15 +201,17 @@
     const planned = !Plan.complete(Plan.today());
     // أول زيارة: منقول شو الموقع، وأول درس هو الزر الأساسي
     const fresh = next && !playing && !Store.done.size && !Store.games.length;
+    const level = root.Challenge.rank(root.Moments.facts());
     const host = h('div', { class: 'hero-board' });
-    const title = h('h1', {}, 'وضعية اليوم');
-    const status = h('p', { class: 'status', 'aria-live': 'polite' }, 'عم حمّل الوضعية…');
+    const title = h('h1', {}, 'تحدّي اليوم');
+    const status = h('p', { class: 'status', 'aria-live': 'polite' }, 'عم حمّل التحدّي…');
+    const dailyEnd = h('div', { class: 'daily-end' });
     const headlines = h('ul', { class: 'rows news-rows' });
     const section = (title, more, ...children) => h('section', { class: 'home-block' },
       h('header', {}, h('h2', {}, title), more && h('a', { href: '#' + more[0] }, more[1])), ...children);
     fill(main, h('div', { class: 'home' },
       h('section', { class: 'hero' },
-        h('div', { class: 'hero-text' }, title, status,
+        h('div', { class: 'hero-text' }, title, status, dailyEnd,
           fresh && h('p', { class: 'intro' }, 'تعلّم الشطرنج من الصفر، مع مدرب بيشرحلك كل نقلة. ', UI.pageUrl('') && h('a', { href: 'guide/' }, 'شو في بالموقع؟')),
           h('div', { class: 'hero-actions' }, fresh
             ? [h('a', { class: 'btn primary big', href: `#lesson-${next.id}` }, 'ابدأ من أول درس'), h('a', { class: 'quiet', href: '#play' }, 'بعرف العب، بدي مباراة')]
@@ -221,11 +224,13 @@
       section('الفهرس', ['learn', 'كل الدروس'], chapters()),
       section('كمان', null, h('ul', { class: 'rows' },
         linkRow('online', 'R', 'العب مع صاحبك', 'رابط واحد وبتبلّشوا'),
-        linkRow('puzzles', 'Q', 'ألغاز تكتيكية', 'لاقي النقلة اللي بتربح', h('b', {}, Store.pref('puzzles', {}).value || 800)),
+        linkRow('race', 'Q', 'سباق الألغاز', 'تلات دقايق، كم لغز بتقدر تحل؟', Store.pref('race', 0) > 0 && h('b', {}, Store.pref('race', 0))),
+        linkRow('champion', 'K', 'العب مكان البطل', 'احزر نقلات فيشر ومورفي وأندرسن'),
+        linkRow('puzzles', 'N', 'ألغاز تكتيكية', 'لاقي النقلة اللي بتربح', h('b', {}, Store.pref('puzzles', {}).value || 800)),
         linkRow('setup', 'B', 'رتّب الرقعة', 'حط الأحجار على كيفك، والمحرك بيعطيك أفضل لعب'),
-        linkRow('games', 'K', 'مبارياتي', 'راجع أغلاطك ونقلاتك الحلوة', h('b', {}, Rating.mine().value)))),
+        linkRow('games', level.now.piece, 'مبارياتي ومستواك', level.next ? `إنت ${level.now.name}. باقي ${level.left} نقطة لتصير ${level.next.name}` : 'وصلت لأعلى مستوى', h('b', {}, Rating.mine().value)))),
       section('آخر الأخبار', ['news', 'كل الأخبار'], headlines))));
-    root.Puzzles.daily(host, title, status);
+    root.Puzzles.daily(host, title, status, dailyEnd);
     loadNews().then((news) => {
       if (UI.alive(token)) fill(headlines, news.items.slice(0, 3).map((item) => h('li', {}, h('a', { href: '#news' }, h('span', { class: 'row-text' }, h('strong', {}, item.title), h('span', {}, item.tag || ''))))));
     }).catch(() => {});
@@ -397,7 +402,7 @@
     fill(main, h('h1', {}, 'قصص من تاريخ الشطرنج'), h('p', {}, 'عم حمّل…'));
     loadStories().then((stories) => {
       if (!UI.alive(token)) return;
-      fill(main, h('h1', {}, 'قصص من تاريخ الشطرنج'),
+      fill(main, h('header', { class: 'page-head' }, h('h1', {}, 'قصص من تاريخ الشطرنج'), h('a', { class: 'btn', href: '#champion' }, 'العب مكان البطل')),
         h('div', { class: 'stories' }, stories.map((s) => h('a', { class: 'story', href: `#story-${s.id}` },
           s.moves ? preview(s.moves.split(' ')) : h('div', { class: 'preview emblem', 'aria-hidden': 'true' }, root.pieceIcon({ turk: 'n', fischer72: 'R', polgar: 'Q', deepblue: 'b' }[s.id] || 'K')),
           h('small', {}, s.when), h('h2', {}, s.title), h('p', {}, s.body[0])))));
@@ -443,6 +448,7 @@
             btn('السابق', () => { stop(); show(at - 1); }, 'btn', { disabled: at === 0 }),
             btn('التالي', () => { stop(); show(at + 1); }, 'btn', { disabled: at === moves.length }),
             h('a', { class: 'btn', href: `#analysis-story-${story.id}` }, 'حلّلها بالمحرك'), share),
+          h('a', { class: 'btn', href: `#champion-${story.id}` }, 'العب مكان البطل'),
           more);
       }
       function play() {
@@ -566,6 +572,7 @@
     const final = (g) => { try { return preview(g.moves.split(' '), Infinity); } catch { return null; } };
     fill(main, h('h1', {}, 'مبارياتي'),
       h('div', { class: 'stats' }, stat(Rating.mine().value, 'تقييمك'), stat(count('win'), 'ربح'), stat(count('draw'), 'تعادل'), stat(count('loss'), 'خسارة')),
+      root.Moments.levelBlock(),
       progressBlock(),
       Store.games.length ? h('ul', { class: 'games' }, Store.games.map((g) => h('li', {},
         final(g),
@@ -620,7 +627,7 @@
     UI.view++;
     const { page, id } = parse();
     drawNav();
-    const pages = { home, learn, plan: planPage, cat: () => category(id), lesson: () => lessonPage(id), play: () => playPage(id), analysis: () => analysisPage(id), setup: () => root.Setup.page(), openings: Pages.openings, library, people: () => root.People.people(id), videos: () => root.People.videos(), online: () => Lobby(...id.split('-')), stories: storiesPage, story: () => storyPage(id), news: newsPage, games: gamesPage, puzzles: () => root.Puzzles(id) };
+    const pages = { home, learn, plan: planPage, cat: () => category(id), lesson: () => lessonPage(id), play: () => playPage(id), analysis: () => analysisPage(id), setup: () => root.Setup.page(), openings: Pages.openings, library, people: () => root.People.people(id), videos: () => root.People.videos(), online: () => Lobby(...id.split('-')), stories: storiesPage, story: () => storyPage(id), news: newsPage, games: gamesPage, race: () => root.Moments.race(), champion: () => root.Moments.heroes(id), puzzles: () => root.Puzzles(id) };
     (pages[page] || home)();
     window.scrollTo(0, 0);
     root.dispatchEvent(new Event('raqaati:page'));
@@ -639,7 +646,7 @@
       svg.setAttribute('aria-hidden', 'true');
       document.body.append(document.importNode(svg, true));
     } catch { /* بدون القطع منكمّل */ }
-    Store.onChange(() => { drawNav(); });
+    Store.onChange(() => { drawNav(); root.Moments.check(); });
     // الرقعة بتنتقل من صفحة لصفحة بدل ما تختفي وترجع
     window.addEventListener('hashchange', () => {
       if (!document.startViewTransition || document.hidden || root.matchMedia('(prefers-reduced-motion: reduce)').matches) return route();

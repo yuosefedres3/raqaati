@@ -950,3 +950,62 @@ button, a { touch-action: manipulation; }
 [data-theme="light"] .more-tiles a, [data-theme="light"] .more-sheet .btn, [data-theme="light"] .more-sheet #settings .btn { background: var(--surface); }
 .more-tiles .wide { grid-column: 1 / -1; }
 .more-tiles small { display: block; font-weight: 400; font-size: .9rem; color: var(--muted); }
+/* ---------- المشاركة، الاحتفال، الأوسمة ---------- */
+.share-row { margin: 0; }
+.btn.whatsapp, .hero .btn.whatsapp { background: #1fae57; color: #06210f; font-weight: 600; }
+.daily-end { position: relative; z-index: 1; display: grid; gap: 12px; }
+.daily-end:empty { display: none; }
+.daily-streak { margin: 0; font-size: 1.15rem; }
+.daily-streak b { font: 700 2.8rem/1 var(--display); color: var(--gold); margin-inline-end: 4px; }
+.burst { position: absolute; inset: 0; z-index: 6; overflow: hidden; pointer-events: none; }
+.burst i { position: absolute; left: var(--x); top: var(--y); }
+.burst .bit { width: 12px; height: 12px; margin: -6px; border-radius: 2px; }
+.burst .ring { width: 26%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; border: 5px solid #12a7a0; animation: ring .8s cubic-bezier(.16, 1, .3, 1) forwards; }
+@keyframes ring { from { scale: .2; opacity: 1; } to { scale: 2.4; opacity: 0; } }
+.toasts { position: fixed; z-index: 40; inset: auto auto 24px 24px; display: grid; gap: 10px; }
+.toast { display: flex; align-items: center; gap: 12px; padding: 10px 18px 10px 12px; border-radius: 14px; background: var(--ink); color: var(--bg); text-decoration: none; box-shadow: 0 12px 32px #0006; animation: rise .35s cubic-bezier(.22, 1, .36, 1); }
+.medal { display: grid; place-items: center; flex: none; width: 58px; height: 58px; border-radius: 50%; background: var(--raised); color: var(--muted); font-size: 1.3rem; }
+.medal .piece { position: static; width: 42px; height: 42px; }
+.medal.got { background: #f4c553; color: #1d1606; }
+.toast .medal { width: 44px; height: 44px; }
+.toast .medal .piece { width: 32px; height: 32px; }
+.level { max-width: 860px; margin-block: 32px 40px; }
+.ranks { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); border-radius: 12px; overflow: hidden; }
+.ranks li { display: grid; justify-items: center; padding: 10px 2px 8px; background: var(--dark); color: #fff; font-weight: 600; font-size: .95rem; }
+.ranks li:nth-child(odd) { background: var(--light); color: #17222e; }
+.ranks .piece { position: static; width: min(64px, 100%); height: auto; aspect-ratio: 1; }
+.ranks li:not(.now):not(.past) .piece { opacity: .3; }
+.ranks li.now, .ranks li.now:nth-child(odd) { background: #f4c553; color: #1d1606; }
+.level progress { width: 100%; }
+.medals { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px 12px; }
+.medals li { display: grid; justify-items: center; align-content: start; text-align: center; gap: 2px; line-height: 1.5; }
+.medals li:not(.got) .piece { opacity: .35; }
+.medals small { color: var(--muted); }
+.moment-card { width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 20px; border: 0; border-radius: 16px; background: var(--surface); color: var(--ink); overflow: auto; }
+.moment-card[open] { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 28px; align-items: center; }
+.moment-card::backdrop { background: #000b; }
+.moment-card canvas { display: block; width: 100%; aspect-ratio: 9 / 16; border-radius: 10px; background: #1f4a3a; }
+.moment-card h2 { margin: 0; }
+.moment-card input { font: inherit; font-size: 16px; background: var(--bg); color: var(--ink); border: 2px solid var(--raised); border-radius: 10px; padding: 10px 12px; width: 100%; min-width: 0; }
+.race-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.race-clock { font-size: 2.6rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.race-clock.low { color: var(--bad); }
+.race-score { font-size: 1.1rem; }
+.race-score b { font-size: 1.8rem; }
+.lives { display: flex; }
+.lives .piece { position: static; display: block; width: 34px; height: 34px; }
+.lives .gone { opacity: .2; }
+.race-end { display: flex; align-items: baseline; gap: 14px; margin: 8px 0; }
+.race-end b { font: 700 5.5rem/1 var(--display); color: var(--accent-ink); }
+.champ-top { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; }
+.champ-top progress { grid-column: 1 / -1; width: 100%; }
+@media (max-width: 800px) { .hero .daily-end { order: 3; width: 100%; } .hero .daily-streak { text-align: center; } .hero .share-row { justify-content: center; } }
+@media (max-width: 600px) {
+  .toasts { inset: auto 12px calc(84px + env(safe-area-inset-bottom)) 12px; }
+  .medals { grid-template-columns: repeat(2, 1fr); }
+  .ranks li { font-size: .82rem; }
+  .moment-card { padding: 14px; }
+  .moment-card[open] { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .moment-card canvas { width: auto; height: 44dvh; margin-inline: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }

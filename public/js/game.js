@@ -260,6 +260,7 @@
       }
       if (custom || saved || !moves.length) return;
       saved = true;
+      if (!loading) Plan.update('game');
       // مباراة الأونلاين ما بتنحسب مرتين إذا تحدّثت الصفحة
       if (online) {
         if (Store.pref('counted', '') === online.code) return;

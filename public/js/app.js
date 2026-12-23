@@ -13,11 +13,11 @@
   };
   const PAGES = [
     ['home', 'الرئيسية', 'K'], ['play', 'العب', 'N'], ['puzzles', 'ألغاز', 'Q'], ['online', 'أونلاين', 'R'], ['learn', 'تعلّم', 'P'], ['openings', 'الافتتاحيات', 'B'],
-    ['analysis', 'حلّل', 'Q'], ['library', 'الموسوعة', 'R'], ['stories', 'قصص', 'Q'], ['news', 'الأخبار', 'P'], ['games', 'مبارياتي', 'R'],
+    ['analysis', 'حلّل', 'Q'], ['library', 'الموسوعة', 'R'], ['videos', 'فيديوهات', 'B'], ['people', 'لاعبين عرب', 'K'], ['stories', 'قصص', 'Q'], ['news', 'الأخبار', 'P'], ['games', 'مبارياتي', 'R'],
   ];
   function drawNav() {
     const { page } = parse();
-    const active = page === 'lesson' || page === 'cat' ? 'learn' : page === 'story' ? 'stories' : page;
+    const active = page === 'lesson' || page === 'cat' || page === 'plan' ? 'learn' : page === 'story' ? 'stories' : page;
     // على الموبايل: أربع أقسام تحت، والباقي ورا «المزيد»
     const side = nav.closest('.side');
     side.classList.remove('open');
@@ -47,6 +47,12 @@
     createBoard(host, () => {}).set(chess, { last, flip: lesson.side === 'b' });
     return host;
   };
+  // غلاف الفيديو: وضعية من الدرس اللي بعده
+  root.People.cover = (to) => {
+    const lessons = CATEGORIES.flatMap((c) => c.lessons);
+    const found = lessons.find((l) => 'lesson-' + l.id === to);
+    return diagram(found ? [found] : (CATEGORIES.find((c) => 'cat-' + c.id === to) || CATEGORIES[to === 'openings' ? 1 : to === 'puzzles' ? 2 : 0]).lessons);
+  };
   // رحلة البيدق: ست نقلات من الصف التاني للتامن، وكل مجموعة دروس بنقلة
   const lessonCount = (n) => (n === 1 ? 'درس واحد' : n === 2 ? 'درسين' : n <= 10 ? `${n} دروس` : `${n} درس`);
   function journey() {
@@ -65,6 +71,48 @@
       h('div', { class: 'journey-text' }, h('h2', {}, crowned ? 'بيدقك صار وزير' : 'رحلة البيدق'),
         h('p', {}, crowned ? 'خلّصت كل الدروس. هلأ وقت اللعب.' : `بيتقدّم مع دروسك، وبآخر الرقعة بيصير وزير. باقي ${lessonCount(left)} للنقلة الجاية.`)),
       track);
+  }
+  // خطة اليوم: ثلاث نقلات، والوضعية من مباراتك إذا في
+  function planBlock(full) {
+    const plan = Plan.today(), kind = plan.kind && Plan.KINDS[plan.kind];
+    const lesson = lessons.find((l) => l.id === plan.lesson);
+    const third = plan.third;
+    const steps = [
+      { piece: 'P', done: plan.lessonDone, href: `#lesson-${lesson.id}`, action: 'افتح الدرس', title: lesson.title, text: `درس: ${lesson.summary}` },
+      { piece: 'N', done: plan.solved.length >= Plan.PUZZLES, href: '#puzzles-plan', action: 'حلّ الألغاز', title: 'تلات ألغاز', text: plan.solved.length ? `حلّيت ${plan.solved.length} من ${Plan.PUZZLES}` : kind ? 'على نفس الموضوع' : 'على قد مستواك' },
+      third.type === 'mistakes'
+        ? { piece: 'B', done: third.done >= third.need, href: '#puzzles-mine', action: 'راجع أغلاطك', title: 'صلّح أغلاطك', text: `من مبارياتك: ${third.done} من ${third.need}` }
+        : { piece: 'R', done: third.done >= third.need, href: Store.pref('current', null) ? '#play-game' : '#play', action: 'العب مباراة', title: 'العب مباراة', text: 'خلّي «المدرب بيقيّم كل نقلة» شغّال، ليعرف وين عم تغلط' },
+    ];
+    const now = steps.findIndex((s) => !s.done);
+    const mistake = kind && Plan.example(plan.kind);
+    let figure;
+    if (mistake) {
+      const host = h('div', { class: 'preview', 'aria-hidden': 'true', inert: true });
+      const chess = new Chess(mistake.fen);
+      createBoard(host, () => {}).set(chess, { arrows: [mistake.played.slice(0, 4)], flip: chess.turn === 'b' });
+      figure = h('figure', {}, host, h('figcaption', {}, 'من مباراتك: السهم هو النقلة اللي لعبتها.'));
+    } else figure = h('figure', {}, diagram([lesson]), h('figcaption', {}, `من درس اليوم: ${lesson.title}`));
+    const reason = now < 0 ? 'خلّصت خطة اليوم. بكرا بتجيك خطة جديدة.'
+      : !kind ? 'العب مباراة مع المدرب، والخطة بتصير حسب أغلاطك.'
+        : plan.total > 2 ? `أكتر غلطة عم تتكرر معك: ${kind.label} (${plan.count} من ${plan.total}).` : `المدرب لاحظ: ${kind.label}.`;
+    return h('section', { class: 'plan' + (now < 0 ? ' complete' : '') },
+      h('div', { class: 'plan-text' },
+        h(full ? 'h1' : 'h2', {}, 'خطة اليوم'),
+        h('p', { class: 'reason' }, reason),
+        now >= 0 && kind && h('p', { class: 'muted' }, kind.tip),
+        h('ol', { class: 'plan-steps' }, steps.map((s, i) => h('li', { class: s.done ? 'done' : i === now ? 'now' : '' },
+          h('a', { href: s.href },
+            h('span', { class: 'tile', 'aria-hidden': 'true' }, s.done ? '✓' : root.pieceIcon(s.piece)),
+            h('span', { class: 'row-text' }, h('strong', {}, s.title, s.done && h('span', { class: 'sr' }, ' (خلصت)')), h('span', {}, s.text)),
+            i === now && h('span', { class: 'btn primary' }, s.action)))))),
+      figure);
+  }
+  function planPage() {
+    const ranked = Plan.tally(Plan.habits(), Date.now());
+    fill(main, h('div', { class: 'narrow' }, planBlock(true),
+      ranked.length ? h('section', { class: 'habits' }, h('h2', {}, 'شو لاحظ المدرب بآخر شهر'),
+        h('ul', { class: 'phases' }, ranked.map((x) => h('li', {}, h('span', {}, Plan.KINDS[x.kind].label), h('progress', { value: x.count, max: ranked[0].count, 'aria-label': Plan.KINDS[x.kind].label }), h('b', {}, x.count))))) : null));
   }
   const chapters = () => h('ol', { class: 'rows chapters' }, CATEGORIES.map((c) => h('li', {}, h('a', { href: `#cat-${c.id}` },
     diagram(c.lessons),
@@ -104,6 +152,7 @@
     const token = UI.view;
     const next = lessons.find((l) => !Store.done.has(l.id));
     const playing = Store.pref('current', null);
+    const planned = !Plan.complete(Plan.today());
     // أول زيارة: منقول شو الموقع، وأول درس هو الزر الأساسي
     const fresh = next && !playing && !Store.done.size && !Store.games.length;
     const host = h('div', { class: 'hero-board' });
@@ -118,10 +167,11 @@
           fresh && h('p', { class: 'intro' }, 'تعلّم الشطرنج من الصفر، مع مدرب بيشرحلك كل نقلة.'),
           h('div', { class: 'hero-actions' }, fresh
             ? [h('a', { class: 'btn primary big', href: `#lesson-${next.id}` }, 'ابدأ من أول درس'), h('a', { class: 'quiet', href: '#play' }, 'بعرف العب، بدي مباراة')]
-            : [h('a', { class: 'btn primary big', href: playing ? '#play-game' : '#play' }, playing ? 'كمّل مباراتك' : 'العب مباراة'),
-              next && h('a', { class: 'quiet', href: `#lesson-${next.id}` }, `أو كمّل الدرس: ${next.title}`)])),
+            : playing ? [h('a', { class: 'btn primary big', href: '#play-game' }, 'كمّل مباراتك'), h('a', { class: 'quiet', href: '#plan' }, 'أو شوف خطة اليوم')]
+              : planned ? [h('a', { class: 'btn primary big', href: '#plan' }, 'خطة اليوم'), h('a', { class: 'quiet', href: '#play' }, 'أو العب مباراة')]
+                : [h('a', { class: 'btn primary big', href: '#play' }, 'العب مباراة'), next && h('a', { class: 'quiet', href: `#lesson-${next.id}` }, `أو كمّل الدرس: ${next.title}`)])),
         host),
-      h('div', { class: 'home-rest' }, journey(),
+      h('div', { class: 'home-rest' }, fresh ? null : planBlock(), journey(),
       section('الفهرس', ['learn', 'كل الدروس'], chapters()),
       section('كمان', null, h('ul', { class: 'rows' },
         linkRow('online', 'R', 'العب مع صاحبك', 'رابط واحد وبتبلّشوا'),
@@ -216,7 +266,7 @@
         arrows = [Chess.squareName(m.from) + Chess.squareName(m.to)];
       }
       if (trying && current && chess.turn === side && current[2]) arrows = arrows.concat(current[2]);
-      if (finished && (!trying || !assisted)) Store.markDone(lesson.id);
+      if (finished && (!trying || !assisted)) { Store.markDone(lesson.id); Plan.update('lesson', lesson.id); }
       const brilliant = movedNow && lesson.puzzle && movedNow.fen.split(' ')[1] === side && Coach.isSacrifice(movedNow.fen, movedNow.uci);
       board.set(chess, {
         flip: side === 'b',
@@ -375,6 +425,8 @@
         linkRow('openings', 'B', 'كل الافتتاحيات', 'أكتر من 3800 خط بأسمائهم'),
         linkRow('lesson-notation', 'P', 'كيف تقرا النقلات', 'الرموز والمربعات'),
         linkRow('cat-endgame', 'K', 'النهايات', 'المات، لوسينا، فيليدور'),
+        linkRow('videos', 'N', 'فيديوهات بالعربي', 'شرح من الصفر للنهايات'),
+        linkRow('people', 'R', 'لاعبين من البلاد العربية', 'GM وIM وكل الألقاب، وشو يعني كل لقب'),
         linkRow('stories', 'Q', 'قصص', 'مباريات وحكايات من التاريخ')),
       h('h2', {}, 'قاموس المصطلحات'),
       h('dl', { class: 'glossary' }, GLOSSARY.map(([term, meaning]) => h('div', {}, h('dt', {}, term), h('dd', {}, meaning)))),
@@ -517,7 +569,7 @@
     UI.view++;
     const { page, id } = parse();
     drawNav();
-    const pages = { home, learn, cat: () => category(id), lesson: () => lessonPage(id), play: () => playPage(id), analysis: () => analysisPage(id), openings: Pages.openings, library, online: () => Lobby(...id.split('-')), stories: storiesPage, story: () => storyPage(id), news: newsPage, games: gamesPage, puzzles: () => root.Puzzles(id) };
+    const pages = { home, learn, plan: planPage, cat: () => category(id), lesson: () => lessonPage(id), play: () => playPage(id), analysis: () => analysisPage(id), openings: Pages.openings, library, people: () => root.People.people(id), videos: () => root.People.videos(), online: () => Lobby(...id.split('-')), stories: storiesPage, story: () => storyPage(id), news: newsPage, games: gamesPage, puzzles: () => root.Puzzles(id) };
     (pages[page] || home)();
     window.scrollTo(0, 0);
   }

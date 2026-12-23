@@ -1,0 +1,28 @@
+[
+{"group":"ابدأ من الصفر","videos":[
+{"id":"ajmto0ak4Ws","title":"الوضع الابتدائي للقطع","by":"Ahmed♡M♡","minutes":19,"cc":true,"next":["lesson-board","درس الرقعة والهدف"]},
+{"id":"PHk8_9u6bBg","title":"طريقة تحريك القطع","by":"Ahmed♡M♡","minutes":33,"cc":true,"next":["lesson-pawn","درس البيدق"]},
+{"id":"vzZOd9aHZvA","title":"أساسيات الشطرنج","by":"Ahmed♡M♡","minutes":16,"cc":true,"next":["lesson-values","درس قيمة القطع"]},
+{"id":"EAEVWX4R2iQ","title":"تعلم الشطرنج من الصفر، الجزء 1","by":"شطرنج بالعربي","minutes":36,"next":["learn","ابدأ الدروس"]}]},
+{"group":"الافتتاح","videos":[
+{"id":"_5bh0VFkjcE","title":"نشر القطع ببداية الدور","by":"Ahmed♡M♡","minutes":22,"cc":true,"next":["lesson-principles","درس مبادئ الافتتاح"]},
+{"id":"bOr2S6K3_Pk","title":"مقدمة عشر افتتاحيات مهمة","by":"عالم الشطرنج","minutes":10,"cc":true,"next":["openings","كل الافتتاحيات"]},
+{"id":"Myq1UXIXHF4","title":"أساسيات الافتتاح وتلات حيل للمبتدئين","by":"مدمن شطرنج","minutes":6,"cc":true,"next":["lesson-scholar","درس صدّ مات الأربع نقلات"]}]},
+{"group":"التكتيك ووسط الدور","videos":[
+{"id":"Eu5g4-sCqro","title":"كيف تكسب قطع من خصمك","by":"Ahmed♡M♡","minutes":29,"cc":true,"next":["lesson-fork-knight","درس شوكة الحصان"]},
+{"id":"B5j46dUYAPU","title":"أهمية الربط: مواقف وألغاز","by":"Ahmed♡M♡","minutes":10,"cc":true,"next":["lesson-pin","درس التثبيت"]},
+{"id":"NJdJTFX0UQQ","title":"المات على الصف الأخير","by":"Ahmed♡M♡","minutes":11,"cc":true,"next":["lesson-back-rank","درس ضعف الصف الأخير"]},
+{"id":"7rCWEZlBWNw","title":"السيطرة على مربع مهم","by":"Ahmed♡M♡","minutes":10,"cc":true,"next":["lesson-outpost","درس المربع القوي"]},
+{"id":"tM8vt0z-OnY","title":"عدم التوازن: شرح كتاب How to Reassess Your Chess","by":"Takkat Chess","minutes":56,"cc":true,"next":["lesson-plan","درس كيف تفكر بوسط اللعبة"]},
+{"id":"GDHHl8dKe2w","title":"48 مبدأ للافتتاح والوسط والنهاية","by":"كاسباروف العرب","minutes":53,"next":["puzzles","حلّ ألغاز"]}]},
+{"group":"النهايات","videos":[
+{"id":"4fqIhEix58s","title":"نهايات أساسية: وزير أو رخ أو فيلين","by":"Ahmed♡M♡","minutes":23,"cc":true,"next":["lesson-mate-queen","درس المات بالوزير"]},
+{"id":"CqzayD_Djy0","title":"التعامل مع البيادق","by":"Ahmed♡M♡","minutes":17,"cc":true,"next":["lesson-square","درس قاعدة المربع"]},
+{"id":"7zHVaty8K_4","title":"رخ وبيدق ضد رخ","by":"Ahmed♡M♡","minutes":20,"cc":true,"next":["lesson-lucena","درس وضعية لوسينا"]},
+{"id":"HJ8XEuTlB3Q","title":"المات بفيل وحصان","by":"Ahmed♡M♡","minutes":22,"cc":true,"next":["cat-endgame","دروس النهايات"]},
+{"id":"RZ2BSHtwZDU","title":"أبدع في النهايات، الحلقة 4","by":"رقعة شطرنج أحمد عبد الوهّاب","minutes":26,"cc":true,"next":["lesson-endgame-rules","درس القواعد الذهبية"]},
+{"id":"ejUwSXh9ELA","title":"تعلم النهايات من لاسكر، المقدمة","by":"د. عصام حمودة، قناة الشطرنج العربي","minutes":16,"next":["cat-endgame","دروس النهايات"]}]},
+{"group":"القانون","videos":[
+{"id":"fYya_5Xy_64","title":"مواقف تحكيمية، الحلقة 1","by":"Ahmed♡M♡","minutes":12,"cc":true,"next":["lesson-stalemate","درس الخنق"]},
+{"id":"HlJ_OkWU4vM","title":"مواقف تحكيمية: النقلة غير القانونية","by":"Ahmed♡M♡","minutes":17,"cc":true,"next":["lesson-castling","درس التبييت"]}]}
+]

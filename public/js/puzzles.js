@@ -25,6 +25,9 @@
     }
 
     if (tab === 'mine') return mistakesPage();
+    // ألغاز خطة اليوم: نفس الموضوع، وبدون تأثير على التقييم
+    const daily = tab === 'plan';
+    if (daily) root.Plan.puzzlesFor(puzzles);
     const stats = () => Object.assign({}, START, Store.pref('puzzles', {}));
     const save = (patch) => Store.setPref('puzzles', Object.assign(stats(), patch));
     const host = h('div', {}), panel = h('div', { class: 'panel' });
@@ -38,6 +41,12 @@
 
     // منختار لغز قريب من تقييمك، وبيضل هو لحد ما تحلّه أو تكشف الحل
     function choose() {
+      if (daily) {
+        const { puzzles: ids, solved } = root.Plan.today();
+        const from = puzzle ? ids.indexOf(puzzle.id) + 1 : 0;
+        const id = [...ids.slice(from), ...ids.slice(0, from)].find((x) => !solved.includes(x)) || ids[0];
+        return puzzles.find((p) => p.id === id);
+      }
       const s = stats();
       const held = puzzles.find((p) => p.id === s.current);
       if (held) return held;
@@ -66,6 +75,7 @@
 
     // أول غلطة (أو كشف الحل) بتنقص التقييم مرة وحدة بس
     function spoil(score) {
+      if (daily) return;
       const s = stats();
       if (s.spoiled) return;
       const change = score === null ? 0 : Rating.change(s.value, puzzle.rating, score, s.games);
@@ -74,14 +84,16 @@
     }
     function finish(solved) {
       const s = stats();
-      const patch = { current: null, seen: [...s.seen, puzzle.id] };
+      const patch = { seen: s.seen.includes(puzzle.id) ? s.seen : [...s.seen, puzzle.id] };
+      if (!daily) patch.current = null;
+      if (daily && solved) root.Plan.update('puzzle', puzzle.id);
       if (solved) {
         const now = new Date(), today = dayOf(now);
         const yesterday = dayOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
         patch.today = s.day === today ? s.today + 1 : 1;
         patch.streak = s.day === today ? s.streak : s.day === yesterday ? s.streak + 1 : 1;
         patch.day = today;
-        if (!s.spoiled) {
+        if (!daily && !s.spoiled) {
           delta = Rating.change(s.value, puzzle.rating, 1, s.games);
           patch.value = s.value + delta;
           patch.games = s.games + 1;
@@ -146,15 +158,17 @@
       const stat = (value, label) => h('div', { class: 'stat' }, h('b', {}, value), h('span', {}, label));
       const score = h('bdi', {}, s.value);
       if (delta && !counted) { counted = true; root.UI.count(score, s.value - delta, s.value); }
+      const plan = daily && root.Plan.today();
+      const ready = plan && plan.solved.length >= root.Plan.PUZZLES;
       const playedToday = s.day === dayOf(new Date()) ? s.today : 0;
       fill(panel,
-        h('h1', {}, 'ألغاز'),
-        tabs(false),
-        h('div', { class: 'stats three' }, stat(score, 'تقييمك بالألغاز'), stat(s.streak, 'أيام ورا بعض'), stat(playedToday, 'حلّيت اليوم')),
+        h('h1', {}, daily ? 'ألغاز خطتك' : 'ألغاز'),
+        daily ? h('p', { class: 'muted' }, `حلّيت ${plan.solved.length} من ${root.Plan.PUZZLES}. ${plan.kind ? root.Plan.KINDS[plan.kind].tip : ''}`) : tabs(false),
+        !daily && h('div', { class: 'stats three' }, stat(score, 'تقييمك بالألغاز'), stat(s.streak, 'أيام ورا بعض'), stat(playedToday, 'حلّيت اليوم')),
         h('p', { class: 'turnline' }, `إنت ${side === 'w' ? 'الأبيض' : 'الأسود'}. ${GOALS[puzzle.theme] || 'لاقي النقلة اللي بتربح.'}`),
         h('p', { class: 'status' + (state === 'solved' ? ' good' : message.startsWith('مش') ? ' bad' : ''), 'aria-live': 'polite' }, message || (state === 'solve' ? 'دورك.' : '…')),
         h('div', { class: 'row' },
-          done ? btn('اللغز التالي', load, 'btn primary big wide') : [
+          done && ready ? h('a', { class: 'btn primary big wide', href: '#plan' }, 'رجوع لخطة اليوم') : done ? btn('اللغز التالي', load, 'btn primary big wide') : [
             btn('تلميح', () => { spoil(null); hint = puzzle.moves[at].slice(0, 2).repeat(2); render(); }, 'btn', { disabled: state !== 'solve' }),
             btn('ورجيني الحل', solution, 'btn', { disabled: state !== 'solve' }),
           ]),
@@ -180,7 +194,7 @@
       const later = all().length;
       fill(main, h('h1', {}, 'ألغاز'), tabs(true),
         h('p', {}, later ? `خلّصت ألغازك لليوم. في ${later} رح يرجعولك بعدين.` : 'ما في أغلاط محفوظة لسا. العب مباراة وكبوس «حلّل المباراة»، وأغلاطك بتصير ألغاز هون.'),
-        h('a', { class: 'btn primary', href: '#play' }, 'العب مباراة'));
+        h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#plan' }, 'خطة اليوم'), h('a', { class: 'btn', href: '#play' }, 'العب مباراة')));
       return;
     }
     const host = h('div', {}), panel = h('div', { class: 'panel' });
@@ -197,6 +211,7 @@
     }
     function close(text) {
       Store.setPref('mistakes', Mistakes.answer(all(), item.id, clean, Date.now()));
+      root.Plan.update('mistakes');
       state = 'done'; message = text; hint = null;
       render();
     }

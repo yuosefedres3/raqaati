@@ -33,6 +33,7 @@
     const list = Store.pref('mistakes', []);
     const next = add(list, mistake, Date.now());
     if (next === list) return;
+    root.Plan.note(mistake);
     Store.setPref('mistakes', next);
     const count = Store.pref('phases', {});
     const where = phase(mistake.fen);

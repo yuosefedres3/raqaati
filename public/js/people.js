@@ -31,6 +31,20 @@
       .catch(() => { if (UI.alive(token)) fill(UI.main, h('h1', {}, title), h('p', { class: 'bad' }, 'ما قدرت حمّل الصفحة. تأكد من النت وحدّثها.')); });
   };
 
+  // احتفال ببطل: ملكين بالدهبي، ملك لكل لقب
+  const HERO = { name: 'مازن فندي', until: '2027-02-01', source: 'https://sana.sy/en/sport/2367507/' };
+  function celebrate(full) {
+    const crown = (label, cls) => h('span', { class: 'crown ' + cls }, UI.icon('K'), h('b', {}, label));
+    return h('section', { class: 'cheer' + (full ? ' full' : '') },
+      full ? h('div', { class: 'confetti', 'aria-hidden': 'true' }, Array.from({ length: 28 }, (_, i) => h('i', { style: `--x:${(i * 37) % 100}%;--d:${(i % 9) * 0.16}s;--r:${(i % 5) * 80 - 160}deg` }))) : null,
+      h('div', { class: 'cheer-text' },
+        h('p', {}, 'مبروك لسوريا وللعرب'),
+        h(full ? 'h1' : 'h2', {}, HERO.name),
+        h('p', {}, 'بطل العالم تحت 13 سنة، مرتين بأسبوع واحد. أول سوري بياخد لقب العالم بالسريع والخاطف.'),
+        full ? out(HERO.source, 'الخبر من وكالة سانا') : h('a', { class: 'btn', href: '#story-mazen' }, 'احكيلي قصته')),
+      h('div', { class: 'crowns' }, crown('السريع', 'light'), crown('الخاطف', 'dark')));
+  }
+
   const STEP = 40;
   function people(id) {
     page('لاعبين من البلاد العربية', 'champions', ({ players }) => {
@@ -62,6 +76,7 @@
       fill(UI.main,
         h('h1', {}, 'لاعبين من البلاد العربية'),
         h('p', { class: 'muted' }, 'اللقب من الاتحاد الدولي (FIDE) وبيضل معك طول العمر. اختار لقب لتعرف شو يعني ومين عنده ياه. النورم هو نتيجة قوية ببطولة رسمية قدّام لاعبين عندهم ألقاب.'),
+        celebrate(),
         tabs, about,
         h('div', { class: 'people-find' },
           h('input', { type: 'search', placeholder: 'ابحث بالاسم، عربي أو إنكليزي', 'aria-label': 'ابحث عن لاعب', oninput: (e) => { state.text = e.target.value; state.show = STEP; draw(); } }),
@@ -103,5 +118,5 @@
         groups.map((g) => [h('h2', {}, g.group), h('ul', { class: 'videos' }, g.videos.map(card))]));
     });
   }
-  root.People = { people, videos };
+  root.People = { people, videos, celebrate, hero: () => (new Date() < new Date(HERO.until) ? celebrate() : null) };
 })(this);

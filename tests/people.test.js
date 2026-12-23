@@ -16,6 +16,10 @@ test('every player has a real title, country, FIDE id and dated rating', () => {
     assert.ok(!('born' in p));
   }
 });
+test('the celebrated champion is listed and has a story', () => {
+  assert.ok(players.some((p) => p.id === '7611625'));
+  assert.ok(require('../public/data/stories.json').some((s) => s.id === 'mazen'));
+});
 test('search ignores hamza forms and works in both scripts', () => {
   assert.ok(filter(players, { text: 'باسم امين' }).some((p) => p.id === '10601457'));
   assert.ok(filter(players, { text: 'bassem' }).some((p) => p.id === '10601457'));

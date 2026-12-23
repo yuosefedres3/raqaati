@@ -872,3 +872,27 @@ button, a { touch-action: manipulation; }
   .title-mark { width: 46px; height: 46px; font-size: .9rem; align-self: start; }
   .fide { grid-column: 2 / -1; }
 }
+
+/* ---------- احتفال ببطل ---------- */
+.cheer { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 40px clamp(24px, 5vw, 72px); background: #f4c553; color: #1d1606; }
+#main > .cheer { border-radius: 12px; margin: 0 0 32px; }
+.cheer-text { display: grid; justify-items: start; gap: 6px; }
+.cheer :is(h1, h2) { margin: 0; font-size: clamp(3rem, 7vw, 5.4rem); font-weight: 700; line-height: 1.1; }
+.cheer p { margin: 0; font-size: 1.1rem; max-width: 34ch; }
+.cheer .btn { margin-top: 12px; background: #1d1606; color: #fff; }
+.cheer-text > a:not(.btn) { min-height: 44px; display: inline-flex; align-items: center; }
+.cheer :focus-visible { outline-color: #1d1606; }
+.crowns { flex: none; display: grid; grid-template-columns: 1fr 1fr; width: min(38vw, 360px); }
+.crown { display: grid; justify-items: center; gap: 4px; padding: 14px 8px 10px; background: #e9ebdf; color: #17222e; }
+.crown.dark { background: #1f4a3a; color: #fff; transform: translateY(-16px); }
+.crown .ico { width: 78%; height: auto; aspect-ratio: 1; }
+.confetti { position: absolute; inset: 0; z-index: -1; }
+.confetti i { position: absolute; top: -24px; left: var(--x); width: 14px; height: 14px; background: #1f4a3a; opacity: 0; animation: confetti 2.6s var(--d) cubic-bezier(.3, .1, .6, 1) 1 both; }
+.confetti i:nth-child(even) { background: #fff; }
+@keyframes confetti { 0% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(420px) rotate(var(--r)); } }
+@media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
+@media (max-width: 760px) {
+  .cheer { flex-direction: column; align-items: stretch; gap: 34px; padding: 28px 20px 22px; }
+  .crowns { width: 100%; }
+  .crown .ico { width: 96px; height: 96px; }
+}

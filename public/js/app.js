@@ -171,6 +171,7 @@
               : planned ? [h('a', { class: 'btn primary big', href: '#plan' }, 'خطة اليوم'), h('a', { class: 'quiet', href: '#play' }, 'أو العب مباراة')]
                 : [h('a', { class: 'btn primary big', href: '#play' }, 'العب مباراة'), next && h('a', { class: 'quiet', href: `#lesson-${next.id}` }, `أو كمّل الدرس: ${next.title}`)])),
         host),
+      root.People.hero(),
       h('div', { class: 'home-rest' }, fresh ? null : planBlock(), journey(),
       section('الفهرس', ['learn', 'كل الدروس'], chapters()),
       section('كمان', null, h('ul', { class: 'rows' },
@@ -370,6 +371,7 @@
         h('h1', {}, story.title), h('p', { class: 'muted' }, story.when), story.body.map((p) => h('p', {}, p)),
       ];
       const more = after ? h('p', {}, h('a', { href: `#story-${after.id}` }, `القصة الجاية: ${after.title}`)) : null;
+      if (story.id === 'mazen') return fill(main, root.People.celebrate(true), h('article', { class: 'reading' }, text[0], story.body.map((p) => h('p', {}, p)), h('p', {}, h('a', { class: 'btn primary', href: '#puzzles' }, 'ابدأ متله: حلّ ألغاز')), more));
       if (!story.moves) return fill(main, h('article', { class: 'reading' }, text, more));
 
       const moves = story.moves.split(' ');

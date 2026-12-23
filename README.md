@@ -32,4 +32,5 @@ node server/server.js
 - القطع: Staunty من Lichess وتعديل cm-chessboard، [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). **غير تجارية**، فإذا حدا بده يستعمل المشروع تجارياً لازم يبدّلها.
 - بيانات اللاعبين: [Wikidata](https://www.wikidata.org/)، CC0.
 - الفيديوهات: لأصحابها، وبتشتغل من يوتيوب مع اسم القناة. ما في فيديو منسوخ بالمشروع.
+- الخطوط: Markazi Text وIBM Plex Sans Arabic، SIL OFL 1.1 (الرخص بـ `public/fonts/`).
 - الافتتاحيات: [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings)، CC0.

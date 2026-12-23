@@ -32,7 +32,7 @@ test('every page has its own title, description, canonical and an existing share
 test('every internal link and file works', () => {
   const seen = new Map();
   for (const [url, page] of html) for (const [, link] of page.matchAll(/(?:href|src)="([^"]+)"/g)) {
-    if (/^(https?:|#)/.test(link)) continue;
+    if (/^(https?:|mailto:|#)/.test(link)) continue;
     const file = path.join(dir, url, link.split('#')[0]);
     if (!seen.has(file)) seen.set(file, fs.existsSync(file) && (!fs.statSync(file).isDirectory() || fs.existsSync(path.join(file, 'index.html'))));
     assert.ok(seen.get(file), `${url} -> ${link}`);
@@ -111,4 +111,13 @@ test('analytics never receives an online room code', () => {
   v.location.hash = '#lesson-italian'; v.on['raqaati:page']();
   v.location.hash = '#online-zzzz9999-b-none'; v.on['raqaati:page']();
   assert.ok(v.sent().includes('/app/lesson-italian') && !v.sent().includes('zzzz9999'));
+});
+
+test('no page asks Google for fonts', () => {
+  const fs = require('node:fs'), path = require('node:path'), root = path.join(__dirname, '..');
+  for (const f of ['public/index.html', 'public/css/style.css', 'public/css/pages.css', 'public/css/fonts.css', 'tools/build-site.js', 'tools/make-cards.js']) {
+    assert.doesNotMatch(fs.readFileSync(path.join(root, f), 'utf8'), /fonts\.(googleapis|gstatic)\.com/, f);
+  }
+  const css = fs.readFileSync(path.join(root, 'public/css/fonts.css'), 'utf8');
+  for (const [, file] of css.matchAll(/url\(\.\.\/([^)]+)\)/g)) assert.ok(fs.existsSync(path.join(root, 'public', file)), file);
 });

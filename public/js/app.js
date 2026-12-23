@@ -441,6 +441,7 @@
       h('ul', {}, [
         ['القطع: Staunty من مشروع Lichess وتعديل cm-chessboard، رخصة CC BY-NC-SA 4.0 (غير تجارية)', 'https://github.com/shaack/cm-chessboard'],
         ['المحرك: Stockfish.js، رخصة GPL-3.0', 'https://github.com/nmrugg/stockfish.js'],
+        ['الخطوط: Markazi Text وIBM Plex Sans Arabic، رخصة SIL OFL 1.1', 'https://openfontlicense.org/'],
         ['أسماء الافتتاحيات: lichess-org/chess-openings، رخصة CC0', 'https://github.com/lichess-org/chess-openings'],
       ].map(([text, url]) => h('li', {}, h('a', { href: url, target: '_blank', rel: 'noopener' }, text)))),
     );

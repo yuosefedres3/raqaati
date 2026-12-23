@@ -71,10 +71,11 @@ async function main() {
   fs.mkdirSync(OUT, { recursive: true });
   const server = http.createServer((req, res) => {
     if (req.url === '/assets/pieces.svg') { res.setHeader('Content-Type', 'image/svg+xml'); return res.end(fs.readFileSync(path.join(PUBLIC, 'assets/pieces.svg'))); }
+    if (req.url === '/css/fonts.css' || /^\/fonts\/[\w-]+\.woff2$/.test(req.url)) { res.setHeader('Content-Type', req.url.endsWith('.css') ? 'text/css' : 'font/woff2'); return res.end(fs.readFileSync(path.join(PUBLIC, req.url))); }
     const c = all[req.url.slice(1)];
     if (!c) { res.statusCode = 404; return res.end(); }
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.end(`<!DOCTYPE html><html lang="ar" dir="rtl"><link href="https://fonts.googleapis.com/css2?family=Markazi+Text:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet"><style>${CSS}</style><body class="${c.gold ? 'gold' : ''}">${c.html || c}</body></html>`);
+    res.end(`<!DOCTYPE html><html lang="ar" dir="rtl"><link href="/css/fonts.css" rel="stylesheet"><style>${CSS}</style><body class="${c.gold ? 'gold' : ''}">${c.html || c}</body></html>`);
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}/`;

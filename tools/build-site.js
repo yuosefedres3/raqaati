@@ -111,9 +111,9 @@ function build(outDir, site = SITE_URL) {
   ${meta({ url, title, description, image, index })}
   <link rel="icon" href="${up}assets/icons/icon-192.png">
   <link rel="apple-touch-icon" href="${up}assets/icons/icon-180.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Markazi+Text:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" href="${up}fonts/markazi-arabic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="${up}fonts/plex-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="${up}css/fonts.css">
   <link rel="stylesheet" href="${up}css/style.css">
   <link rel="stylesheet" href="${up}css/pages.css">
   <script src="${up}js/page.js"></script>
@@ -249,13 +249,14 @@ ${nextLink(`${up}lessons/`, 'شوفهم عالرقعة: دروس الشطرنج'
   page('privacy/', {
     title: 'الخصوصية', image: card('home'), index: false, description: 'شو بينحفظ على جهازك، وشو بيتسجّل من الزيارة إذا وافقت، وكيف بتغيّر رأيك.',
     body: () => `<article class="reading"><h1>الخصوصية</h1><p class="lead">رقعتي بلا حسابات وبلا إعلانات. هون كل شي بيصير ببياناتك.</p>
-<h2>مفتوح المصدر</h2><p>كل كود رقعتي مفتوح ${'<a href="https://github.com/yuosefedres3/raqaati">على GitHub</a>'}. فيك تشوف كيف بيشتغل، وتقترح تحسين، أو تسألنا.</p>
+<h2>مفتوح المصدر</h2><p>كل كود رقعتي مفتوح ${'<a href="https://github.com/yuosefedres3/raqaati">على GitHub</a>'}. فيك تشوف كيف بيشتغل، وتقترح تحسين.</p>
 <h2>شو منستفيد من Google Analytics؟</h2><ul><li>منعرف أي دروس وألغاز بتفيد الناس، فمنعمل متلها أكتر.</li><li>منشوف وين الناس بتوقف، فمنصلّح الصفحة أو منبسّط الشرح.</li><li>منعرف من وين بتوصلوا لعنا ومن أي أجهزة، فمنخلّي الموقع مريح عليها.</li></ul>
 <h2>شو بيتسجّل إذا وافقت؟</h2><p>الصفحات اللي فتحتها، من وين إجيت، بلدك أو مدينتك بشكل تقريبي، نوع جهازك ومتصفحك، والدروس والألغاز والمباريات والفيديوهات اللي عملتها. اسمك ما بينبعت، وما منستعمل شي للإعلانات.</p>
 <p>غوغل بتميّز جهازك بملفات صغيرة (كوكيز) بتضل 6 شهور، وبتعالج البيانات عندها حسب ${'<a href="https://policies.google.com/privacy">سياسة خصوصيتها</a>'}. إذا ما وافقت، ما بيشتغل Google Analytics أبداً.</p>
 <p><button type="button" class="btn primary" data-consent hidden>غيّر رأيك</button></p>
 <h2>تقدّمك إلك</h2><p>دروسك ومبارياتك وتقييمك محفوظين بمتصفحك. إذا مسحت بياناته بينمسحوا.</p>
-<p>الخطوط بتتحمّل من غوغل، والفيديوهات من يوتيوب لما تشغّلها. واللعب أونلاين بيمرّ عبر خدمة عامة، فاكتب لقب بدل اسمك الكامل.</p></article>`,
+<p>الفيديوهات بتتحمّل من يوتيوب لما تشغّلها. واللعب أونلاين بيمرّ عبر خدمة عامة، فاكتب لقب بدل اسمك الكامل.</p>
+<h2>عندك سؤال؟</h2><p>اكتبلنا على ${'<a href="mailto:yuosefedres3@gmail.com"><bdi>yuosefedres3@gmail.com</bdi></a>'}.</p></article>`,
   });
 
   // رابط غلط: روابط كاملة لأن الصفحة بتطلع على أي مسار

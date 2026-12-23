@@ -15,16 +15,60 @@
     ['home', 'الرئيسية', 'K'], ['play', 'العب', 'N'], ['puzzles', 'ألغاز', 'Q'], ['online', 'أونلاين', 'R'], ['learn', 'تعلّم', 'P'], ['openings', 'الافتتاحيات', 'B'],
     ['analysis', 'حلّل', 'Q'], ['library', 'الموسوعة', 'R'], ['videos', 'فيديوهات', 'B'], ['people', 'لاعبين عرب', 'K'], ['stories', 'قصص', 'Q'], ['news', 'الأخبار', 'P'], ['games', 'مبارياتي', 'R'],
   ];
+  // لوح «المزيد» على الموبايل: بيطلع من تحت، وبيتسكّر بالسحب لتحت أو بكبسة برّا
+  const settingsHost = document.getElementById('settings');
+  const settingsHome = settingsHost.parentElement;
+  const tiles = h('nav', { class: 'more-tiles', 'aria-label': 'باقي الأقسام' });
+  const handle = h('div', { class: 'more-top' }, h('i', { class: 'grab', 'aria-hidden': 'true' }), h('h2', {}, 'المزيد'), btn('سكّر', () => slideAway(), 'btn'));
+  const drawer = h('dialog', { class: 'more-sheet', 'aria-label': 'المزيد' }, handle, tiles);
+  document.body.append(drawer);
+  const closeMore = () => { if (drawer.open) drawer.close(); };
+  const calm = () => root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function slideAway(from = 0) {
+    if (calm()) return closeMore();
+    if (drawer.classList.contains('leaving')) return;
+    drawer.classList.add('leaving');
+    const move = drawer.animate([{ translate: `0 ${from}px` }, { translate: '0 100%' }], { duration: 200, easing: 'ease-in', fill: 'forwards' });
+    // بالوقت مش بنهاية الحركة: لو المتصفح جمّد الحركة، اللوح لازم يتسكّر
+    setTimeout(() => { closeMore(); drawer.classList.remove('leaving'); move.cancel(); }, 200);
+  }
+  function openMore(active) {
+    const list = PAGES.filter(([id]) => !['home', 'play', 'puzzles', 'learn'].includes(id));
+    list.splice(list.findIndex(([id]) => id === 'analysis') + 1, 0, ['setup', 'رتّب الرقعة', 'N']);
+    const here = parse().page === 'setup' ? 'setup' : active;
+    fill(tiles, list.map(([id, title, piece]) => h('a', { href: '#' + id, 'aria-current': here === id ? 'page' : null, onclick: closeMore }, icon(piece), h('span', {}, title))));
+    drawer.append(settingsHost);
+    drawer.style.translate = '';
+    drawer.showModal();
+    drawer.scrollTop = 0;
+    if (!calm()) drawer.animate([{ translate: '0 100%' }, { translate: '0 0' }], { duration: 320, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+  }
+  drawer.addEventListener('close', () => { drawer.style.translate = ''; settingsHome.append(settingsHost); });
+  drawer.addEventListener('cancel', (e) => { e.preventDefault(); slideAway(); });
+  drawer.addEventListener('click', (e) => { if (e.target === drawer) slideAway(); });
+  let pull = null;
+  handle.addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) { pull = { y: e.clientY, at: e.timeStamp, by: 0 }; handle.setPointerCapture(e.pointerId); } });
+  handle.addEventListener('pointermove', (e) => { if (pull) { pull.by = Math.max(0, e.clientY - pull.y); drawer.style.translate = `0 ${pull.by}px`; } });
+  const letGo = (e) => {
+    if (!pull) return;
+    const { by, at } = pull;
+    pull = null;
+    if (by > 90 || (by > 25 && by / (e.timeStamp - at) > 0.5)) return slideAway(by);
+    drawer.style.translate = '';
+    if (by && !calm()) drawer.animate([{ translate: `0 ${by}px` }, { translate: '0 0' }], { duration: 200, easing: 'ease-out' });
+  };
+  handle.addEventListener('pointerup', letGo);
+  handle.addEventListener('pointercancel', letGo);
+
   function drawNav() {
     const { page } = parse();
     const active = page === 'lesson' || page === 'cat' || page === 'plan' ? 'learn' : page === 'story' ? 'stories' : page === 'setup' ? 'analysis' : page;
     // على الموبايل: أربع أقسام تحت، والباقي ورا «المزيد»
-    const side = nav.closest('.side');
-    side.classList.remove('open');
+    closeMore();
     const MAIN = ['home', 'play', 'puzzles', 'online', 'learn'];
     const TABS = ['home', 'play', 'puzzles', 'learn'];
     const more = btn([h('span', { class: 'dots3', 'aria-hidden': 'true' }, h('i', {}), h('i', {}), h('i', {})), h('span', {}, 'المزيد')],
-      () => more.setAttribute('aria-expanded', String(side.classList.toggle('open'))), 'more' + (TABS.includes(active) ? '' : ' on'), { 'aria-expanded': 'false' });
+      () => openMore(active), 'more' + (TABS.includes(active) ? '' : ' on'), { 'aria-haspopup': 'dialog' });
     nav.replaceChildren(...PAGES.map(([id, title, piece]) => h('a', { href: '#' + id, class: (TABS.includes(id) ? '' : 'extra') + (MAIN.includes(id) ? '' : ' minor'), 'aria-current': active === id ? 'page' : null }, MAIN.includes(id) ? icon(piece) : null, h('span', {}, title))), more);
     const current = nav.querySelector('[aria-current]');
     if (current && nav.scrollWidth > nav.clientWidth) nav.scrollBy({ left: current.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - current.offsetWidth) / 2 });

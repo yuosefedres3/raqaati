@@ -1,5 +1,5 @@
 // بدون نت: منجرّب الشبكة أول (حتى توصلك التحديثات)، وإذا ما في منرجع للنسخة المحفوظة
-const CACHE = 'raqaati-12';
+const CACHE = 'raqaati-13';
 const CORE = ['./', 'index.html', 'css/style.css', 'css/fonts.css', 'fonts/markazi-arabic.woff2', 'fonts/plex-400-arabic.woff2', 'fonts/plex-500-arabic.woff2', 'fonts/plex-600-arabic.woff2', 'assets/pieces.svg', 'data/openings.json', 'data/stories.json', 'data/news.json', 'data/puzzles.json', 'data/champions.json', 'data/videos.json',
   'engine/stockfish-19-lite-single.js', 'engine/stockfish-19-lite-single.wasm',
   ...['chess', 'explain', 'data', 'encyclopedia', 'engine', 'rating', 'mistakes', 'plan', 'board', 'store', 'sound', 'ui', 'online', 'game', 'setup', 'openings', 'lobby', 'puzzles', 'people', 'app'].map((n) => `js/${n}.js`)];

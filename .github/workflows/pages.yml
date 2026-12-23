@@ -31,6 +31,8 @@ jobs:
         with:
           node-version: 24
       - run: node tools/build-site.js dist
+        env:
+          CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

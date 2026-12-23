@@ -17,6 +17,8 @@ const GOOGLE_KEY = 'UZGAIoS0fSnrf_qImFWb9Iv7bOHS2sz6M1Bi8duDOYk';
 
 // رقم القياس بـ Google Analytics. الكود ما بيتحمّل قبل موافقة الزائر (public/js/consent.js)
 const ANALYTICS_ID = 'G-20E5RJYYZE';
+// إيميل التواصل مش بالكود: بينحط بإعدادات النشر، وبدونه القسم ما بيطلع
+const CONTACT = process.env.CONTACT_EMAIL || '';
 const consent = (up) => `<script src="${up}js/consent.js" data-id="${ANALYTICS_ID}"></script>`;
 
 const read = (name) => JSON.parse(fs.readFileSync(path.join(PUBLIC, 'data', name), 'utf8'));
@@ -255,8 +257,7 @@ ${nextLink(`${up}lessons/`, 'شوفهم عالرقعة: دروس الشطرنج'
 <p>غوغل بتميّز جهازك بملفات صغيرة (كوكيز) بتضل 6 شهور، وبتعالج البيانات عندها حسب ${'<a href="https://policies.google.com/privacy">سياسة خصوصيتها</a>'}. إذا ما وافقت، ما بيشتغل Google Analytics أبداً.</p>
 <p><button type="button" class="btn primary" data-consent hidden>غيّر رأيك</button></p>
 <h2>تقدّمك إلك</h2><p>دروسك ومبارياتك وتقييمك محفوظين بمتصفحك. إذا مسحت بياناته بينمسحوا.</p>
-<p>الفيديوهات بتتحمّل من يوتيوب لما تشغّلها. واللعب أونلاين بيمرّ عبر خدمة عامة، فاكتب لقب بدل اسمك الكامل.</p>
-<h2>عندك سؤال؟</h2><p>اكتبلنا على ${'<a href="mailto:yuosefedres3@gmail.com"><bdi>yuosefedres3@gmail.com</bdi></a>'}.</p></article>`,
+<p>الفيديوهات بتتحمّل من يوتيوب لما تشغّلها. واللعب أونلاين بيمرّ عبر خدمة عامة، فاكتب لقب بدل اسمك الكامل.</p>${CONTACT ? `\n<h2>عندك سؤال؟</h2><p>اكتبلنا على <a href="mailto:${esc(CONTACT)}"><bdi>${esc(CONTACT)}</bdi></a>.</p>` : ''}</article>`,
   });
 
   // رابط غلط: روابط كاملة لأن الصفحة بتطلع على أي مسار

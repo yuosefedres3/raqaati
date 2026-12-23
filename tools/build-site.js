@@ -12,6 +12,8 @@ const CATEGORIES = require('../public/js/data.js');
 const { GLOSSARY } = require('../public/js/encyclopedia.js');
 const { TITLES, COUNTRIES } = require('../public/js/people.js');
 const SITE_URL = process.env.SITE_URL || 'https://raqaati.pages.dev/';
+// إثبات ملكية الموقع بـ Google Search Console. إذا انشال، بيروح الإثبات
+const GOOGLE_KEY = 'UZGAIoS0fSnrf_qImFWb9Iv7bOHS2sz6M1Bi8duDOYk';
 
 const read = (name) => JSON.parse(fs.readFileSync(path.join(PUBLIC, 'data', name), 'utf8'));
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -254,7 +256,7 @@ ${nextLink(`${up}lessons/`, 'شوفهم عالرقعة: دروس الشطرنج'
   const title = 'رقعتي: تعلّم الشطرنج بالعربي';
   const head = meta({ url: '', title, type: 'website', image: card('home'), description: 'موقع شطرنج عربي مجاني: دروس مشروحة على الرقعة، ألغاز، افتتاحيات، ولعب ضد الكمبيوتر مع مدرب بيشرح كل نقلة.' });
   const foot = '<footer class="site-foot"><p>رقعتي موقع شطرنج عربي مجاني ومفتوح المصدر، لتتعلّم وتلعب وتتابع الأخبار.</p><a href="lessons/">كل الدروس</a><a href="stories/">كل القصص</a><a href="players/">كل اللاعبين العرب</a><a href="news/">أخبار الشطرنج</a><a href="glossary/">قاموس الشطرنج</a></footer>';
-  const done = home.replace(/<title>.*?<\/title>/, `<title>${title}</title>`).replace('</head>', `  ${head}\n  <link rel="stylesheet" href="css/pages.css">\n</head>`).replace('</main>', `</main>\n  ${foot}`);
+  const done = home.replace(/<title>.*?<\/title>/, `<title>${title}</title>`).replace('</head>', `  ${head}\n  <meta name="google-site-verification" content="${GOOGLE_KEY}">\n  <link rel="stylesheet" href="css/pages.css">\n</head>`).replace('</main>', `</main>\n  ${foot}`);
   if (!done.includes('site-foot') || !done.includes('og:image')) throw new Error('index.html تغيّر شكله');
   fs.writeFileSync(homeFile, done);
   fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${site}${u}</loc>${u === 'news/' ? `<lastmod>${news.updated}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);

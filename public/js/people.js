@@ -41,7 +41,8 @@
         h('p', {}, 'مبروك لسوريا وللعرب'),
         h(full ? 'h1' : 'h2', {}, HERO.name),
         h('p', {}, 'بطل العالم تحت 13 سنة، مرتين بأسبوع واحد. أول سوري بياخد لقب العالم بالسريع والخاطف.'),
-        full ? out(HERO.source, 'الخبر من وكالة سانا') : h('a', { class: 'btn', href: '#story-mazen' }, 'احكيلي قصته')),
+        full ? out(HERO.source, 'الخبر من وكالة سانا') : h('a', { class: 'btn', href: '#story-mazen' }, 'احكيلي قصته'), ' ',
+        h('a', { class: 'btn', href: '#champion-samarkand' }, 'العب مكانه')),
       h('div', { class: 'crowns' }, crown('السريع', 'light'), crown('الخاطف', 'dark')));
   }
 

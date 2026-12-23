@@ -225,7 +225,7 @@
       section('كمان', null, h('ul', { class: 'rows' },
         linkRow('online', 'R', 'العب مع صاحبك', 'رابط واحد وبتبلّشوا'),
         linkRow('race', 'Q', 'سباق الألغاز', 'تلات دقايق، كم لغز بتقدر تحل؟', Store.pref('race', 0) > 0 && h('b', {}, Store.pref('race', 0))),
-        linkRow('champion', 'K', 'العب مكان البطل', 'احزر نقلات فيشر ومورفي وأندرسن'),
+        linkRow('champion', 'K', 'العب مكان البطل', 'احزر نقلات مازن فندي وفيشر ومورفي'),
         linkRow('puzzles', 'N', 'ألغاز تكتيكية', 'لاقي النقلة اللي بتربح', h('b', {}, Store.pref('puzzles', {}).value || 800)),
         linkRow('setup', 'B', 'رتّب الرقعة', 'حط الأحجار على كيفك، والمحرك بيعطيك أفضل لعب'),
         linkRow('games', level.now.piece, 'مبارياتي ومستواك', level.next ? `إنت ${level.now.name}. باقي ${level.left} نقطة لتصير ${level.next.name}` : 'وصلت لأعلى مستوى', h('b', {}, Rating.mine().value)))),

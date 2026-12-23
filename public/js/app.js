@@ -21,10 +21,11 @@
     // على الموبايل: أربع أقسام تحت، والباقي ورا «المزيد»
     const side = nav.closest('.side');
     side.classList.remove('open');
+    const MAIN = ['home', 'play', 'puzzles', 'online', 'learn'];
     const TABS = ['home', 'play', 'puzzles', 'learn'];
     const more = btn([h('span', { class: 'dots3', 'aria-hidden': 'true' }, h('i', {}), h('i', {}), h('i', {})), h('span', {}, 'المزيد')],
       () => more.setAttribute('aria-expanded', String(side.classList.toggle('open'))), 'more' + (TABS.includes(active) ? '' : ' on'), { 'aria-expanded': 'false' });
-    nav.replaceChildren(...PAGES.map(([id, title, piece]) => h('a', { href: '#' + id, class: TABS.includes(id) ? '' : 'extra', 'aria-current': active === id ? 'page' : null }, icon(piece), h('span', {}, title))), more);
+    nav.replaceChildren(...PAGES.map(([id, title, piece]) => h('a', { href: '#' + id, class: (TABS.includes(id) ? '' : 'extra') + (MAIN.includes(id) ? '' : ' minor'), 'aria-current': active === id ? 'page' : null }, MAIN.includes(id) ? icon(piece) : null, h('span', {}, title))), more);
     const current = nav.querySelector('[aria-current]');
     if (current && nav.scrollWidth > nav.clientWidth) nav.scrollBy({ left: current.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - current.offsetWidth) / 2 });
   }
@@ -36,8 +37,37 @@
   };
   const linkRow = (to, piece, title, text, end) => h('li', {}, h('a', { href: '#' + to },
     icon(piece), h('span', { class: 'row-text' }, h('strong', {}, title), h('span', {}, text)), end));
-  const chapters = () => h('ol', { class: 'rows chapters' }, CATEGORIES.map((c, i) => h('li', {}, h('a', { href: `#cat-${c.id}` },
-    h('b', { class: 'chapter', 'aria-hidden': 'true' }, '١٢٣٤٥٦٧٨٩'[i]),
+  // صورة القسم: وضعية حقيقية من دروسه
+  const diagram = (list) => {
+    const lesson = list.find((l) => l.fen && l.steps.some((s) => s[0])) || list.find((l) => l.steps.filter((s) => s[0]).length > 4) || list[0];
+    const chess = new Chess(lesson.fen);
+    let last = [];
+    for (const [move] of lesson.fen ? [] : lesson.steps.slice(0, 9)) if (move) { const m = chess.move(move); last = [m.from, m.to]; }
+    const host = h('span', { class: 'preview diagram', 'aria-hidden': 'true', inert: true });
+    createBoard(host, () => {}).set(chess, { last, flip: lesson.side === 'b' });
+    return host;
+  };
+  // رحلة البيدق: ست نقلات من الصف التاني للتامن، وكل مجموعة دروس بنقلة
+  const lessonCount = (n) => (n === 1 ? 'درس واحد' : n === 2 ? 'درسين' : n <= 10 ? `${n} دروس` : `${n} درس`);
+  function journey() {
+    const total = lessons.length, done = lessons.filter((l) => Store.done.has(l.id)).length;
+    const at = Math.floor(done / total * 6), crowned = done === total;
+    const left = Math.ceil((at + 1) * total / 6) - done;
+    const before = Math.min(at, Store.pref('pawn', 0));
+    const piece = h('span', { class: 'walker' }, root.pieceIcon(crowned ? 'Q' : 'P'));
+    const track = h('div', { class: 'track', role: 'img', 'aria-label': `بيدقك على الصف ${at + 2} من 8` }, Array.from({ length: 7 }, (_, i) =>
+      h('span', { class: 'cell' + (i < at ? ' walked' : i === at ? ' here' : '') }, i === at ? piece : i === 6 ? h('span', { class: 'goal' }, root.pieceIcon('Q')) : null, h('small', {}, i + 2))));
+    if (before < at && !root.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      piece.animate([{ transform: `translateX(${(at - before) * 100}%)` }, { transform: 'none' }], { duration: 900, delay: 350, fill: 'backwards', easing: 'cubic-bezier(.22, 1, .36, 1)' });
+    }
+    if (Store.pref('pawn', 0) !== at) Store.setPref('pawn', at);
+    return h('section', { class: 'journey' },
+      h('div', { class: 'journey-text' }, h('h2', {}, crowned ? 'بيدقك صار وزير' : 'رحلة البيدق'),
+        h('p', {}, crowned ? 'خلّصت كل الدروس. هلأ وقت اللعب.' : `بيتقدّم مع دروسك، وبآخر الرقعة بيصير وزير. باقي ${lessonCount(left)} للنقلة الجاية.`)),
+      track);
+  }
+  const chapters = () => h('ol', { class: 'rows chapters' }, CATEGORIES.map((c) => h('li', {}, h('a', { href: `#cat-${c.id}` },
+    diagram(c.lessons),
     h('span', { class: 'row-text' }, h('strong', {}, c.title), h('span', {}, c.lessons.slice(0, 2).map((l) => l.title).join('، '))), progress(c.lessons)))));
   const lessonList = (cat) => {
     const next = cat.lessons.find((l) => !Store.done.has(l.id));
@@ -74,6 +104,8 @@
     const token = UI.view;
     const next = lessons.find((l) => !Store.done.has(l.id));
     const playing = Store.pref('current', null);
+    // أول زيارة: منقول شو الموقع، وأول درس هو الزر الأساسي
+    const fresh = next && !playing && !Store.done.size && !Store.games.length;
     const host = h('div', { class: 'hero-board' });
     const title = h('h1', {}, 'وضعية اليوم');
     const status = h('p', { class: 'status', 'aria-live': 'polite' }, 'عم حمّل الوضعية…');
@@ -83,17 +115,20 @@
     fill(main, h('div', { class: 'home' },
       h('section', { class: 'hero' },
         h('div', { class: 'hero-text' }, title, status,
-          h('div', { class: 'hero-actions' },
-            h('a', { class: 'btn primary big', href: playing ? '#play-game' : '#play' }, playing ? 'كمّل مباراتك' : 'العب مباراة'),
-            next && h('a', { class: 'quiet', href: `#lesson-${next.id}` }, Store.done.size ? `أو كمّل الدرس: ${next.title}` : 'أو ابدأ من أول درس'))),
+          fresh && h('p', { class: 'intro' }, 'تعلّم الشطرنج من الصفر، مع مدرب بيشرحلك كل نقلة.'),
+          h('div', { class: 'hero-actions' }, fresh
+            ? [h('a', { class: 'btn primary big', href: `#lesson-${next.id}` }, 'ابدأ من أول درس'), h('a', { class: 'quiet', href: '#play' }, 'بعرف العب، بدي مباراة')]
+            : [h('a', { class: 'btn primary big', href: playing ? '#play-game' : '#play' }, playing ? 'كمّل مباراتك' : 'العب مباراة'),
+              next && h('a', { class: 'quiet', href: `#lesson-${next.id}` }, `أو كمّل الدرس: ${next.title}`)])),
         host),
+      h('div', { class: 'home-rest' }, journey(),
       section('الفهرس', ['learn', 'كل الدروس'], chapters()),
       section('كمان', null, h('ul', { class: 'rows' },
         linkRow('online', 'R', 'العب مع صاحبك', 'رابط واحد وبتبلّشوا'),
         linkRow('puzzles', 'Q', 'ألغاز تكتيكية', 'لاقي النقلة اللي بتربح', h('b', {}, Store.pref('puzzles', {}).value || 800)),
         linkRow('analysis', 'B', 'حلّل وضعية', 'حرّك القطع وشوف تقييم المحرك'),
         linkRow('games', 'K', 'مبارياتي', 'راجع أغلاطك ونقلاتك الحلوة', h('b', {}, Rating.mine().value)))),
-      section('آخر الأخبار', ['news', 'كل الأخبار'], headlines)));
+      section('آخر الأخبار', ['news', 'كل الأخبار'], headlines))));
     root.Puzzles.daily(host, title, status);
     loadNews().then((news) => {
       if (UI.alive(token)) fill(headlines, news.items.slice(0, 3).map((item) => h('li', {}, h('a', { href: '#news' }, h('span', { class: 'row-text' }, h('strong', {}, item.title), h('span', {}, item.tag || ''))))));
@@ -105,7 +140,7 @@
     fill(main, h('div', { class: 'narrow' },
       h('header', { class: 'page-head' }, h('h1', {}, 'تعلّم'), h('p', {}, 'امشي بالترتيب، وتقدّمك بينحفظ لحاله.'),
         next && h('a', { class: 'btn primary big', href: `#lesson-${next.id}` }, `${Store.done.size ? 'كمّل' : 'ابدأ'}: ${next.title}`)),
-      chapters()));
+      journey(), chapters()));
   }
   function category(id) {
     const cat = CATEGORIES.find((c) => c.id === id) || CATEGORIES[0];
@@ -501,7 +536,13 @@
       document.body.append(document.importNode(svg, true));
     } catch { /* بدون القطع منكمّل */ }
     Store.onChange(() => { drawNav(); });
-    window.addEventListener('hashchange', route);
+    // الرقعة بتنتقل من صفحة لصفحة بدل ما تختفي وترجع
+    window.addEventListener('hashchange', () => {
+      if (!document.startViewTransition || document.hidden || root.matchMedia('(prefers-reduced-motion: reduce)').matches) return route();
+      const move = document.startViewTransition(route);
+      move.ready.catch(() => {});
+      move.finished.catch(() => {});
+    });
     document.querySelector('.skip').addEventListener('click', (e) => { e.preventDefault(); main.focus(); });
     route();
     Store.connect();

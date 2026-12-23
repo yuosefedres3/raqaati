@@ -29,6 +29,19 @@
     view: 0, // كل تنقّل بيلغي شغل الصفحة اللي قبلها
     engine: new root.Engine('engine/stockfish-19-lite-single.js'),
   };
+  // رقم بيعدّ من القديم للجديد
+  UI.count = (el, from, to) => {
+    if (from === to || root.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = to; return el; }
+    const start = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, Math.max(0, now - start) / 700);
+      el.textContent = Math.round(from + (to - from) * (1 - (1 - t) ** 4));
+      if (t < 1) requestAnimationFrame(step);
+    };
+    el.textContent = from;
+    requestAnimationFrame(step);
+    return el;
+  };
   UI.alive = (token) => token === UI.view;
   root.UI = UI;
   root.Pages = {};

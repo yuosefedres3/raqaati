@@ -30,7 +30,8 @@
     const host = h('div', {}), panel = h('div', { class: 'panel' });
     main.replaceChildren(h('div', { class: 'stage game puzzle' }, h('div', { class: 'boardcol' }, host), panel));
 
-    let puzzle, chess, at, side, state, message, delta, hint, last, run = 0;
+    let puzzle, chess, at, side, state, message, delta, hint, last, counted, run = 0;
+    const OK = { mark: '✓', color: '#1d7a3e', label: 'صح' };
     const board = createBoard(host, onMove);
     const alive = (r) => root.UI.alive(token) && r === run;
     const later = (ms, fn) => { const r = run; setTimeout(() => { if (alive(r)) fn(); }, ms); };
@@ -52,7 +53,7 @@
       run++;
       puzzle = choose();
       chess = new Chess(puzzle.fen);
-      at = 0; state = 'wait'; delta = null; hint = null; last = [];
+      at = 0; state = 'wait'; delta = null; counted = false; hint = null; last = [];
       side = chess.turn === 'w' ? 'b' : 'w';
       message = '';
       render();
@@ -102,6 +103,7 @@
         message = 'مش هاي. جرّب مرة تانية.';
         Sound.play('tick');
         render();
+        board.shake();
         return;
       }
       chess.move(input);
@@ -139,13 +141,16 @@
       if (!root.UI.alive(token)) return;
       const s = stats();
       const done = state === 'solved' || state === 'shown';
-      board.set(chess, { flip: side === 'b', last, arrows: hint ? [hint] : [], interactive: state === 'solve' });
+      board.set(chess, { flip: side === 'b', last, arrows: hint ? [hint] : [], interactive: state === 'solve',
+        badge: last.length && (state === 'solved' || (state === 'wait' && message.startsWith('صح'))) ? Object.assign({ square: last[1] }, OK) : null });
       const stat = (value, label) => h('div', { class: 'stat' }, h('b', {}, value), h('span', {}, label));
+      const score = h('bdi', {}, s.value);
+      if (delta && !counted) { counted = true; root.UI.count(score, s.value - delta, s.value); }
       const playedToday = s.day === dayOf(new Date()) ? s.today : 0;
       fill(panel,
         h('h1', {}, 'ألغاز'),
         tabs(false),
-        h('div', { class: 'stats three' }, stat(s.value, 'تقييمك بالألغاز'), stat(s.streak, 'أيام ورا بعض'), stat(playedToday, 'حلّيت اليوم')),
+        h('div', { class: 'stats three' }, stat(score, 'تقييمك بالألغاز'), stat(s.streak, 'أيام ورا بعض'), stat(playedToday, 'حلّيت اليوم')),
         h('p', { class: 'turnline' }, `إنت ${side === 'w' ? 'الأبيض' : 'الأسود'}. ${GOALS[puzzle.theme] || 'لاقي النقلة اللي بتربح.'}`),
         h('p', { class: 'status' + (state === 'solved' ? ' good' : message.startsWith('مش') ? ' bad' : ''), 'aria-live': 'polite' }, message || (state === 'solve' ? 'دورك.' : '…')),
         h('div', { class: 'row' },
@@ -204,7 +209,8 @@
         clean = false;
         message = m.uci === item.played ? 'هاي نفس الغلطة اللي لعبتها. دوّر على أحسن منها.' : 'في أحسن منها. جرّب مرة تانية.';
         Sound.play('tick');
-        return render();
+        render();
+        return board.shake();
       }
       chess.move(input);
       last = [m.from, m.to];
@@ -268,13 +274,17 @@
       const m = probe.move(input);
       if (!m) return;
       const mate = probe.result()?.type === 'mate';
-      if (m.uci !== puzzle.moves[at] && !mate) { Sound.play('tick'); return say('مش هاي. جرّب مرة تانية.', 'bad'); }
+      if (m.uci !== puzzle.moves[at] && !mate) { Sound.play('tick'); board.shake(); return say('مش هاي. جرّب مرة تانية.', 'bad'); }
       chess.move(input);
       last = [m.from, m.to];
       at++;
       solving = false;
       show();
-      if (mate || at >= puzzle.moves.length) { say('صح! حلّيت وضعية اليوم.', 'good'); return Sound.play('win'); }
+      if (mate || at >= puzzle.moves.length) {
+        say('صح! حلّيت وضعية اليوم. بكرا في وحدة جديدة.', 'good');
+        host.closest('.hero')?.classList.add('won');
+        return Sound.play('win');
+      }
       say('صح، كمّل.', 'good');
       setTimeout(() => { if (UI.alive(token)) reply(); }, 600);
     }

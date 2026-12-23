@@ -152,7 +152,7 @@
       }
     }
     let coach = Store.pref('coach', true);
-    let moves = [], cursor = 0, over = null, thinking = false, grading = false, hint = null, flip = color === 'b', run = 0, reviewing = null, error = null, saved = false, loading = false, closed = false, resignArmed = false;
+    let moves = [], cursor = 0, over = null, thinking = false, grading = false, hint = null, flip = color === 'b', run = 0, reviewing = null, error = null, saved = false, loading = false, closed = false, resignArmed = false, showAt = 0, counted = false;
 
     const host = h('div', {});
     const panel = h('div', { class: 'panel' });
@@ -253,6 +253,11 @@
         : { key: won ? 'win' : 'loss', resigned: !won && !!result.resigned,
           text: result.resigned ? (won ? 'خصمك استسلم.' : 'استسلمت.') : result.timeout ? (won ? 'خلص وقت خصمك.' : 'خلص وقتك.') : won ? 'كش مات. ربحت!' : 'كش مات. خسرت.' };
       if (!analysis) Sound.play(over.key);
+      // منخلّي الملك يوقع قبل ما تطلع النتيجة
+      if (!loading && result.type === 'mate' && !result.resigned && !result.timeout) {
+        showAt = Date.now() + 1300;
+        setTimeout(() => { if (UI.alive(token)) render(); }, 1320);
+      }
       if (custom || saved || !moves.length) return;
       saved = true;
       // مباراة الأونلاين ما بتنحسب مرتين إذا تحدّثت الصفحة
@@ -313,7 +318,7 @@
     function start() {
       const r = ++run;
       if (bot && !custom) { color = pickColor(); flip = color === 'b'; }
-      closed = false;
+      closed = false; showAt = 0; counted = false;
       moves = []; cursor = 0; over = null; thinking = grading = false; hint = null; reviewing = null; error = null; saved = false;
       assisted = !!options.moves?.length; delta = null; ticked = -1; retry = null; resumed = false;
       const stored = keeps && !options.moves?.length ? Store.pref('current', null) : null;
@@ -582,7 +587,7 @@
       const turn = !over && !position.result() && position.turn === side;
       el.className = 'player' + (turn ? ' turn' : '');
       fill(el,
-        h('span', { class: 'avatar ' + side, 'aria-hidden': 'true' }, root.pieceIcon(side === 'w' ? (robot?.piece || 'K') : (robot?.piece || 'K').toLowerCase())),
+        h('span', { class: 'avatar ' + side, 'data-bot': robot?.id, 'aria-hidden': 'true' }, root.pieceIcon(robot ? robot.piece : side === 'w' ? 'K' : 'k')),
         h('span', { class: 'who' }, h('strong', {}, name, rating != null ? h('em', {}, rating) : null), note ? h('small', {}, note) : null),
         h('span', { class: 'taken', dir: 'ltr', 'aria-label': lead > 0 ? `متقدّم بـ ${lead}` : null }, taken.map((p) => root.pieceIcon(p)), lead > 0 ? h('b', {}, `+${lead}`) : null),
         turn && thinking && !mine && !analysis ? h('span', { class: 'dots', 'aria-label': 'عم يفكر' }, h('i', {}), h('i', {}), h('i', {})) : null,
@@ -590,7 +595,7 @@
     }
 
     function gameOver() {
-      const show = !analysis && over && !closed && cursor === moves.length && reviewing === null && moves.some((m) => !m.review);
+      const show = !analysis && over && !closed && Date.now() >= showAt && cursor === moves.length && reviewing === null && moves.some((m) => !m.review);
       // بانتظار الخصم: الرابط فوق الرقعة حتى يبين على كل الشاشات
       const waiting = !!online && !joined && !over;
       result.hidden = !show && !waiting;
@@ -600,18 +605,20 @@
         return;
       }
       if (!show) return;
+      const score = h('b', {}, Rating.mine().value);
+      if (delta && !counted) { counted = true; UI.count(score, Rating.mine().value - delta, Rating.mine().value); }
       const title = { win: 'ربحت!', loss: 'خسرت', draw: 'تعادل' }[over.key];
       // مين لعب مع مين، والنتيجة بينكم
       const robot = bot ? LEVELS.find((l) => l.id === level) : null;
-      const who = (side, name, piece) => h('div', { class: 'who-end' }, h('span', { class: 'face', 'aria-hidden': 'true' }, root.pieceIcon(side === 'w' ? piece : piece.toLowerCase())), h('span', {}, name));
+      const who = (side, name, piece, id) => h('div', { class: 'who-end' }, h('span', { class: 'face', 'data-bot': id, 'aria-hidden': 'true' }, root.pieceIcon(id || side === 'w' ? piece : piece.toLowerCase())), h('span', {}, name));
       const points = { win: ['1', '0'], loss: ['0', '1'], draw: ['½', '½'] }[over.key];
       const versus = h('div', { class: 'versus' },
         who(color, Store.pref('name', '') || 'إنت', 'K'),
         h('b', { dir: 'ltr', 'aria-label': title }, `${points[1]} - ${points[0]}`),
-        who(color === 'w' ? 'b' : 'w', online ? rival.name || 'صاحبك' : robot.name, robot?.piece || 'K'));
+        who(color === 'w' ? 'b' : 'w', online ? rival.name || 'صاحبك' : robot.name, robot?.piece || 'K', robot?.id));
       fill(result, h('div', { class: 'card-over ' + over.key },
         h('h2', {}, title), h('p', {}, over.text), versus,
-        delta != null && h('p', { class: 'rating-change' }, 'تقييمك ', h('b', {}, Rating.mine().value), ' ', h('bdi', { dir: 'ltr', class: delta >= 0 ? 'good' : 'bad' }, delta >= 0 ? `+${delta}` : delta)),
+        delta != null && h('p', { class: 'rating-change' }, 'تقييمك ', score, ' ', h('bdi', { dir: 'ltr', class: delta >= 0 ? 'good' : 'bad' }, delta >= 0 ? `+${delta}` : delta)),
         delta == null && assisted && h('p', {}, 'استعملت تلميح أو تراجع، فالتقييم ما تغيّر.'),
         online && theirRematch && !rematch && h('p', { class: 'good' }, 'خصمك بدّو مباراة تانية.'),
         btn('حلّل المباراة', review, 'btn primary big wide'),
@@ -722,23 +729,28 @@
     const nameOf = (id) => (LEVELS.find((l) => l.id === id) || LEVELS[1]).name;
     const segment = (label, value, list, onpick) => h('div', { class: 'field' }, h('span', {}, label),
       h('div', { class: 'seg', role: 'group', 'aria-label': label }, list.map(([v, t]) => btn(t, () => onpick(v), '', { 'aria-pressed': String(v === value) }))));
-    function render() {
+    function render(entering) {
       const saved = Store.pref('current', null);
+      const bot = LEVELS.find((l) => l.id === level) || LEVELS[1];
+      host.dataset.bot = bot.id;
       fill(host,
-        h('h1', {}, 'اختار خصمك'),
-        saved && h('div', { class: 'offer resume' }, h('p', {}, `عندك مباراة ما خلصت ضد ${nameOf(saved.level)}.`), h('a', { class: 'btn primary', href: '#play-game' }, 'كمّلها')),
-        h('div', { class: 'pickgrid' },
-          h('div', { class: 'field' }, h('span', {}, `تقييمك ${Rating.mine().value}`),
-            h('div', { class: 'bots', role: 'group', 'aria-label': 'الخصم' }, LEVELS.map((l) =>
-              btn([h('span', { class: 'face', 'data-bot': l.id, 'aria-hidden': 'true' }, root.pieceIcon(l.piece)), h('span', { class: 'bot-text' }, h('strong', {}, l.name), h('small', {}, l.about)), h('b', {}, l.elo)],
-                () => { level = l.id; Store.setPref('level', level); render(); }, 'bot', { 'aria-pressed': String(l.id === level) }))),
-            h('small', { class: 'muted' }, 'تقييمات الروبوتات تقريبية.')),
-          h('div', { class: 'panel options' },
+        h('section', { class: 'arena' + (entering ? ' enter' : '') },
+          saved && h('div', { class: 'resume' }, h('p', {}, `عندك مباراة ما خلصت ضد ${nameOf(saved.level)}.`), h('a', { class: 'btn primary', href: '#play-game' }, 'كمّلها')),
+          h('h1', { class: 'arena-title' }, 'اختار خصمك'),
+          h('div', { class: 'rival', 'aria-live': 'polite' },
+            h('span', { class: 'rival-piece', 'aria-hidden': 'true' }, root.pieceIcon(bot.piece)),
+            h('div', { class: 'rival-text' }, h('h2', {}, bot.name), h('p', {}, bot.about),
+              h('p', { class: 'rival-elo' }, 'التقييم ', h('b', {}, bot.elo), ` تقريباً، وإنت ${Rating.mine().value}`))),
+          h('div', { class: 'lineup', role: 'group', 'aria-label': 'الخصم' }, LEVELS.map((l) =>
+            btn([h('span', { class: 'stand', 'aria-hidden': 'true' }, root.pieceIcon(l.piece)), h('strong', {}, l.name), h('small', {}, l.elo)],
+              () => { if (level === l.id) return; level = l.id; Store.setPref('level', level); render(true); }, 'contender', { 'aria-pressed': String(l.id === level) })))),
+        h('section', { class: 'options' },
+          h('div', { class: 'choices' },
             segment('العب بـ', choice, [['w', 'الأبيض'], ['r', 'عشوائي'], ['b', 'الأسود']], (v) => { choice = v; Store.setPref('color', v); render(); }),
-            h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: Store.pref('coach', true), onchange: (e) => Store.setPref('coach', e.target.checked) }), h('span', {}, 'المدرب بيقيّم كل نقلة')),
-            h('div', { class: 'startbar' },
-              segment('الوقت', timeId, Rating.TIMES, (v) => { timeId = v; Store.setPref('time', v); render(); }),
-              btn(`ابدأ ضد ${nameOf(level)}`, () => { Store.setPref('current', null); location.hash = '#play-game'; }, 'btn primary big wide')))));
+            h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: Store.pref('coach', true), onchange: (e) => Store.setPref('coach', e.target.checked) }), h('span', {}, 'المدرب بيقيّم كل نقلة'))),
+          h('div', { class: 'startbar' },
+            segment('الوقت', timeId, Rating.TIMES, (v) => { timeId = v; Store.setPref('time', v); render(); }),
+            btn(`ابدأ ضد ${bot.name}`, () => { Store.setPref('current', null); location.hash = '#play-game'; }, 'btn primary big wide'))));
     }
     UI.main.replaceChildren(host);
     render();

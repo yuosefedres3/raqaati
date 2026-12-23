@@ -43,6 +43,7 @@
       squares.push(b);
     }
 
+    let fell = null; // وقت وقوع الملك المات
     let dragFrom = null, ghost = null, dropped = false, shown = null, pieces = 0, pawns = 0;
     const calm = () => root.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const release = () => {
@@ -189,6 +190,10 @@
       const { chess } = state;
       const targets = new Map(state.selected ? chess.movesFrom(state.selected).map((m) => [m.to, m.capture]) : []);
       const checked = chess.inCheck() ? chess.board.indexOf(chess.turn === 'w' ? 'K' : 'k') : -1;
+      const mated = checked >= 0 && chess.result()?.type === 'mate';
+      const fen = chess.fen();
+      if (!mated) fell = null;
+      else if (fell?.fen !== fen) fell = { fen, at: shown && shown !== fen ? Date.now() + 220 : 0 };
       for (let i = 0; i < 64; i++) {
         const b = squares[view(i)], name = root.Chess.squareName(i), p = chess.board[i];
         b.dataset.square = name;
@@ -204,6 +209,12 @@
         if (v % 8 === 0) b.append(label('rank', name[1]));
         if (v >= 56) b.append(label('file', name[0]));
         if (p) b.append(pieceIcon(p));
+        if (mated && i === checked) {
+          // إعادة الرسم بتكمّل الوقعة من مكانها بدل ما تعيدها
+          const king = b.querySelector('.piece');
+          king.classList.add('fallen');
+          king.style.animationDelay = `${fell.at - Date.now()}ms`;
+        }
         if (state.badge && state.badge.square === name) {
           const badge = label('badge', state.badge.mark);
           badge.style.background = state.badge.color;
@@ -223,6 +234,10 @@
     }
 
     return {
+      // هزّة خفيفة للنقلة الغلط
+      shake() {
+        if (!calm()) host.animate?.([0, -7, 6, -4, 2, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 320, easing: 'ease-out' });
+      },
       set(chess, { flip = state.flip, last = [], arrows = [], interactive = false, badge = null } = {}) {
         if (!state.chess || state.chess !== chess || !interactive) state.selected = null;
         Object.assign(state, { chess, flip, last, arrows, interactive, badge });

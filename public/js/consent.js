@@ -11,9 +11,9 @@
   const save = (v) => { try { localStorage.setItem(KEY, v); } catch { /* التخزين مسكّر: منسأل المرة الجاية */ } };
   let on = false, dialog = null, last = null;
 
-  // صفحات الموقع الداخلية (#lesson-italian) بتنحسب كصفحات. رمز غرفة الأونلاين ما بينبعت
+  // صفحات الموقع الداخلية (#lesson-italian) بتنحسب كصفحات. رمز غرفة الأونلاين واسم رفيقك برابط السباق ما بينبعتوا
   function address() {
-    const name = decodeURIComponent(location.hash.slice(1)).replace(/^online-.*/, 'online');
+    const name = location.hash.slice(1).replace(/^online-.*/, 'online').replace(/^race-.*/, 'race');
     const inApp = document.getElementById('nav');
     return location.origin + location.pathname + (inApp && name && name !== 'home' && name !== 'main' ? 'app/' + name : '') + location.search;
   }

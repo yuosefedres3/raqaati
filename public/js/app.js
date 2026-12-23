@@ -64,7 +64,7 @@
 
   function drawNav() {
     const { page } = parse();
-    const active = page === 'lesson' || page === 'cat' || page === 'plan' ? 'learn' : page === 'story' ? 'stories' : page === 'setup' ? 'analysis' : page === 'race' ? 'puzzles' : page === 'champion' ? 'stories' : page;
+    const active = page === 'lesson' || page === 'cat' || page === 'plan' || page === 'level' ? 'learn' : page === 'story' ? 'stories' : page === 'setup' ? 'analysis' : page === 'race' ? 'puzzles' : page === 'champion' ? 'stories' : page;
     // على الموبايل: أربع أقسام تحت، والباقي ورا «المزيد»
     closeMore();
     const MAIN = ['home', 'play', 'puzzles', 'online', 'learn'];
@@ -196,7 +196,7 @@
 
   function home() {
     const token = UI.view;
-    const next = lessons.find((l) => !Store.done.has(l.id));
+    const next = lessons.find((l) => l.id === Plan.nextLesson());
     const playing = Store.pref('current', null);
     const planned = !Plan.complete(Plan.today());
     // أول زيارة: منقول شو الموقع، وأول درس هو الزر الأساسي
@@ -214,7 +214,7 @@
         h('div', { class: 'hero-text' }, title, status, dailyEnd,
           fresh && h('p', { class: 'intro' }, 'تعلّم الشطرنج من الصفر، مع مدرب بيشرحلك كل نقلة. ', UI.pageUrl('') && h('a', { href: 'guide/' }, 'شو في بالموقع؟')),
           h('div', { class: 'hero-actions' }, fresh
-            ? [h('a', { class: 'btn primary big', href: `#lesson-${next.id}` }, 'ابدأ من أول درس'), h('a', { class: 'quiet', href: '#play' }, 'بعرف العب، بدي مباراة')]
+            ? [h('a', { class: 'btn primary big', href: `#lesson-${next.id}` }, Store.pref('placed', null) ? `ابدأ: ${next.title}` : 'ابدأ من أول درس'), Store.pref('placed', null) ? h('a', { class: 'quiet', href: '#play' }, 'أو العب مباراة') : h('a', { class: 'quiet', href: '#level' }, 'بعرف العب. شو مستواي؟')]
             : playing ? [h('a', { class: 'btn primary big', href: '#play-game' }, 'كمّل مباراتك'), h('a', { class: 'quiet', href: '#plan' }, 'أو شوف خطة اليوم')]
               : planned ? [h('a', { class: 'btn primary big', href: '#plan' }, 'خطة اليوم'), h('a', { class: 'quiet', href: '#play' }, 'أو العب مباراة')]
                 : [h('a', { class: 'btn primary big', href: '#play' }, 'العب مباراة'), next && h('a', { class: 'quiet', href: `#lesson-${next.id}` }, `أو كمّل الدرس: ${next.title}`)])),
@@ -225,7 +225,7 @@
       section('كمان', null, h('ul', { class: 'rows' },
         linkRow('online', 'R', 'العب مع صاحبك', 'رابط واحد وبتبلّشوا'),
         linkRow('race', 'Q', 'سباق الألغاز', 'تلات دقايق، كم لغز بتقدر تحل؟', Store.pref('race', 0) > 0 && h('b', {}, Store.pref('race', 0))),
-        linkRow('champion', 'K', 'العب مكان البطل', 'احزر نقلات مازن فندي وفيشر ومورفي'),
+        linkRow('champion', 'K', 'العب مكان البطل', 'احزر نقلات أبطال عرب، وفيشر ومورفي'),
         linkRow('puzzles', 'N', 'ألغاز تكتيكية', 'لاقي النقلة اللي بتربح', h('b', {}, Store.pref('puzzles', {}).value || 800)),
         linkRow('setup', 'B', 'رتّب الرقعة', 'حط الأحجار على كيفك، والمحرك بيعطيك أفضل لعب'),
         linkRow('games', level.now.piece, 'مبارياتي ومستواك', level.next ? `إنت ${level.now.name}. باقي ${level.left} نقطة لتصير ${level.next.name}` : 'وصلت لأعلى مستوى', h('b', {}, Rating.mine().value)))),
@@ -237,10 +237,11 @@
   }
 
   function learn() {
-    const next = lessons.find((l) => !Store.done.has(l.id));
+    const next = lessons.find((l) => l.id === Plan.nextLesson());
     fill(main, h('div', { class: 'narrow' },
       h('header', { class: 'page-head' }, h('h1', {}, 'تعلّم'), h('p', {}, 'امشي بالترتيب، وتقدّمك بينحفظ لحاله.'),
-        next && h('a', { class: 'btn primary big', href: `#lesson-${next.id}` }, `${Store.done.size ? 'كمّل' : 'ابدأ'}: ${next.title}`)),
+        next && h('a', { class: 'btn primary big', href: `#lesson-${next.id}` }, `${Store.done.size ? 'كمّل' : 'ابدأ'}: ${next.title}`),
+        h('a', { href: '#level' }, 'شو مستواك؟ ست وضعيات ومنقلك من وين تبلّش')),
       journey(), chapters()));
   }
   function category(id) {
@@ -263,6 +264,8 @@
     const siblings = lesson.cat.lessons, i = siblings.indexOf(lesson);
     main.replaceChildren(h('div', { class: 'stage' }, host, panel));
     const board = createBoard(host, onMove);
+    let spoken = '';
+    root.Speech.whenReady(() => render());
 
     // at = عدد الخطوات اللي انعرضت
     function goto(n) {
@@ -334,6 +337,14 @@
         text ? h('p', {}, text) : null,
         Coach.ideas(movedNow.fen, movedNow.uci).map((x) => h('p', { class: 'muted' }, x)));
 
+      // إذا القراءة شغّالة: منقرا كل خطوة مرة وحدة
+      const words = [message?.text, movedNow && Coach.describe(movedNow.fen, movedNow.uci) + '.', text].filter(Boolean).join(' ');
+      if (root.Speech.on && words !== spoken) root.Speech.say(spoken = words);
+      const listen = root.Speech.ready && btn(root.Speech.on ? 'وقّف الصوت' : 'اسمع الشرح', () => {
+        if (root.Speech.on) root.Speech.stop(); else { spoken = ''; root.Speech.start(); }
+        render();
+      }, 'btn listen', { 'aria-pressed': String(root.Speech.on) });
+
       let ply = 0;
       const startsBlack = lesson.fen && lesson.fen.split(' ')[1] === 'b';
       const list = h('p', { class: 'moves', dir: 'ltr' }, lesson.steps.map((s, k) => {
@@ -361,6 +372,7 @@
           !trying && btn('التالي', () => { goto(at + 1); render(); }, 'btn primary', { disabled: finished }),
           myTurn && btn('ورجيني النقلة', () => { revealed = true; assisted = true; render(); }),
           btn('من الأول', reset),
+          listen,
           lesson.vs && h('a', { class: 'btn', href: `#play-${lesson.id}` }, 'العبها ضد الكمبيوتر')),
         list,
         h('div', { class: 'row between' },
@@ -494,6 +506,7 @@
         ['القطع: Staunty من مشروع Lichess وتعديل cm-chessboard، رخصة CC BY-NC-SA 4.0 (غير تجارية)', 'https://github.com/shaack/cm-chessboard'],
         ['المحرك: Stockfish.js، رخصة GPL-3.0', 'https://github.com/nmrugg/stockfish.js'],
         ['الخطوط: Markazi Text وIBM Plex Sans Arabic، رخصة SIL OFL 1.1', 'https://openfontlicense.org/'],
+        ['الألغاز: من قاعدة ألغاز Lichess المفتوحة، رخصة CC0', 'https://database.lichess.org/#puzzles'],
         ['أسماء الافتتاحيات: lichess-org/chess-openings، رخصة CC0', 'https://github.com/lichess-org/chess-openings'],
       ].map(([text, url]) => h('li', {}, h('a', { href: url, target: '_blank', rel: 'noopener' }, text)))),
     );
@@ -627,7 +640,7 @@
     UI.view++;
     const { page, id } = parse();
     drawNav();
-    const pages = { home, learn, plan: planPage, cat: () => category(id), lesson: () => lessonPage(id), play: () => playPage(id), analysis: () => analysisPage(id), setup: () => root.Setup.page(), openings: Pages.openings, library, people: () => root.People.people(id), videos: () => root.People.videos(), online: () => Lobby(...id.split('-')), stories: storiesPage, story: () => storyPage(id), news: newsPage, games: gamesPage, race: () => root.Moments.race(), champion: () => root.Moments.heroes(id), puzzles: () => root.Puzzles(id) };
+    const pages = { home, learn, plan: planPage, cat: () => category(id), lesson: () => lessonPage(id), play: () => playPage(id), analysis: () => analysisPage(id), setup: () => root.Setup.page(), openings: Pages.openings, library, people: () => root.People.people(id), videos: () => root.People.videos(), online: () => Lobby(...id.split('-')), stories: storiesPage, story: () => storyPage(id), news: newsPage, games: gamesPage, race: () => root.Moments.race(id), level: () => root.Level(), champion: () => root.Moments.heroes(id), puzzles: () => root.Puzzles(id) };
     (pages[page] || home)();
     window.scrollTo(0, 0);
     root.dispatchEvent(new Event('raqaati:page'));

@@ -1009,3 +1009,13 @@ button, a { touch-action: manipulation; }
   .moment-card canvas { width: auto; height: 44dvh; margin-inline: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
+/* ---------- شو مستواك، وتحدّي الرفيق ---------- */
+.level-dots { display: flex; gap: 6px; }
+.level-dots i { flex: 1; height: 10px; border-radius: 5px; background: var(--raised); }
+.level-dots .now { background: var(--accent); }
+.level-dots .right { background: var(--good); }
+.level-dots .wrong { background: var(--bad); }
+.level-name { margin: 6px 0; font: 700 clamp(2.4rem, 5vw, 3.4rem)/1.1 var(--display); color: var(--accent-ink); }
+.rival-call { display: grid; gap: 2px; margin: 0; padding: 14px 16px; border-radius: 12px; background: #1f4a3a; color: #fff; }
+.rival-call strong { font: 700 1.9rem/1.2 var(--display); color: #f4c553; }
+.name-field input { font: inherit; font-size: 16px; background: var(--bg); color: var(--ink); border: 2px solid var(--raised); border-radius: 10px; padding: 10px 12px; width: 100%; min-width: 0; }

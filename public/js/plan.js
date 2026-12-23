@@ -10,13 +10,13 @@
 
   // label: شو عم يصير معك، tip: شو تعمل، themes: أنواع الألغاز
   const KINDS = {
-    loose: { label: 'بتترك قطع بلا حماية', tip: 'قبل كل نقلة اسأل: مين بيقدر ياخد هالقطعة؟', lessons: ['values', 'plan', 'fork-pawn', 'pin', 'deflection'], themes: ['hanging', 'win'] },
+    loose: { label: 'بتترك قطع بلا حماية', tip: 'قبل كل نقلة اسأل: مين بيقدر ياخد هالقطعة؟', lessons: ['values', 'plan', 'fork-pawn', 'pin', 'deflection'], themes: ['hanging', 'trapped', 'pin'] },
     danger: { label: 'بتترك ملكك معرّض للمات', tip: 'قبل كل نقلة شوف كل كش ممكن يعطيك ياه الخصم.', lessons: ['fools-mate', 'scholar', 'castling', 'back-rank', 'king-attack'], themes: ['mate1', 'mate2'] },
     mate: { label: 'بيفوتك المات', tip: 'لما يكون ملك الخصم مكشوف، جرّب كل كش بعقلك قبل أي نقلة تانية.', lessons: ['mate', 'back-rank', 'smothered', 'arabian', 'boden', 'double-check'], themes: ['mate1', 'mate2', 'mate3'] },
-    capture: { label: 'بيفوتك أكل بيربّحك', tip: 'بكل دور ابدأ بالسؤال: في قطعة للخصم بلا حماية؟', lessons: ['values', 'discovered', 'skewer', 'deflection', 'pin'], themes: ['hanging', 'win'] },
+    capture: { label: 'بيفوتك أكل بيربّحك', tip: 'بكل دور ابدأ بالسؤال: في قطعة للخصم بلا حماية؟', lessons: ['values', 'discovered', 'skewer', 'deflection', 'pin'], themes: ['hanging', 'trapped', 'win'] },
     fork: { label: 'بتفوتك الشوكة', tip: 'دوّر على مربع بتهدد منه قطعتين سوا.', lessons: ['fork-knight', 'fork-pawn', 'queen-fork'], themes: ['fork'] },
-    opening: { label: 'بتتعثّر بأول النقلات', tip: 'وسط الرقعة، بعدين الأحصنة والفيلة، بعدين التبييت.', lessons: ['principles', 'italian', 'scholar', 'london', 'caro-kann', 'legal-trap'], themes: ['hanging', 'fork'] },
-    middlegame: { label: 'بتحتار بوسط اللعبة', tip: 'إذا ما في شي بيربح، حسّن أسوأ قطعة عندك.', lessons: ['plan', 'open-file', 'outpost', 'pawns', 'king-attack'], themes: ['win', 'fork'] },
+    opening: { label: 'بتتعثّر بأول النقلات', tip: 'وسط الرقعة، بعدين الأحصنة والفيلة، بعدين التبييت.', lessons: ['principles', 'italian', 'scholar', 'london', 'caro-kann', 'legal-trap'], themes: ['hanging', 'fork', 'pin'] },
+    middlegame: { label: 'بتحتار بوسط اللعبة', tip: 'إذا ما في شي بيربح، حسّن أسوأ قطعة عندك.', lessons: ['plan', 'open-file', 'outpost', 'pawns', 'king-attack'], themes: ['win', 'pin', 'skewer', 'discovered', 'deflection'] },
     endgame: { label: 'بتضيّع النهايات', tip: 'بالنهاية ملكك قطعة هجوم، طلّعه عالوسط.', lessons: ['mate-queen', 'mate-ladder', 'opposition', 'square', 'mate-rook', 'endgame-rules', 'lucena', 'philidor', 'breakthrough', 'wrong-bishop'], themes: ['promotion', 'win'] },
   };
 
@@ -58,6 +58,8 @@
     }
     return [...seen.values()].sort((a, b) => b.count - a.count || b.at - a.at);
   }
+  // من درس البداية (حسب «شو مستواك؟») لآخر الدروس، وبعدها اللي قبله
+  const from = (ids, start) => { const i = Math.max(0, ids.indexOf(start)); return [...ids.slice(i), ...ids.slice(0, i)]; };
   const complete = (plan) => plan.lessonDone && plan.solved.length >= PUZZLES && plan.third.done >= plan.third.need;
 
   // order: كل الدروس بالترتيب، done: المخلّصة، due: عدد الأغلاط اللي وقت مراجعتها إجا
@@ -95,10 +97,12 @@
   const mistakes = () => root.Store.pref('mistakes', []);
   // اللي لعب قبل ما تنعمل الخطة: مناخد أغلاطه المحفوظة
   const habits = () => root.Store.pref('habits', null) || mistakes().map((m) => ({ kind: kindOf(m), at: Date.now() }));
+  const order = () => from(root.CATEGORIES.flatMap((c) => c.lessons.map((l) => l.id)), root.Store.pref('start', null));
+  const nextLesson = () => order().find((id) => !root.Store.done.has(id));
   function today() {
     const now = Date.now(), last = root.Store.pref('plan', null);
     if (last?.day === dayOf(now) && last.third) return last;
-    const plan = build({ habits: habits(), order: root.CATEGORIES.flatMap((c) => c.lessons.map((l) => l.id)), done: root.Store.done, due: Mistakes.due(mistakes(), now).length, last: last?.third ? last : null, now });
+    const plan = build({ habits: habits(), order: order(), done: root.Store.done, due: Mistakes.due(mistakes(), now).length, last: last?.third ? last : null, now });
     root.Store.setPref('plan', plan);
     return plan;
   }
@@ -109,9 +113,10 @@
   }
   function puzzlesFor(list) {
     const plan = today();
-    if (plan.puzzles) return plan;
+    // إذا تغيّرت مجموعة الألغاز، منختار من جديد
+    if (plan.puzzles?.every((id) => list.some((p) => p.id === id))) return plan;
     const saved = root.Store.pref('puzzles', {});
-    const next = Object.assign({}, plan, { puzzles: pick(list, plan.kind, saved.value || 800, saved.seen || []) });
+    const next = Object.assign({}, plan, { solved: [], puzzles: pick(list, plan.kind, saved.value || 800, saved.seen || []) });
     root.Store.setPref('plan', next);
     return next;
   }
@@ -119,7 +124,7 @@
   const note = (mistake) => root.Store.setPref('habits', [{ kind: kindOf(mistake), at: Date.now() }, ...habits()].slice(0, KEEP));
   const example = (kind) => mistakes().find((m) => kindOf(m) === kind);
 
-  const api = { KINDS, PUZZLES, kindOf, tally, build, pick, tick, complete, today, update, puzzlesFor, note, example, habits };
+  const api = { KINDS, PUZZLES, from, nextLesson, kindOf, tally, build, pick, tick, complete, today, update, puzzlesFor, note, example, habits };
   if (node) module.exports = api;
   else root.Plan = api;
 })(this);

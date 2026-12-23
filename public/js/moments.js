@@ -6,11 +6,13 @@
   const calm = () => root.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const link = (hash) => (UI.pageUrl('') || 'https://raqaati.pages.dev/') + hash;
 
-  // زر واتساب مباشر، وزر المشاركة العادي للباقي
-  function shareRow(text, item) {
+  // زر واتساب مباشر، وزر المشاركة العادي للباقي. words: نص، أو دالة بترجّع نص وقت الكبسة
+  function shareRow(words, item) {
+    const get = typeof words === 'function' ? words : () => words;
     const track = () => UI.track('share', { item_id: item });
     const other = btn(navigator.share ? 'شاركها بمكان تاني' : 'انسخ النتيجة', async () => {
       track();
+      const text = get();
       try {
         if (navigator.share) return await navigator.share({ text });
         await navigator.clipboard.writeText(text);
@@ -18,7 +20,7 @@
       } catch (e) { if (e.name !== 'AbortError') prompt('انسخ النتيجة:', text); }
     });
     return h('div', { class: 'row share-row' },
-      h('a', { class: 'btn whatsapp', href: 'https://wa.me/?text=' + encodeURIComponent(text), target: '_blank', rel: 'noopener', onclick: track }, 'ابعتها على واتساب'), other);
+      h('a', { class: 'btn whatsapp', href: 'https://wa.me/?text=' + encodeURIComponent(get()), target: '_blank', rel: 'noopener', onclick: (e) => { track(); e.currentTarget.href = 'https://wa.me/?text=' + encodeURIComponent(get()); } }, 'ابعتها على واتساب'), other);
   }
 
   // ---------- المستوى والأوسمة ----------
@@ -155,8 +157,12 @@
     dialog.showModal();
   }
 
+  // اسمك بيطلع لرفيقك جوا الرابط
+  const nameField = () => h('label', { class: 'pick name-field' }, h('span', {}, 'اسمك، ليعرف مين تحدّاه'),
+    h('input', { type: 'text', maxlength: 16, value: Store.pref('name', ''), placeholder: 'مثلاً: سامر', oninput: (e) => Store.setPref('name', e.target.value.trim()) }));
+
   // ---------- سباق الألغاز ----------
-  async function race() {
+  async function race(id) {
     const token = UI.view, alive = () => UI.alive(token), { time, lives } = Challenge.RACE;
     const list = await root.Puzzles.list(token);
     if (!list || !alive()) return;
@@ -164,14 +170,17 @@
     UI.main.replaceChildren(h('div', { class: 'stage game puzzle' }, h('div', { class: 'boardcol' }, host), panel));
     const clock = h('b', { class: 'race-clock', role: 'timer', dir: 'ltr' });
     let state = 'ready', chess = new Chess(), puzzle, at, side = 'w', last = [], solved, lost, used, end, run = 0, record, badge = null;
+    // رابط من رفيقك بيفتح نفس ألغازه. وبعد الجولة منغيّر الرمز، حتى ما تنعاد نفس الألغاز
+    let rival = Challenge.parseRace(id), seed = rival?.seed || Challenge.newSeed(), random, played, beat;
     const board = createBoard(host, onMove);
     const later = (ms, fn) => { const r = run; setTimeout(() => { if (alive() && r === run && state !== 'over') fn(); }, ms); };
     function begin() {
       solved = 0; lost = 0; used = new Set(); record = false; end = Date.now() + time;
+      random = Challenge.seeded(seed);
       next();
     }
     function next() {
-      puzzle = Challenge.raceNext(list, used, solved);
+      puzzle = Challenge.raceNext(list, used, used.size, random);
       if (!puzzle) return finish();
       run++;
       used.add(puzzle.id);
@@ -210,6 +219,8 @@
       state = 'over'; run++;
       record = solved > Store.pref('race', 0);
       if (record) Store.setPref('race', solved);
+      played = seed; seed = Challenge.newSeed();
+      beat = rival; rival = null;
       UI.track('race_done', { score: solved });
       Sound.play('win');
       render();
@@ -235,9 +246,12 @@
         live && [h('div', { class: 'race-top' }, clock, h('span', { class: 'race-score' }, h('b', {}, solved), ' محلول'),
           h('span', { class: 'lives', role: 'img', 'aria-label': `باقي ${lives - lost} من ${lives} فرص` }, Array.from({ length: lives }, (_, i) => h('i', { class: i < lives - lost ? '' : 'gone' }, root.pieceIcon('K'))))),
           h('p', { class: 'turnline' }, `إنت ${side === 'w' ? 'الأبيض' : 'الأسود'}. لاقي أحسن نقلة.`)],
-        state === 'ready' && [h('p', {}, 'تلات دقايق، وكم لغز بتقدر تحل؟ بيبلّشوا سهلين وبيصعبوا. ومعك تلات غلطات بس.'), best > 0 && h('p', { class: 'muted' }, `أحسن نتيجة إلك: ${Challenge.puzzles(best)}.`), btn('ابدأ السباق', begin, 'btn primary big wide')],
+        state === 'ready' && [rival && h('p', { class: 'rival-call' }, h('strong', {}, `${rival.name} عم يتحدّاك!`), h('span', {}, `حلّ ${Challenge.puzzles(rival.score)}. إلك نفس الألغاز وبنفس الترتيب.`)), h('p', {}, 'تلات دقايق، وكم لغز بتقدر تحل؟ بيبلّشوا سهلين وبيصعبوا. ومعك تلات غلطات بس.'), best > 0 && h('p', { class: 'muted' }, `أحسن نتيجة إلك: ${Challenge.puzzles(best)}.`), btn('ابدأ السباق', begin, 'btn primary big wide')],
         state === 'over' && [h('p', { class: 'race-end', role: 'status' }, h('b', {}, solved), h('span', {}, record ? 'رقم جديد إلك!' : `أحسن نتيجة إلك: ${best}`)),
-          h('p', {}, lost >= lives ? 'خلصت الفرص التلاتة.' : 'خلص الوقت.'), btn('مرة تانية', begin, 'btn primary big wide'), solved > 0 && shareRow(Challenge.raceText(solved, link('#race')), 'race')]);
+          beat && h('p', { class: 'rival-call' }, h('strong', {}, solved > beat.score ? `غلبت ${beat.name}!` : solved === beat.score ? `تعادلت مع ${beat.name}.` : `${beat.name} غلبك هالمرة.`), h('span', { dir: 'rtl' }, `إنت ${solved}، ${beat.name} ${beat.score}`)),
+          h('p', {}, lost >= lives ? 'خلصت الفرص التلاتة.' : 'خلص الوقت.'), btn('سباق جديد', begin, 'btn primary big wide'), solved > 0 && [
+            h('h2', {}, 'تحدّى رفيقك بنفس الألغاز'), nameField(),
+            shareRow(() => Challenge.raceText(solved, link(Challenge.raceHash(played, solved, Store.pref('name', '')))), 'race')]]);
     }
     showClock(time);
     render();

@@ -49,3 +49,36 @@ test('ranks rise with lessons and puzzles, and medals start locked', () => {
   const helped = { ...none, games: [{ result: 'win', delta: null, level: '6' }] };
   assert.ok(!C.MEDALS.find((m) => m.id === 'win').got(helped));
 });
+test('a friend link gives the same puzzles in the same order, and bad links are ignored', () => {
+  const run = (seed) => { const used = new Set(), random = C.seeded(seed); return Array.from({ length: 30 }, () => { const p = C.raceNext(puzzles, used, used.size, random); used.add(p.id); return p.id; }); };
+  assert.deepEqual(run('k3x9a'), run('k3x9a'));
+  assert.notDeepEqual(run('k3x9a'), run('k3x9b'));
+  assert.deepEqual(C.parseRace(C.raceHash('k3x9a', 12, 'سامر-علي').slice(6)), { seed: 'k3x9a', score: 12, name: 'سامر-علي' });
+  assert.deepEqual(C.parseRace('k3x9a-0'), { seed: 'k3x9a', score: 0, name: 'رفيقك' });
+  for (const bad of ['', 'x', 'k3x9a-', 'k3x9a-9999', 'UP-3', undefined]) assert.equal(C.parseRace(bad), null);
+  assert.equal(C.parseRace('a-1-%E0%A4%A').name, 'رفيقك');
+  for (let i = 0; i < 200; i++) assert.ok(C.parseRace(`${C.newSeed()}-5`));
+});
+test('the level test goes up and down, and every level points at a real lesson and bot', () => {
+  const lessons = require('../public/js/data.js').flatMap((c) => c.lessons.map((l) => l.id));
+  const bots = require('../public/js/rating.js').BOTS.map((b) => b.id);
+  const play = (right) => C.LEVEL.steps.reduce((v, _, i) => C.levelStep(v, i, right(i)), C.LEVEL.start);
+  assert.equal(C.levelOf(play(() => true)).id, 'club');
+  assert.equal(C.levelOf(play(() => false)).id, 'new');
+  assert.equal(C.levelOf(play((i) => i % 2 === 0)).id, 'casual');
+  for (const l of C.LEVELS) assert.ok(lessons.includes(l.lesson) && bots.includes(l.bot), l.id);
+  const p = C.levelPuzzle(puzzles, new Set(), 900);
+  assert.ok(Math.abs(p.rating - 900) < 60 && p.moves.length <= 4);
+});
+test('lessons continue from the starting point, then go back to the skipped ones', () => {
+  const { from } = require('../public/js/plan.js');
+  assert.deepEqual(from(['a', 'b', 'c'], 'b'), ['b', 'c', 'a']);
+  assert.deepEqual(from(['a', 'b', 'c'], null), ['a', 'b', 'c']);
+});
+test('lesson text is read as Arabic words, with no latin letters left', () => {
+  const { speakable } = require('../public/js/speech.js');
+  assert.equal(speakable('Nf3 يعني'), 'الحصان على إف تلاتة يعني');
+  assert.equal(speakable('Qxf7#'), 'الوزير بياكل على إف سبعة، كش مات');
+  assert.equal(speakable('exd5'), 'بيدق إي بياكل على دي خمسة');
+  for (const l of require('../public/js/data.js').flatMap((c) => c.lessons)) for (const [, text] of l.steps) assert.ok(!/[A-Za-z]/.test(speakable(text || '')), `${l.id}: ${speakable(text || '')}`);
+});

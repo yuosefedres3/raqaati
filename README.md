@@ -33,4 +33,5 @@ node server/server.js
 - بيانات اللاعبين: [Wikidata](https://www.wikidata.org/)، CC0.
 - الفيديوهات: لأصحابها، وبتشتغل من يوتيوب مع اسم القناة. ما في فيديو منسوخ بالمشروع.
 - الخطوط: Markazi Text وIBM Plex Sans Arabic، SIL OFL 1.1 (الرخص بـ `public/fonts/`).
+- الألغاز: [قاعدة ألغاز Lichess](https://database.lichess.org/#puzzles)، CC0. الاختيار بـ `node tools/pick-puzzles.js <الملف>`.
 - الافتتاحيات: [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings)، CC0.

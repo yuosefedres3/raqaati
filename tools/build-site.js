@@ -214,7 +214,7 @@ ${byCountry.map(([c, list]) => `<section id="${c}"><h2>${COUNTRIES[c]}</h2><ul c
   for (const [country, list] of byCountry) list.forEach((p, i) => {
     const [, titleName, about, need] = TITLES.find((t) => t[0] === p.title);
     const near = list.filter((x) => x !== p).slice(Math.max(0, i - 3), Math.max(0, i - 3) + 6);
-    const story = p.name === 'مازن فندي' ? 'mazen' : null;
+    const story = p.name === 'مازن فندي' ? 'mazen' : stories.find((s) => s.player === p.latin)?.id;
     page(`player/${p.id}/`, {
       title: `${nameOf(p)} (${p.title})`, image: card(`player-${p.id}`, `title-${p.title}`),
       description: clip(`${nameOf(p)}، لقبه ${titleName} (${p.title})، من ${COUNTRIES[country]}. التقييم ${p.rating} بشهر ${p.date.replace('-', '/')}. ${p.note || ''}`.replace('لقبه', 'اللقب').trim()),

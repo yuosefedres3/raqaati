@@ -37,6 +37,7 @@
     list.splice(list.findIndex(([id]) => id === 'analysis') + 1, 0, ['setup', 'رتّب الرقعة', 'N']);
     const here = parse().page === 'setup' ? 'setup' : active;
     fill(tiles, list.map(([id, title, piece]) => h('a', { href: '#' + id, 'aria-current': here === id ? 'page' : null, onclick: closeMore }, icon(piece), h('span', {}, title))));
+    if (UI.pageUrl('')) tiles.append(h('a', { class: 'wide', href: 'guide/' }, icon('K'), h('span', {}, 'شو في بالموقع؟', h('small', {}, 'شرح كل قسم وكل زر'))));
     drawer.append(settingsHost);
     drawer.style.translate = '';
     drawer.showModal();
@@ -69,7 +70,7 @@
     const TABS = ['home', 'play', 'puzzles', 'learn'];
     const more = btn([h('span', { class: 'dots3', 'aria-hidden': 'true' }, h('i', {}), h('i', {}), h('i', {})), h('span', {}, 'المزيد')],
       () => openMore(active), 'more' + (TABS.includes(active) ? '' : ' on'), { 'aria-haspopup': 'dialog' });
-    nav.replaceChildren(...PAGES.map(([id, title, piece]) => h('a', { href: '#' + id, class: (TABS.includes(id) ? '' : 'extra') + (MAIN.includes(id) ? '' : ' minor'), 'aria-current': active === id ? 'page' : null }, MAIN.includes(id) ? icon(piece) : null, h('span', {}, title))), more);
+    nav.replaceChildren(...PAGES.map(([id, title, piece]) => h('a', { href: '#' + id, class: (TABS.includes(id) ? '' : 'extra') + (MAIN.includes(id) ? '' : ' minor'), 'aria-current': active === id ? 'page' : null }, MAIN.includes(id) ? icon(piece) : null, h('span', {}, title))), UI.pageUrl('') ? h('a', { href: 'guide/', class: 'extra minor' }, h('span', {}, 'شو في بالموقع؟')) : '', more);
     const current = nav.querySelector('[aria-current]');
     if (current && nav.scrollWidth > nav.clientWidth) nav.scrollBy({ left: current.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - current.offsetWidth) / 2 });
   }
@@ -208,7 +209,7 @@
     fill(main, h('div', { class: 'home' },
       h('section', { class: 'hero' },
         h('div', { class: 'hero-text' }, title, status,
-          fresh && h('p', { class: 'intro' }, 'تعلّم الشطرنج من الصفر، مع مدرب بيشرحلك كل نقلة.'),
+          fresh && h('p', { class: 'intro' }, 'تعلّم الشطرنج من الصفر، مع مدرب بيشرحلك كل نقلة. ', UI.pageUrl('') && h('a', { href: 'guide/' }, 'شو في بالموقع؟')),
           h('div', { class: 'hero-actions' }, fresh
             ? [h('a', { class: 'btn primary big', href: `#lesson-${next.id}` }, 'ابدأ من أول درس'), h('a', { class: 'quiet', href: '#play' }, 'بعرف العب، بدي مباراة')]
             : playing ? [h('a', { class: 'btn primary big', href: '#play-game' }, 'كمّل مباراتك'), h('a', { class: 'quiet', href: '#plan' }, 'أو شوف خطة اليوم')]

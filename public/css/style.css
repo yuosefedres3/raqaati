@@ -948,3 +948,5 @@ button, a { touch-action: manipulation; }
   .side nav .ico { width: 28px; }
 }
 [data-theme="light"] .more-tiles a, [data-theme="light"] .more-sheet .btn, [data-theme="light"] .more-sheet #settings .btn { background: var(--surface); }
+.more-tiles .wide { grid-column: 1 / -1; }
+.more-tiles small { display: block; font-weight: 400; font-size: .9rem; color: var(--muted); }

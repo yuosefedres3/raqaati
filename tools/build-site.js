@@ -11,6 +11,7 @@ const Coach = require('../public/js/explain.js');
 const CATEGORIES = require('../public/js/data.js');
 const { GLOSSARY } = require('../public/js/encyclopedia.js');
 const { TITLES, COUNTRIES } = require('../public/js/people.js');
+const guide = require('./guide.js');
 const SITE_URL = process.env.SITE_URL || 'https://raqaati.pages.dev/';
 // إثبات ملكية الموقع بـ Google Search Console. إذا انشال، بيروح الإثبات
 const GOOGLE_KEY = 'UZGAIoS0fSnrf_qImFWb9Iv7bOHS2sz6M1Bi8duDOYk';
@@ -34,7 +35,7 @@ function content() {
 }
 
 // وضعية بشكل SVG: مربعات الرقعة ومعها القطع من نفس ملف الموقع
-function boardSvg(chess, { up = '', flip = false, last = [], label = 'وضعية على الرقعة' } = {}) {
+function boardSvg(chess, { up = '', flip = false, last = [], live = false, label = 'وضعية على الرقعة' } = {}) {
   const at = (i) => { const v = flip ? 63 - i : i; return [v % 8, Math.floor(v / 8)]; };
   let dark = '';
   for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) if ((r + f) % 2) dark += `M${f * 40} ${r * 40}h40v40h-40z`;
@@ -42,7 +43,7 @@ function boardSvg(chess, { up = '', flip = false, last = [], label = 'وضعية
   const pieces = chess.board.map((p, i) => {
     if (!p) return '';
     const [x, y] = at(i);
-    return `<use href="${up}assets/pieces.svg#${p === p.toUpperCase() ? 'w' : 'b'}${p.toLowerCase()}" x="${x * 40}" y="${y * 40}"/>`;
+    return `<use href="${up}assets/pieces.svg#${p === p.toUpperCase() ? 'w' : 'b'}${p.toLowerCase()}" x="${x * 40}" y="${y * 40}"${live ? ` data-at="${i}"` : ''}/>`;
   }).join('');
   return `<svg class="fig" viewBox="0 0 320 320" role="img" aria-label="${esc(label)}"><rect class="b-light" width="320" height="320"/><path class="b-dark" d="${dark}"/>${marks}${pieces}</svg>`;
 }
@@ -132,7 +133,7 @@ function build(outDir, site = SITE_URL) {
 ${trail.length ? `<p class="crumb">${trail.map(([name, to]) => `<a href="${up}${to}">${esc(name)}</a>`).join('، ')}</p>` : ''}
 ${body(up)}
   </main>
-  <footer class="leaf-foot"><p>رقعتي موقع عربي مجاني لتعلّم الشطرنج: دروس، ألغاز، ولعب ضد الكمبيوتر مع مدرب بيشرح كل نقلة.</p><p><a href="${up}news/">أخبار الشطرنج</a> <a href="${up}glossary/">قاموس الشطرنج</a> <a href="${up}privacy/">الخصوصية</a></p><a class="btn" href="${up}">افتح رقعتي</a></footer>
+  <footer class="leaf-foot"><p>رقعتي موقع عربي مجاني لتعلّم الشطرنج: دروس، ألغاز، ولعب ضد الكمبيوتر مع مدرب بيشرح كل نقلة.</p><p><a href="${up}guide/">شو في بالموقع؟</a> <a href="${up}news/">أخبار الشطرنج</a> <a href="${up}glossary/">قاموس الشطرنج</a> <a href="${up}privacy/">الخصوصية</a></p><a class="btn" href="${up}">افتح رقعتي</a></footer>
 </body>
 </html>
 `;
@@ -248,6 +249,14 @@ ${news.items.map((n) => `<article class="news-item"><p class="muted">${esc(n.tag
 ${nextLink(`${up}lessons/`, 'شوفهم عالرقعة: دروس الشطرنج')}`,
   });
 
+  page('guide/', {
+    title: 'شو في برقعتي؟ شرح كل قسم وكل زر', image: card('guide', 'home'),
+    description: 'جولة بموقع رقعتي: كيف بتلعب وبتتعلّم، شو يعني التحليل والافتتاحيات ورتّب الرقعة، ومعنى علامات النقلات متل !! و ??.',
+    schema: { '@type': 'FAQPage', name: 'شو في برقعتي؟', mainEntity: guide.ASK.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) },
+    body: (up) => `${guide.render({ up, esc, boardSvg, pieceSvg, counts: { lessons: lessons.length, players: players.length } })}
+<script src="${up}js/guide.js"></script>`,
+  });
+
   page('privacy/', {
     title: 'الخصوصية', image: card('home'), index: false, description: 'شو بينحفظ على جهازك، وشو بيتسجّل من الزيارة إذا وافقت، وكيف بتغيّر رأيك.',
     body: () => `<article class="reading"><h1>الخصوصية</h1><p class="lead">رقعتي بلا حسابات وبلا إعلانات. هون كل شي بيصير ببياناتك.</p>
@@ -274,13 +283,13 @@ ${nextLink(`${up}lessons/`, 'شوفهم عالرقعة: دروس الشطرنج'
   const home = fs.readFileSync(homeFile, 'utf8');
   const title = 'رقعتي: تعلّم الشطرنج بالعربي';
   const head = meta({ url: '', title, type: 'website', image: card('home'), description: 'موقع شطرنج عربي مجاني: دروس مشروحة على الرقعة، ألغاز، افتتاحيات، ولعب ضد الكمبيوتر مع مدرب بيشرح كل نقلة.' });
-  const foot = '<footer class="site-foot"><p>رقعتي موقع شطرنج عربي مجاني ومفتوح المصدر، لتتعلّم وتلعب وتتابع الأخبار.</p><a href="lessons/">كل الدروس</a><a href="stories/">كل القصص</a><a href="players/">كل اللاعبين العرب</a><a href="news/">أخبار الشطرنج</a><a href="glossary/">قاموس الشطرنج</a><a href="privacy/">الخصوصية</a></footer>';
+  const foot = '<footer class="site-foot"><p>رقعتي موقع شطرنج عربي مجاني ومفتوح المصدر، لتتعلّم وتلعب وتتابع الأخبار.</p><a href="guide/">شو في بالموقع؟</a><a href="lessons/">كل الدروس</a><a href="stories/">كل القصص</a><a href="players/">كل اللاعبين العرب</a><a href="news/">أخبار الشطرنج</a><a href="glossary/">قاموس الشطرنج</a><a href="privacy/">الخصوصية</a></footer>';
   const done = home.replace(/<title>.*?<\/title>/, `<title>${title}</title>`).replace('</head>', `  ${head}\n  <meta name="google-site-verification" content="${GOOGLE_KEY}">\n  <link rel="stylesheet" href="css/pages.css">\n  ${consent('')}\n</head>`).replace('</main>', `</main>\n  ${foot}`);
   if (!done.includes('site-foot') || !done.includes('og:image')) throw new Error('index.html تغيّر شكله');
   fs.writeFileSync(homeFile, done);
   fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${site}${u}</loc>${u === 'news/' ? `<lastmod>${news.updated}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
   fs.writeFileSync(path.join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${site}sitemap.xml\n`);
-  return { pages: 1 + 6 + lessons.length + stories.length + players.length, indexed: urls.length };
+  return { pages: 1 + 7 + lessons.length + stories.length + players.length, indexed: urls.length };
 }
 
 module.exports = { build, content, boardSvg, pieceSvg, sections, esc, TITLES, COUNTRIES };

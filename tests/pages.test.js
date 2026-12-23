@@ -10,7 +10,7 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'raqaati-pages-'));
 build(dir, SITE);
 test.after(() => fs.rmSync(dir, { recursive: true, force: true }));
 const { lessons, stories, players } = content();
-const urls = ['', 'lessons/', 'stories/', 'players/', 'news/', 'glossary/', 'privacy/', ...lessons.map((l) => `lesson/${l.id}/`), ...stories.map((s) => `story/${s.id}/`), ...players.map((p) => `player/${p.id}/`)];
+const urls = ['', 'lessons/', 'stories/', 'players/', 'news/', 'glossary/', 'guide/', 'privacy/', ...lessons.map((l) => `lesson/${l.id}/`), ...stories.map((s) => `story/${s.id}/`), ...players.map((p) => `player/${p.id}/`)];
 const html = new Map(urls.map((u) => [u, fs.readFileSync(path.join(dir, u, 'index.html'), 'utf8')]));
 const one = (page, re, url) => { const all = [...page.matchAll(re)]; assert.equal(all.length, 1, `${url}: ${re}`); return all[0][1]; };
 
@@ -120,4 +120,16 @@ test('no page asks Google for fonts', () => {
   }
   const css = fs.readFileSync(path.join(root, 'public/css/fonts.css'), 'utf8');
   for (const [, file] of css.matchAll(/url\(\.\.\/([^)]+)\)/g)) assert.ok(fs.existsSync(path.join(root, 'public', file)), file);
+});
+
+// صفحة الشرح لازم تلحق الموقع: كل قسم بالقائمة، وكل علامة، وكل زر
+test('the guide covers every section and every grade', () => {
+  const guide = require('../tools/guide.js'), Coach = require('../public/js/explain.js');
+  const app = fs.readFileSync(path.join(__dirname, '../public/js/app.js'), 'utf8');
+  const pages = [...app.match(/const PAGES = \[([\s\S]*?)\n  \];/)[1].matchAll(/\['(\w+)'/g)].map((m) => m[1]).filter((id) => id !== 'home');
+  const shown = guide.PLACES.flatMap(([, rows]) => rows.map((r) => r[0]));
+  for (const id of [...pages, 'setup', 'plan']) assert.ok(shown.includes(id), id);
+  assert.deepEqual(Object.keys(guide.MARKS), Object.keys(Coach.GRADES));
+  const buttons = new Set([...fs.readFileSync(path.join(__dirname, '../public/js/game.js'), 'utf8').matchAll(/tool\((?:Sound\.on\(\) \? )?'(\w+)'/g)].map((m) => m[1]));
+  for (const id of buttons) assert.ok(html.get('guide/').includes('g-buttons') && fs.readFileSync(path.join(__dirname, '../tools/guide.js'), 'utf8').includes(`['${id}', `), id);
 });

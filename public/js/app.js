@@ -267,7 +267,7 @@
         arrows = [Chess.squareName(m.from) + Chess.squareName(m.to)];
       }
       if (trying && current && chess.turn === side && current[2]) arrows = arrows.concat(current[2]);
-      if (finished && (!trying || !assisted)) { Store.markDone(lesson.id); Plan.update('lesson', lesson.id); }
+      if (finished && (!trying || !assisted)) { if (!Store.done.has(lesson.id)) UI.track('lesson_done', { item_id: lesson.id }); Store.markDone(lesson.id); Plan.update('lesson', lesson.id); }
       const brilliant = movedNow && lesson.puzzle && movedNow.fen.split(' ')[1] === side && Coach.isSacrifice(movedNow.fen, movedNow.uci);
       board.set(chess, {
         flip: side === 'b',

@@ -262,6 +262,7 @@
       saved = true;
       if (!loading) Plan.update('game');
       // مباراة الأونلاين ما بتنحسب مرتين إذا تحدّثت الصفحة
+      if (!loading) UI.track('game_end', { opponent: online ? 'online' : `level_${level}`, result: over.key, moves: moves.length });
       if (online) {
         if (Store.pref('counted', '') === online.code) return;
         Store.setPref('counted', online.code);

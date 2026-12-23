@@ -49,6 +49,7 @@
     const url = UI.pageUrl(path);
     if (!url) return null;
     const button = UI.btn('شارك', async () => {
+      UI.track('share', { item_id: path });
       try {
         if (navigator.share) return await navigator.share({ title, url });
         await navigator.clipboard.writeText(url);
@@ -57,6 +58,8 @@
     });
     return button;
   };
+  // نشاط الزائر، بيوصل للإحصاءات بس إذا وافق (consent.js)
+  UI.track = (name, data) => root.dispatchEvent(new CustomEvent('raqaati:track', { detail: { name, data } }));
   UI.alive = (token) => token === UI.view;
   root.UI = UI;
   root.Pages = {};

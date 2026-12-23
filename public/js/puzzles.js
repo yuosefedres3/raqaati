@@ -86,6 +86,7 @@
       const s = stats();
       const patch = { seen: s.seen.includes(puzzle.id) ? s.seen : [...s.seen, puzzle.id] };
       if (!daily) patch.current = null;
+      root.UI.track(solved ? 'puzzle_solved' : 'puzzle_shown', { item_id: String(puzzle.id) });
       if (daily && solved) root.Plan.update('puzzle', puzzle.id);
       if (solved) {
         const now = new Date(), today = dayOf(now);

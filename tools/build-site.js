@@ -15,6 +15,10 @@ const SITE_URL = process.env.SITE_URL || 'https://raqaati.pages.dev/';
 // إثبات ملكية الموقع بـ Google Search Console. إذا انشال، بيروح الإثبات
 const GOOGLE_KEY = 'UZGAIoS0fSnrf_qImFWb9Iv7bOHS2sz6M1Bi8duDOYk';
 
+// رقم القياس بـ Google Analytics. الكود ما بيتحمّل قبل موافقة الزائر (public/js/consent.js)
+const ANALYTICS_ID = 'G-20E5RJYYZE';
+const consent = (up) => `<script src="${up}js/consent.js" data-id="${ANALYTICS_ID}"></script>`;
+
 const read = (name) => JSON.parse(fs.readFileSync(path.join(PUBLIC, 'data', name), 'utf8'));
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const ltr = (s) => `<bdi dir="ltr">${esc(s)}</bdi>`;
@@ -113,6 +117,7 @@ function build(outDir, site = SITE_URL) {
   <link rel="stylesheet" href="${up}css/style.css">
   <link rel="stylesheet" href="${up}css/pages.css">
   <script src="${up}js/page.js"></script>
+  ${consent(up)}
   <script type="application/ld+json">${json}</script>
 </head>
 <body class="leaf">
@@ -125,7 +130,7 @@ function build(outDir, site = SITE_URL) {
 ${trail.length ? `<p class="crumb">${trail.map(([name, to]) => `<a href="${up}${to}">${esc(name)}</a>`).join('، ')}</p>` : ''}
 ${body(up)}
   </main>
-  <footer class="leaf-foot"><p>رقعتي موقع عربي مجاني لتعلّم الشطرنج: دروس، ألغاز، ولعب ضد الكمبيوتر مع مدرب بيشرح كل نقلة.</p><p><a href="${up}news/">أخبار الشطرنج</a> <a href="${up}glossary/">قاموس الشطرنج</a></p><a class="btn" href="${up}">افتح رقعتي</a></footer>
+  <footer class="leaf-foot"><p>رقعتي موقع عربي مجاني لتعلّم الشطرنج: دروس، ألغاز، ولعب ضد الكمبيوتر مع مدرب بيشرح كل نقلة.</p><p><a href="${up}news/">أخبار الشطرنج</a> <a href="${up}glossary/">قاموس الشطرنج</a> <a href="${up}privacy/">الخصوصية</a></p><a class="btn" href="${up}">افتح رقعتي</a></footer>
 </body>
 </html>
 `;
@@ -241,6 +246,18 @@ ${news.items.map((n) => `<article class="news-item"><p class="muted">${esc(n.tag
 ${nextLink(`${up}lessons/`, 'شوفهم عالرقعة: دروس الشطرنج')}`,
   });
 
+  page('privacy/', {
+    title: 'الخصوصية', image: card('home'), index: false, description: 'شو بينحفظ على جهازك، وشو بيتسجّل من الزيارة إذا وافقت، وكيف بتغيّر رأيك.',
+    body: () => `<article class="reading"><h1>الخصوصية</h1><p class="lead">رقعتي بلا حسابات وبلا إعلانات. هون كل شي بيصير ببياناتك.</p>
+<h2>اللي بيضل على جهازك</h2><p>دروسك ومبارياتك وتقييمك واسمك وإعداداتك محفوظين بمتصفحك. إذا مسحت بيانات المتصفح بينمسحوا.</p>
+<h2>إحصاءات الزيارات، إذا وافقت بس</h2><p>منستعمل Google Analytics لنعرف من وين بتجي الناس وشو بيفيدها. قبل ما توافق ما بيتحمّل منه شي.</p>
+<p>إذا وافقت بيتسجّل: الصفحات اللي فتحتها، من وين إجيت (غوغل مثلاً)، بلدك أو مدينتك بشكل تقريبي، نوع جهازك ومتصفحك، والدروس والألغاز والمباريات والفيديوهات اللي عملتها. اسمك ورمز غرفة الأونلاين ما بينبعتوا.</p>
+<p>غوغل بتحط ملفين صغار (كوكيز) اسمهم بيبدا بـ ${ltr('_ga')}، بيضلوا 6 شهور وبيميّزوا الجهاز بين زيارة والتانية. البيانات بتنعالج عند غوغل، وممكن يكون برّا بلدك. ما منستعملها للإعلانات. ${'<a href="https://policies.google.com/privacy">سياسة خصوصية غوغل</a>'}</p>
+<p><button type="button" class="btn primary" data-consent hidden>غيّر رأيك</button></p>
+<h2>خدمات بيتصل فيها الموقع</h2><ul><li><strong>الاستضافة:</strong> الموقع على Cloudflare، ونسخة تانية على GitHub. متل أي موقع، بيوصلهم عنوان الإنترنت (IP) تبعك.</li><li><strong>الخطوط:</strong> بتتحمّل من Google Fonts، فبيوصلها عنوان الإنترنت تبعك.</li><li><strong>اللعب أونلاين:</strong> النقلات والاسم والتقييم بيمرّوا عبر خدمة عامة اسمها EMQX. اكتب لقب بدل اسمك الحقيقي إذا بدك.</li><li><strong>الفيديوهات:</strong> من يوتيوب، وما بيتحمّل منها شي قبل ما تكبس تشغيل.</li></ul>
+<h2>عندك سؤال أو طلب؟</h2><p>${'<a href="https://github.com/yuosefedres3/raqaati/issues">اكتبلنا على GitHub</a>'}. اللي بتكتبه هونيك بيشوفه الكل، فلا تحط معلومات خاصة.</p></article>`,
+  });
+
   // رابط غلط: روابط كاملة لأن الصفحة بتطلع على أي مسار
   page('404/', {
     title: 'ما لقينا هالصفحة', image: card('home'), index: false, description: 'الرابط غلط أو الصفحة انتقلت. ارجع للرئيسية أو للدروس.',
@@ -255,13 +272,13 @@ ${nextLink(`${up}lessons/`, 'شوفهم عالرقعة: دروس الشطرنج'
   const home = fs.readFileSync(homeFile, 'utf8');
   const title = 'رقعتي: تعلّم الشطرنج بالعربي';
   const head = meta({ url: '', title, type: 'website', image: card('home'), description: 'موقع شطرنج عربي مجاني: دروس مشروحة على الرقعة، ألغاز، افتتاحيات، ولعب ضد الكمبيوتر مع مدرب بيشرح كل نقلة.' });
-  const foot = '<footer class="site-foot"><p>رقعتي موقع شطرنج عربي مجاني ومفتوح المصدر، لتتعلّم وتلعب وتتابع الأخبار.</p><a href="lessons/">كل الدروس</a><a href="stories/">كل القصص</a><a href="players/">كل اللاعبين العرب</a><a href="news/">أخبار الشطرنج</a><a href="glossary/">قاموس الشطرنج</a></footer>';
-  const done = home.replace(/<title>.*?<\/title>/, `<title>${title}</title>`).replace('</head>', `  ${head}\n  <meta name="google-site-verification" content="${GOOGLE_KEY}">\n  <link rel="stylesheet" href="css/pages.css">\n</head>`).replace('</main>', `</main>\n  ${foot}`);
+  const foot = '<footer class="site-foot"><p>رقعتي موقع شطرنج عربي مجاني ومفتوح المصدر، لتتعلّم وتلعب وتتابع الأخبار.</p><a href="lessons/">كل الدروس</a><a href="stories/">كل القصص</a><a href="players/">كل اللاعبين العرب</a><a href="news/">أخبار الشطرنج</a><a href="glossary/">قاموس الشطرنج</a><a href="privacy/">الخصوصية</a></footer>';
+  const done = home.replace(/<title>.*?<\/title>/, `<title>${title}</title>`).replace('</head>', `  ${head}\n  <meta name="google-site-verification" content="${GOOGLE_KEY}">\n  <link rel="stylesheet" href="css/pages.css">\n  ${consent('')}\n</head>`).replace('</main>', `</main>\n  ${foot}`);
   if (!done.includes('site-foot') || !done.includes('og:image')) throw new Error('index.html تغيّر شكله');
   fs.writeFileSync(homeFile, done);
   fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${site}${u}</loc>${u === 'news/' ? `<lastmod>${news.updated}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
   fs.writeFileSync(path.join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${site}sitemap.xml\n`);
-  return { pages: 1 + 5 + lessons.length + stories.length + players.length, indexed: urls.length };
+  return { pages: 1 + 6 + lessons.length + stories.length + players.length, indexed: urls.length };
 }
 
 module.exports = { build, content, boardSvg, pieceSvg, sections, esc, TITLES, COUNTRIES };

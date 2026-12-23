@@ -10,6 +10,7 @@
     for (const button of document.querySelectorAll('[data-share]')) {
       button.hidden = false;
       button.addEventListener('click', async () => {
+        dispatchEvent(new CustomEvent('raqaati:track', { detail: { name: 'share', data: { item_id: location.pathname } } }));
         try {
           if (navigator.share) return await navigator.share({ title: document.title, url });
           await navigator.clipboard.writeText(url);

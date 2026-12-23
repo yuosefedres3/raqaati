@@ -10,7 +10,7 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'raqaati-pages-'));
 build(dir, SITE);
 test.after(() => fs.rmSync(dir, { recursive: true, force: true }));
 const { lessons, stories, players } = content();
-const urls = ['', 'lessons/', 'stories/', 'players/', 'news/', 'glossary/', ...lessons.map((l) => `lesson/${l.id}/`), ...stories.map((s) => `story/${s.id}/`), ...players.map((p) => `player/${p.id}/`)];
+const urls = ['', 'lessons/', 'stories/', 'players/', 'news/', 'glossary/', 'privacy/', ...lessons.map((l) => `lesson/${l.id}/`), ...stories.map((s) => `story/${s.id}/`), ...players.map((p) => `player/${p.id}/`)];
 const html = new Map(urls.map((u) => [u, fs.readFileSync(path.join(dir, u, 'index.html'), 'utf8')]));
 const one = (page, re, url) => { const all = [...page.matchAll(re)]; assert.equal(all.length, 1, `${url}: ${re}`); return all[0][1]; };
 
@@ -68,6 +68,39 @@ test('puzzle pages do not give the solution away in the share text', () => {
 
 // pages.css بيتحمّل كمان بالصفحة الرئيسية، فما لازم يغيّر شي بالموقع نفسه
 test('page styles stay inside the plain pages', () => {
-  const css = fs.readFileSync(path.join(__dirname, '../public/css/pages.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@media[^{]+\{/g, '');
-  for (const [, selectors] of css.matchAll(/([^{}]+)\{[^{}]*\}/g)) for (const s of selectors.split(',')) assert.match(s.trim(), /^\.leaf|site-foot/);
+  const css = fs.readFileSync(path.join(__dirname, '../public/css/pages.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@keyframes[^{]+\{[^}]*\}\s*\}/g, '').replace(/@media[^{]+\{/g, '');
+  for (const [, selectors] of css.matchAll(/([^{}]+)\{[^{}]*\}/g)) for (const s of selectors.split(',')) assert.match(s.trim(), /^\.leaf|site-foot|^\.consent/);
+});
+
+// الإحصاءات: ولا اتصال بغوغل قبل الموافقة، ولا رمز غرفة بعدها
+function visit(choice, { hash = '', host = 'raqaati.pages.dev', agent = 'Chrome', path: pathname = '/' } = {}) {
+  const added = [], on = {}, node = () => ({ dataset: {}, setAttribute() {}, addEventListener(k, f) { this[k] = f; }, showModal() { this.open = true; }, close() { this.open = false; }, focus() {} });
+  const store = new Map(choice ? [['consent', choice]] : []);
+  const location = { hash, search: '', pathname, hostname: host, origin: 'https://' + host, reload() { on.reloaded = true; } };
+  const window = { addEventListener: (k, f) => { on[k] = f; } };
+  const document = { currentScript: { dataset: { id: 'G-TEST' }, src: 'https://' + host + '/js/consent.js' }, title: 't', cookie: '', createElement: node, getElementById: (id) => (id === 'nav' ? {} : null),
+    querySelector: () => null, querySelectorAll: () => [], head: { append: (x) => added.push(x.src) }, body: { append: (x) => { on.dialog = x; } } };
+  new Function('window', 'document', 'location', 'navigator', 'localStorage', 'setTimeout', fs.readFileSync(path.join(__dirname, '../public/js/consent.js'), 'utf8'))(window, document, location, { userAgent: agent },
+    { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) }, (f) => f());
+  on.DOMContentLoaded();
+  return { added, on, store, location, sent: () => JSON.stringify((window.dataLayer || []).map((a) => [...a])), press: (v) => on.dialog.click({ target: { dataset: { answer: v } } }) };
+}
+test('analytics loads only after the visitor agrees', () => {
+  const first = visit(null);
+  assert.ok(first.on.dialog.open);
+  assert.deepEqual(first.added, []);
+  first.press('no');
+  assert.deepEqual([first.added, first.store.get('consent'), first.on.dialog.open], [[], 'no', false]);
+  const yes = visit(null);
+  yes.press('yes');
+  assert.equal(yes.added.length, 1);
+  for (const v of [visit('no'), visit('yes', { host: 'localhost' }), visit(null, { agent: 'Googlebot/2.1' })]) assert.deepEqual([v.added, v.on.dialog], [[], undefined]);
+  assert.equal(visit(null, { path: '/privacy/' }).on.dialog, undefined);
+});
+test('analytics never receives an online room code', () => {
+  const v = visit('yes', { hash: '#online-abcd1234-w-10_0' });
+  assert.ok(v.sent().includes('/app/online') && !v.sent().includes('abcd1234'));
+  v.location.hash = '#lesson-italian'; v.on.hashchange();
+  v.location.hash = '#online-zzzz9999-b-none'; v.on.hashchange();
+  assert.ok(v.sent().includes('/app/lesson-italian') && !v.sent().includes('zzzz9999'));
 });

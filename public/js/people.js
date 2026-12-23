@@ -104,6 +104,7 @@
         // جوا claude.ai ما بيشتغل فيديو خارجي، فمنفتحه على يوتيوب
         if (root.claude) fill(stage, cover, h('a', { href: url, target: '_blank', rel: 'noopener', 'aria-label': `افتح على يوتيوب: ${v.title}` }, inside));
         else fill(stage, cover, h('button', { type: 'button', 'aria-label': `شغّل: ${v.title}`, onclick: () => {
+          UI.track('video_play', { item_id: v.id, title: v.title });
           const frame = h('iframe', { src: `https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0`, title: v.title, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin' });
           fill(stage, frame);
           frame.focus();

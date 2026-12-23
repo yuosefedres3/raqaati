@@ -74,3 +74,21 @@ main:has(> .home) + .site-foot { display: flex; flex-wrap: wrap; gap: 4px 24px; 
   .leaf .facts { grid-template-columns: 1fr 1fr; }
   .leaf .terms div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
+/* سؤال الموافقة على الإحصاءات */
+.consent { width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 0; border: 0; border-radius: 14px; overflow: auto; background: var(--surface); color: var(--ink); box-shadow: 0 24px 60px #0008; }
+.consent:focus { outline: none; }
+.consent::backdrop { background: #0a0f14b8; }
+.consent .consent-board { display: block; width: 100%; height: auto; direction: ltr; }
+.consent .b-light { fill: var(--light); }
+.consent .b-dark { fill: var(--dark); }
+.consent .b-last { fill: #f7ec4a80; }
+.consent .consent-body { padding: 18px 24px 14px; }
+.consent h2 { margin: 0 0 4px; font-size: 2rem; line-height: 1.25; }
+.consent p { margin: 0; line-height: 1.75; }
+.consent .consent-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0 4px; }
+.consent .btn { min-height: 48px; font-size: 1.05rem; background: var(--primary); color: var(--on-primary); }
+.consent a { display: inline-flex; min-height: 44px; align-items: center; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .consent .consent-move { animation: consent-move .5s .45s cubic-bezier(.2, .8, .2, 1) backwards; }
+}
+@keyframes consent-move { from { transform: translateY(80px); } }

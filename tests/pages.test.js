@@ -10,7 +10,7 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'raqaati-pages-'));
 build(dir, SITE);
 test.after(() => fs.rmSync(dir, { recursive: true, force: true }));
 const { lessons, stories, players } = content();
-const urls = ['', 'lessons/', 'stories/', 'players/', ...lessons.map((l) => `lesson/${l.id}/`), ...stories.map((s) => `story/${s.id}/`), ...players.map((p) => `player/${p.id}/`)];
+const urls = ['', 'lessons/', 'stories/', 'players/', 'news/', 'glossary/', ...lessons.map((l) => `lesson/${l.id}/`), ...stories.map((s) => `story/${s.id}/`), ...players.map((p) => `player/${p.id}/`)];
 const html = new Map(urls.map((u) => [u, fs.readFileSync(path.join(dir, u, 'index.html'), 'utf8')]));
 const one = (page, re, url) => { const all = [...page.matchAll(re)]; assert.equal(all.length, 1, `${url}: ${re}`); return all[0][1]; };
 
@@ -58,4 +58,10 @@ test('puzzle pages do not give the solution away in the share text', () => {
     const first = l.steps.find((s) => s[0])[0];
     assert.ok(!d.includes(first), `${l.id}: ${first}`);
   }
+});
+
+// pages.css بيتحمّل كمان بالصفحة الرئيسية، فما لازم يغيّر شي بالموقع نفسه
+test('page styles stay inside the plain pages', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../public/css/pages.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@media[^{]+\{/g, '');
+  for (const [, selectors] of css.matchAll(/([^{}]+)\{[^{}]*\}/g)) for (const s of selectors.split(',')) assert.match(s.trim(), /^\.leaf|site-foot/);
 });

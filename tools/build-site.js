@@ -9,6 +9,7 @@ const PUBLIC = path.join(ROOT, 'public');
 const Chess = require('../public/js/chess.js');
 const Coach = require('../public/js/explain.js');
 const CATEGORIES = require('../public/js/data.js');
+const { GLOSSARY } = require('../public/js/encyclopedia.js');
 const { TITLES, COUNTRIES } = require('../public/js/people.js');
 const SITE_URL = process.env.SITE_URL || 'https://yuosefedres3.github.io/raqaati/';
 
@@ -122,7 +123,7 @@ function build(outDir, site = SITE_URL) {
 ${trail.length ? `<p class="crumb">${trail.map(([name, to]) => `<a href="${up}${to}">${esc(name)}</a>`).join('، ')}</p>` : ''}
 ${body(up)}
   </main>
-  <footer class="leaf-foot"><p>رقعتي موقع عربي مجاني لتعلّم الشطرنج: دروس، ألغاز، ولعب ضد الكمبيوتر مع مدرب بيشرح كل نقلة.</p><a class="btn" href="${up}">افتح رقعتي</a></footer>
+  <footer class="leaf-foot"><p>رقعتي موقع عربي مجاني لتعلّم الشطرنج: دروس، ألغاز، ولعب ضد الكمبيوتر مع مدرب بيشرح كل نقلة.</p><p><a href="${up}news/">أخبار الشطرنج</a> <a href="${up}glossary/">قاموس الشطرنج</a></p><a class="btn" href="${up}">افتح رقعتي</a></footer>
 </body>
 </html>
 `;
@@ -220,18 +221,36 @@ ${near.length ? `<h2>كمان من ${COUNTRIES[country]}</h2><ul class="leaf-pla
     });
   });
 
+  // ---------- الأخبار والقاموس ----------
+  const news = read('news.json');
+  const day = new Date(news.updated + 'T00:00:00Z').toLocaleDateString('ar-SY-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  page('news/', {
+    title: 'أخبار الشطرنج بالعربي', image: card('news', 'home'),
+    description: clip(`آخر أخبار الشطرنج بالعربي، تحديث ${day}: ${news.items.slice(0, 2).map((n) => n.title).join('، ')}.`),
+    body: () => `<h1>أخبار الشطرنج بالعربي</h1><p class="lead">آخر تحديث: ${day}. ملخصات قصيرة، والخبر الكامل عند المصدر.</p>
+${news.items.map((n) => `<article class="news-item"><p class="muted">${esc(n.tag)}</p><h2>${esc(n.title)}</h2><p>${esc(n.body)}</p><p><a href="${esc(n.url)}" rel="noopener">الخبر الكامل على ${ltr(n.source)}</a></p></article>`).join('\n')}`,
+  });
+  page('glossary/', {
+    title: 'قاموس مصطلحات الشطرنج بالعربي', image: card('glossary', 'home'),
+    description: 'معنى مصطلحات الشطرنج بالعربي وبكلام بسيط: كش مات، تبييت، شوكة، تثبيت، غامبيت، تسوغتسفانغ، ELO وغيرها.',
+    schema: { '@type': 'DefinedTermSet', name: 'قاموس مصطلحات الشطرنج', hasDefinedTerm: GLOSSARY.map(([name, description]) => ({ '@type': 'DefinedTerm', name, description })) },
+    body: (up) => `<h1>قاموس مصطلحات الشطرنج</h1><p class="lead">كل كلمة بتسمعها عالرقعة، بالعربي وبكلام بسيط.</p>
+<dl class="terms">${GLOSSARY.map(([term, text]) => `<div><dt>${esc(term)}</dt><dd>${esc(text)}</dd></div>`).join('')}</dl>
+${nextLink(`${up}lessons/`, 'شوفهم عالرقعة: دروس الشطرنج')}`,
+  });
+
   // ---------- الصفحة الرئيسية وخريطة الموقع ----------
   const homeFile = path.join(out, 'index.html');
   const home = fs.readFileSync(homeFile, 'utf8');
-  const title = home.match(/<title>(.*?)<\/title>/)[1];
-  const head = meta({ url: '', title, type: 'website', image: card('home'), description: 'تعلّم الشطرنج بالعربي ومجاناً: دروس مشروحة على الرقعة، ألغاز، افتتاحيات، ولعب ضد الكمبيوتر مع مدرب بيشرح كل نقلة.' });
-  const foot = '<footer class="site-foot"><a href="lessons/">كل الدروس</a><a href="stories/">كل القصص</a><a href="players/">كل اللاعبين العرب</a></footer>';
-  const done = home.replace('</head>', `  ${head}\n  <link rel="stylesheet" href="css/pages.css">\n</head>`).replace('</main>', `</main>\n  ${foot}`);
+  const title = 'رقعتي: تعلّم الشطرنج بالعربي';
+  const head = meta({ url: '', title, type: 'website', image: card('home'), description: 'موقع شطرنج عربي مجاني: دروس مشروحة على الرقعة، ألغاز، افتتاحيات، ولعب ضد الكمبيوتر مع مدرب بيشرح كل نقلة.' });
+  const foot = '<footer class="site-foot"><p>رقعتي موقع شطرنج عربي مجاني ومفتوح المصدر، لتتعلّم وتلعب وتتابع الأخبار.</p><a href="lessons/">كل الدروس</a><a href="stories/">كل القصص</a><a href="players/">كل اللاعبين العرب</a><a href="news/">أخبار الشطرنج</a><a href="glossary/">قاموس الشطرنج</a></footer>';
+  const done = home.replace(/<title>.*?<\/title>/, `<title>${title}</title>`).replace('</head>', `  ${head}\n  <link rel="stylesheet" href="css/pages.css">\n</head>`).replace('</main>', `</main>\n  ${foot}`);
   if (!done.includes('site-foot') || !done.includes('og:image')) throw new Error('index.html تغيّر شكله');
   fs.writeFileSync(homeFile, done);
-  fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${site}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
+  fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${site}${u}</loc>${u === 'news/' ? `<lastmod>${news.updated}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
   fs.writeFileSync(path.join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${site}sitemap.xml\n`);
-  return { pages: 1 + 3 + lessons.length + stories.length + players.length, indexed: urls.length };
+  return { pages: 1 + 5 + lessons.length + stories.length + players.length, indexed: urls.length };
 }
 
 module.exports = { build, content, boardSvg, pieceSvg, sections, esc, TITLES, COUNTRIES };

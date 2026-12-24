@@ -69,7 +69,7 @@ test('puzzle pages do not give the solution away in the share text', () => {
 // pages.css بيتحمّل كمان بالصفحة الرئيسية، فما لازم يغيّر شي بالموقع نفسه
 test('page styles stay inside the plain pages', () => {
   const css = fs.readFileSync(path.join(__dirname, '../public/css/pages.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@keyframes[^{]+\{[^}]*\}\s*\}/g, '').replace(/@media[^{]+\{/g, '');
-  for (const [, selectors] of css.matchAll(/([^{}]+)\{[^{}]*\}/g)) for (const s of selectors.split(',')) assert.match(s.trim(), /^\.leaf|site-foot|^\.consent/);
+  for (const [, selectors] of css.matchAll(/([^{}]+)\{[^{}]*\}/g)) for (const s of selectors.split(',')) assert.match(s.trim(), /^\.leaf|site-foot|^\.consent|^(body:not\(\.leaf\) )?\.install/);
 });
 
 // الإحصاءات: ولا اتصال بغوغل قبل الموافقة، ولا رمز غرفة بعدها
@@ -77,7 +77,7 @@ function visit(choice, { hash = '', host = 'raqaati.pages.dev', agent = 'Chrome'
   const added = [], on = {}, node = () => ({ dataset: {}, setAttribute() {}, addEventListener(k, f) { this[k] = f; }, showModal() { this.open = true; }, close() { this.open = false; }, focus() {} });
   const store = new Map(choice ? [['consent', choice]] : []);
   const location = { hash, search: '', pathname, hostname: host, origin: 'https://' + host, reload() { on.reloaded = true; } };
-  const window = { addEventListener: (k, f) => { on[k] = f; } };
+  const window = { addEventListener: (k, f) => { on[k] = f; }, dispatchEvent() {} };
   const document = { currentScript: { dataset: { id: 'G-TEST' }, src: 'https://' + host + '/js/consent.js' }, title: 't', cookie: '', createElement: node, getElementById: (id) => (id === 'nav' ? {} : null),
     querySelector: () => null, querySelectorAll: () => [], head: { append: (x) => added.push(x.src) }, body: { append: (x) => { on.dialog = x; } } };
   new Function('window', 'document', 'location', 'navigator', 'localStorage', 'setTimeout', fs.readFileSync(path.join(__dirname, '../public/js/consent.js'), 'utf8'))(window, document, location, { userAgent: agent },
@@ -132,4 +132,22 @@ test('the guide covers every section and every grade', () => {
   assert.deepEqual(Object.keys(guide.MARKS), Object.keys(Coach.GRADES));
   const buttons = new Set([...fs.readFileSync(path.join(__dirname, '../public/js/game.js'), 'utf8').matchAll(/tool\((?:Sound\.on\(\) \? )?'(\w+)'/g)].map((m) => m[1]));
   for (const id of buttons) assert.ok(html.get('guide/').includes('g-buttons') && fs.readFileSync(path.join(__dirname, '../tools/guide.js'), 'utf8').includes(`['${id}', `), id);
+});
+
+// الشرح لازم يناسب المتصفح اللي الزائر فاتح منه، خصوصاً المتصفح اللي جوّا تيك توك
+test('the install guide knows which browser the visitor is in', () => {
+  const window = { addEventListener() {} };
+  const document = { currentScript: { src: 'https://raqaati.pages.dev/js/install.js' } };
+  new Function('window', 'document', fs.readFileSync(path.join(__dirname, '../public/js/install.js'), 'utf8'))(window, document);
+  const at = (userAgent, maxTouchPoints = 0) => window.Install.where({ userAgent, maxTouchPoints });
+  const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) ';
+  const android = 'Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) ';
+  assert.equal(at(iphone + 'Version/18.5 Mobile/15E148 Safari/604.1'), 'ios');
+  assert.equal(at(iphone + 'CriOS/140.0 Mobile/15E148 Safari/604.1'), 'ios');
+  assert.equal(at(iphone + 'Mobile/15E148 musical_ly_38.1.0 BytedanceWebview/d8a21c6'), 'app');
+  assert.equal(at(iphone + 'Mobile/15E148 Instagram 350.0'), 'app');
+  assert.equal(at(android + 'Chrome/140.0 Mobile Safari/537.36'), 'android');
+  assert.equal(at('Mozilla/5.0 (Linux; Android 15; Pixel 8 Build/AP4A; wv) AppleWebKit/537.36 Version/4.0 Chrome/140.0 Mobile Safari/537.36 trill_380'), 'app');
+  assert.equal(at('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.5 Safari/605.1.15', 5), 'ios');
+  assert.equal(at('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0 Safari/537.36'), 'desktop');
 });

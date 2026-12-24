@@ -11,6 +11,7 @@
     const [page, ...rest] = location.hash.slice(1).split('-');
     return { page: page || 'home', id: rest.join('-') };
   };
+  const TIKTOK = 'https://www.tiktok.com/@raqaati.chess';
   const PAGES = [
     ['home', 'الرئيسية', 'K'], ['play', 'العب', 'N'], ['puzzles', 'ألغاز', 'Q'], ['online', 'أونلاين', 'R'], ['learn', 'تعلّم', 'P'], ['openings', 'الافتتاحيات', 'B'],
     ['analysis', 'حلّل', 'Q'], ['library', 'الموسوعة', 'R'], ['videos', 'فيديوهات', 'B'], ['people', 'لاعبين عرب', 'K'], ['stories', 'قصص', 'Q'], ['news', 'الأخبار', 'P'], ['games', 'مبارياتي', 'R'],
@@ -39,6 +40,8 @@
     const here = ['setup', 'race', 'champion'].includes(parse().page) ? parse().page : active;
     fill(tiles, list.map(([id, title, piece]) => h('a', { href: '#' + id, 'aria-current': here === id ? 'page' : null, onclick: closeMore }, icon(piece), h('span', {}, title))));
     if (UI.pageUrl('')) tiles.append(h('a', { class: 'wide', href: 'guide/' }, icon('K'), h('span', {}, 'شو في بالموقع؟', h('small', {}, 'شرح كل قسم وكل زر'))));
+    if (root.Install && !root.Install.installed()) tiles.append(h('button', { type: 'button', class: 'wide', onclick: () => { closeMore(); root.Install.open(); } }, icon('P'), h('span', {}, 'نزّل رقعتي تطبيق', h('small', {}, 'ع شاشة موبايلك، بلا متجر'))));
+    tiles.append(h('a', { class: 'wide', href: TIKTOK, target: '_blank', rel: 'noopener', onclick: () => UI.track('tiktok_click') }, icon('Q'), h('span', {}, 'قناتنا ع تيك توك', h('small', {}, h('bdi', { dir: 'ltr' }, '@raqaati.chess')))));
     drawer.append(settingsHost);
     drawer.style.translate = '';
     drawer.showModal();
@@ -194,6 +197,14 @@
   const newsCard = (n) => h('article', { class: 'news' }, h('small', {}, n.tag), h('h3', {}, n.title), h('p', {}, n.body),
     n.url.startsWith('https://') ? h('a', { href: n.url, target: '_blank', rel: 'noopener' }, `المصدر: ${n.source}`) : null);
 
+  // إعلان القناة: تلات أغلفة من فيديوهاتنا متل ورق بالإيد
+  const channel = () => h('section', { class: 'channel' },
+    h('div', { class: 'channel-text' }, h('h2', {}, 'شطرنج بنص دقيقة'),
+      h('p', {}, 'فخاخ، افتتاحيات، ونهايات حلوة. فيديوهات قصيرة بالعربي ع قناتنا بتيك توك.'),
+      h('a', { class: 'btn big', href: TIKTOK, target: '_blank', rel: 'noopener', onclick: () => UI.track('tiktok_click') }, 'تابعنا ع تيك توك'),
+      h('bdi', { dir: 'ltr', class: 'handle' }, '@raqaati.chess')),
+    h('div', { class: 'reels', 'aria-hidden': 'true' }, ['napoleon', 'pawn', 'smother'].map((n) => h('img', { src: `assets/tiktok/${n}.jpg`, alt: '', width: 360, height: 640, loading: 'lazy' }))));
+
   function home() {
     const token = UI.view;
     const next = lessons.find((l) => l.id === Plan.nextLesson());
@@ -222,6 +233,7 @@
       root.People.hero(),
       h('div', { class: 'home-rest' }, fresh ? null : planBlock(), journey(),
       section('الفهرس', ['learn', 'كل الدروس'], chapters()),
+      channel(),
       section('كمان', null, h('ul', { class: 'rows' },
         linkRow('online', 'R', 'العب مع صاحبك', 'رابط واحد وبتبلّشوا'),
         linkRow('race', 'Q', 'سباق الألغاز', 'تلات دقايق، كم لغز بتقدر تحل؟', Store.pref('race', 0) > 0 && h('b', {}, Store.pref('race', 0))),

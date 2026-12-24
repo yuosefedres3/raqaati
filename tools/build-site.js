@@ -22,6 +22,9 @@ const ANALYTICS_ID = 'G-20E5RJYYZE';
 const CONTACT = process.env.CONTACT_EMAIL || '';
 const consent = (up) => `<script src="${up}js/consent.js" data-id="${ANALYTICS_ID}"></script>`;
 
+const install = (up) => `<script src="${up}js/install.js"></script>`;
+const TIKTOK = 'https://www.tiktok.com/@raqaati.chess';
+const follow = `<a href="${TIKTOK}" target="_blank" rel="noopener">تيك توك</a>`;
 const read = (name) => JSON.parse(fs.readFileSync(path.join(PUBLIC, 'data', name), 'utf8'));
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const ltr = (s) => `<bdi dir="ltr">${esc(s)}</bdi>`;
@@ -121,6 +124,8 @@ function build(outDir, site = SITE_URL) {
   <link rel="stylesheet" href="${up}css/pages.css">
   <script src="${up}js/page.js"></script>
   ${consent(up)}
+  ${install(up)}
+  <link rel="manifest" href="${up}manifest.webmanifest">
   <script type="application/ld+json">${json}</script>
 </head>
 <body class="leaf">
@@ -133,7 +138,7 @@ function build(outDir, site = SITE_URL) {
 ${trail.length ? `<p class="crumb">${trail.map(([name, to]) => `<a href="${up}${to}">${esc(name)}</a>`).join('، ')}</p>` : ''}
 ${body(up)}
   </main>
-  <footer class="leaf-foot"><p>رقعتي موقع عربي مجاني لتعلّم الشطرنج: دروس، ألغاز، ولعب ضد الكمبيوتر مع مدرب بيشرح كل نقلة.</p><p><a href="${up}guide/">شو في بالموقع؟</a> <a href="${up}news/">أخبار الشطرنج</a> <a href="${up}glossary/">قاموس الشطرنج</a> <a href="${up}privacy/">الخصوصية</a></p><a class="btn" href="${up}">افتح رقعتي</a></footer>
+  <footer class="leaf-foot"><p>رقعتي موقع عربي مجاني لتعلّم الشطرنج: دروس، ألغاز، ولعب ضد الكمبيوتر مع مدرب بيشرح كل نقلة.</p><p><a href="${up}guide/">شو في بالموقع؟</a> <a href="${up}news/">أخبار الشطرنج</a> <a href="${up}glossary/">قاموس الشطرنج</a> <a href="${up}privacy/">الخصوصية</a> ${follow}</p><button type="button" class="btn" data-install hidden>نزّله تطبيق</button><a class="btn" href="${up}">افتح رقعتي</a></footer>
 </body>
 </html>
 `;
@@ -283,8 +288,8 @@ ${nextLink(`${up}lessons/`, 'شوفهم عالرقعة: دروس الشطرنج'
   const home = fs.readFileSync(homeFile, 'utf8');
   const title = 'رقعتي: تعلّم الشطرنج بالعربي';
   const head = meta({ url: '', title, type: 'website', image: card('home'), description: 'موقع شطرنج عربي مجاني: دروس مشروحة على الرقعة، ألغاز، افتتاحيات، ولعب ضد الكمبيوتر مع مدرب بيشرح كل نقلة.' });
-  const foot = '<footer class="site-foot"><p>رقعتي موقع شطرنج عربي مجاني ومفتوح المصدر، لتتعلّم وتلعب وتتابع الأخبار.</p><a href="guide/">شو في بالموقع؟</a><a href="lessons/">كل الدروس</a><a href="stories/">كل القصص</a><a href="players/">كل اللاعبين العرب</a><a href="news/">أخبار الشطرنج</a><a href="glossary/">قاموس الشطرنج</a><a href="privacy/">الخصوصية</a></footer>';
-  const done = home.replace(/<title>.*?<\/title>/, `<title>${title}</title>`).replace('</head>', `  ${head}\n  <meta name="google-site-verification" content="${GOOGLE_KEY}">\n  <link rel="stylesheet" href="css/pages.css">\n  ${consent('')}\n</head>`).replace('</main>', `</main>\n  ${foot}`);
+  const foot = '<footer class="site-foot"><p>رقعتي موقع شطرنج عربي مجاني ومفتوح المصدر، لتتعلّم وتلعب وتتابع الأخبار.</p><a href="guide/">شو في بالموقع؟</a><a href="lessons/">كل الدروس</a><a href="stories/">كل القصص</a><a href="players/">كل اللاعبين العرب</a><a href="news/">أخبار الشطرنج</a><a href="glossary/">قاموس الشطرنج</a><a href="privacy/">الخصوصية</a>' + follow + '<button type="button" class="quiet" data-install hidden>نزّل رقعتي تطبيق</button></footer>';
+  const done = home.replace(/<title>.*?<\/title>/, `<title>${title}</title>`).replace('</head>', `  ${head}\n  <meta name="google-site-verification" content="${GOOGLE_KEY}">\n  <link rel="stylesheet" href="css/pages.css">\n  ${consent('')}\n  ${install('')}\n</head>`).replace('</main>', `</main>\n  ${foot}`);
   if (!done.includes('site-foot') || !done.includes('og:image')) throw new Error('index.html تغيّر شكله');
   fs.writeFileSync(homeFile, done);
   fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${site}${u}</loc>${u === 'news/' ? `<lastmod>${news.updated}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);

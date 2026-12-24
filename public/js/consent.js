@@ -59,6 +59,7 @@
   function answer(value) {
     save(value);
     dialog.close();
+    root.dispatchEvent(new Event('raqaati:consent')); // شريط التنزيل بيستنى هالجواب (install.js)
     if (value === 'yes') start(); else stop();
   }
 

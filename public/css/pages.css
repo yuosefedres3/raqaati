@@ -160,3 +160,43 @@ main:has(> .home) + .site-foot { display: flex; flex-wrap: wrap; gap: 4px 24px; 
 @media (prefers-reduced-motion: no-preference) { .leaf .g-mark.pop { animation: leaf-pop .35s .25s cubic-bezier(.34, 1.56, .64, 1) backwards; } }
 @media (prefers-reduced-motion: reduce) { .leaf .g-board use, .leaf .g-bar i, .leaf .g-doors .piece { transition: none; } }
 @keyframes leaf-pop { from { transform: scale(0); } }
+/* نزّل رقعتي تطبيق (install.js) */
+.site-foot [data-install] { min-height: 44px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; text-decoration: underline; cursor: pointer; }
+.site-foot [data-install][hidden] { display: none; }
+.install { width: min(440px, 100vw); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 0; border-radius: 22px; overflow: auto; background: var(--surface); color: var(--ink); box-shadow: 0 24px 60px #0008; }
+.install:focus { outline: none; }
+.install::backdrop { background: #0a0f14b8; }
+.install .in-board { display: block; width: 100%; height: auto; direction: ltr; }
+.install .b-light { fill: var(--light); }
+.install .b-dark { fill: var(--dark); }
+.install .in-body { padding: 16px 22px max(18px, env(safe-area-inset-bottom)); }
+.install h2 { margin: 0; font: 700 2.1rem/1.25 var(--display); }
+.install p { margin: 2px 0 14px; line-height: 1.7; }
+.install ol { counter-reset: step; list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 14px; }
+.install li { counter-increment: step; display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 12px; align-items: start; line-height: 1.7; font-size: 1.05rem; }
+.install li > div { padding-top: 4px; }
+.install li::before { content: counter(step); display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--primary); color: var(--on-primary); font-weight: 700; }
+.install small { display: block; color: var(--muted); font-size: .92rem; }
+.install .in-key { display: inline-block; line-height: 1.5; font-weight: 600; padding: 2px 8px; border-radius: 7px; background: var(--raised); }
+.install .in-sign { width: 28px; height: 28px; padding: 4px; vertical-align: middle; border-radius: 7px; background: var(--raised); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.install .in-sign.up { transform: rotate(90deg); }
+.install .in-row { display: flex; gap: 10px; }
+.install .in-row .btn { flex: 1; min-height: 48px; font-size: 1.05rem; }
+.install-bar { position: fixed; z-index: 30; inset: auto 12px calc(12px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; max-width: 520px; margin-inline: auto; padding: 10px 12px; border-radius: 18px; background: #f4c553; color: #1d1606; box-shadow: 0 12px 34px #0007; }
+.install-bar[hidden] { display: none; }
+.install-bar img { flex: none; width: 48px; height: 48px; border-radius: 12px; }
+.install-bar p { flex: 1; min-width: 0; margin: 0; line-height: 1.4; }
+.install-bar strong { display: block; font-size: 1.05rem; }
+.install-bar span { display: block; font-size: .88rem; }
+.install-bar .btn { flex: none; padding-inline: 14px; background: #1d1606; color: #fff; }
+.install-bar .in-close { flex: none; width: 44px; height: 44px; margin-inline: -6px; border: 0; background: none; color: inherit; font-size: 1.5rem; cursor: pointer; }
+.install-bar :focus-visible { outline-color: #1d1606; }
+@media (max-width: 1100px) { body:not(.leaf) .install-bar { bottom: calc(84px + env(safe-area-inset-bottom)); } }
+@media (max-width: 600px) { .install { width: 100%; margin: auto 0 0; border-radius: 22px 22px 0 0; } }
+@media (max-width: 380px) { .install-bar { gap: 8px; } .install-bar span { display: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .install .in-drop { animation: in-drop .6s .25s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .install-bar { animation: in-rise .45s cubic-bezier(.22, 1, .36, 1); }
+}
+@keyframes in-drop { from { transform: translateY(-110px); } }
+@keyframes in-rise { from { transform: translateY(140px); } }

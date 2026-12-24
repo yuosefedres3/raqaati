@@ -18,24 +18,18 @@
   }
   const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
-  // اسم الزر متل ما هو مكتوب بلغة الجهاز
-  const NAMES = {
-    ios: { ar: ['إضافة إلى الشاشة الرئيسية', 'إضافة'], en: ['Add to Home Screen', 'Add'], de: ['Zum Home-Bildschirm', 'Hinzufügen'], fr: ['Sur l’écran d’accueil', 'Ajouter'], tr: ['Ana Ekrana Ekle', 'Ekle'], nl: ['Zet op beginscherm', 'Voeg toe'], sv: ['Lägg till på hemskärmen', 'Lägg till'] },
-    android: { ar: ['إضافة إلى الشاشة الرئيسية', 'تثبيت'], en: ['Add to Home screen', 'Install'], de: ['Zum Startbildschirm hinzufügen', 'Installieren'], fr: ['Ajouter à l’écran d’accueil', 'Installer'], tr: ['Ana ekrana ekle', 'Yükle'], nl: ['Toevoegen aan startscherm', 'Installeren'], sv: ['Lägg till på startskärmen', 'Installera'] },
-  };
-  const names = (kind) => NAMES[kind][(navigator.language || 'en').slice(0, 2)] || NAMES[kind].en;
   const key = (text) => `<bdi class="in-key">${text}</bdi>`;
   const SHARE = '<svg class="in-sign" viewBox="0 0 24 24" role="img" aria-label="زر المشاركة"><path d="M12 15V3m0 0L8 7m4-4 4 4M7 10H5v11h14V10h-2"/></svg>';
+  // الرسمة بتدلّ على الزر حتى لو الموبايل مش بالعربي
+  const PLUS = '<svg class="in-sign" viewBox="0 0 24 24" role="img" aria-label="مربع فيه زائد"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/></svg>';
   const dots = (cls, label) => `<svg class="in-sign ${cls}" viewBox="0 0 24 24" role="img" aria-label="${label}"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>`;
 
   function steps(kind) {
     if (kind === 'ios') {
-      const [add, ok] = names('ios');
-      return [`اكبس زر المشاركة ${SHARE}<small>ما شفته؟ اكبس ${dots('', 'التلات نقط')} أول.</small>`, `انزل شوي واختار ${key(add)}`, `اكبس ${key(ok)}. صار رقعتي بين تطبيقاتك.`];
+      return [`اكبس زر المشاركة ${SHARE}<small>ما شفته؟ اكبس ${dots('', 'التلات نقط')} أول.</small>`, `انزل شوي واختار ${key('إضافة إلى الشاشة الرئيسية')} ${PLUS}`, `اكبس ${key('إضافة')} فوق بالزاوية`];
     }
     if (kind === 'android') {
-      const [add, ok] = names('android');
-      return [`اكبس التلات نقط ${dots('up', 'التلات نقط')} بزاوية المتصفح`, `اختار ${key(add)}`, `اكبس ${key(ok)}. صار رقعتي بين تطبيقاتك.`];
+      return [`اكبس التلات نقط ${dots('up', 'التلات نقط')} بزاوية المتصفح`, `اختار ${key('إضافة إلى الشاشة الرئيسية')}`, `اكبس ${key('تثبيت')}`];
     }
     return [`اكبس ${dots('', 'التلات نقط')} أو ${SHARE} بزاوية الشاشة`, 'اختار «فتح بالمتصفح»<small>ما لقيته؟ انسخ الرابط من تحت، والصقه بـ Safari أو Chrome.</small>', 'هناك بيطلعلك زر تنزيل رقعتي'];
   }
@@ -81,7 +75,7 @@
     }
     dialog.innerHTML = `${picture()}<div class="in-body"><h2 id="install-title">رقعتي ع موبايلك</h2>${kind === 'desktop'
       ? `<p>افتح ${key(BASE.host + BASE.pathname.replace(/\/$/, ''))} من الموبايل، وبيطلعلك كيف تنزّله تطبيق. بلا متجر وبلا حساب.</p>`
-      : `<p>${kind === 'app' ? 'إنت فاتح الموقع من جوّا تطبيق تاني. اطلع للمتصفح أول:' : 'تلات كبسات، بلا متجر وبلا حساب:'}</p><ol>${steps(kind).map((s) => `<li><div>${s}</div></li>`).join('')}</ol>`}
+      : `<p>${kind === 'app' ? 'إنت فاتح الموقع من جوّا تطبيق تاني. اطلع للمتصفح أول:' : 'تلات كبسات، وبيصير رقعتي بين تطبيقاتك:'}</p><ol>${steps(kind).map((s) => `<li><div>${s}</div></li>`).join('')}</ol>`}
 <div class="in-row">${kind === 'app' || kind === 'desktop' ? '<button type="button" class="btn primary" data-copy>انسخ الرابط</button>' : ''}<button type="button" class="btn" data-close>تمام</button></div></div>`;
     dialog.showModal();
     dialog.focus();

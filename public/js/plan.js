@@ -97,7 +97,8 @@
   const mistakes = () => root.Store.pref('mistakes', []);
   // اللي لعب قبل ما تنعمل الخطة: مناخد أغلاطه المحفوظة
   const habits = () => root.Store.pref('habits', null) || mistakes().map((m) => ({ kind: kindOf(m), at: Date.now() }));
-  const order = () => from(root.CATEGORIES.flatMap((c) => c.lessons.map((l) => l.id)), root.Store.pref('start', null));
+  // «notation» كان أول درس قبل ما ننقله لبعد القطع: اللي بلّش منه بيبلّش من الأول
+  const order = () => { const start = root.Store.pref('start', null); return from(root.CATEGORIES.flatMap((c) => c.lessons.map((l) => l.id)), start === 'notation' ? null : start); };
   const nextLesson = () => order().find((id) => !root.Store.done.has(id));
   function today() {
     const now = Date.now(), last = root.Store.pref('plan', null);

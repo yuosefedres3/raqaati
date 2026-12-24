@@ -214,21 +214,22 @@
     const fresh = next && !playing && !Store.done.size && !Store.games.length;
     const level = root.Challenge.rank(root.Moments.facts());
     const host = h('div', { class: 'hero-board' });
-    const title = h('h1', {}, 'تحدّي اليوم');
+    const title = h(fresh ? 'h2' : 'h1', {}, 'تحدّي اليوم');
     const status = h('p', { class: 'status', 'aria-live': 'polite' }, 'عم حمّل التحدّي…');
     const dailyEnd = h('div', { class: 'daily-end' });
     const headlines = h('ul', { class: 'rows news-rows' });
     const section = (title, more, ...children) => h('section', { class: 'home-block' },
       h('header', {}, h('h2', {}, title), more && h('a', { href: '#' + more[0] }, more[1])), ...children);
     fill(main, h('div', { class: 'home' },
-      h('section', { class: 'hero' },
-        h('div', { class: 'hero-text' }, title, status, dailyEnd,
-          fresh && h('p', { class: 'intro' }, 'تعلّم الشطرنج من الصفر، مع مدرب بيشرحلك كل نقلة. ', UI.pageUrl('') && h('a', { href: 'guide/' }, 'شو في بالموقع؟')),
+      h('section', { class: 'hero' + (fresh ? ' fresh' : '') },
+        h('div', { class: 'hero-text' }, fresh ? h('h1', {}, 'تعلّم الشطرنج من الصفر') : [title, status, dailyEnd],
+          fresh && h('p', { class: 'intro' }, 'مدرب بيشرحلك كل نقلة بالعربي، ببلاش وبلا حساب. ', UI.pageUrl('') && h('a', { href: 'guide/' }, 'شو في بالموقع؟')),
           h('div', { class: 'hero-actions' }, fresh
             ? [h('a', { class: 'btn primary big', href: `#lesson-${next.id}` }, Store.pref('placed', null) ? `ابدأ: ${next.title}` : 'ابدأ من أول درس'), Store.pref('placed', null) ? h('a', { class: 'quiet', href: '#play' }, 'أو العب مباراة') : h('a', { class: 'quiet', href: '#level' }, 'بعرف العب. شو مستواي؟')]
             : playing ? [h('a', { class: 'btn primary big', href: '#play-game' }, 'كمّل مباراتك'), h('a', { class: 'quiet', href: '#plan' }, 'أو شوف خطة اليوم')]
               : planned ? [h('a', { class: 'btn primary big', href: '#plan' }, 'خطة اليوم'), h('a', { class: 'quiet', href: '#play' }, 'أو العب مباراة')]
-                : [h('a', { class: 'btn primary big', href: '#play' }, 'العب مباراة'), next && h('a', { class: 'quiet', href: `#lesson-${next.id}` }, `أو كمّل الدرس: ${next.title}`)])),
+                : [h('a', { class: 'btn primary big', href: '#play' }, 'العب مباراة'), next && h('a', { class: 'quiet', href: `#lesson-${next.id}` }, `أو كمّل الدرس: ${next.title}`)]),
+          fresh && [title, status, dailyEnd]),
         host),
       root.People.hero(),
       h('div', { class: 'home-rest' }, fresh ? null : planBlock(), journey(),
@@ -273,7 +274,7 @@
 
     const host = h('div', {});
     const panel = h('div', { class: 'panel' });
-    const siblings = lesson.cat.lessons, i = siblings.indexOf(lesson);
+    const i = lessons.indexOf(lesson), before = lessons[i - 1], after = lessons[i + 1];
     main.replaceChildren(h('div', { class: 'stage' }, host, panel));
     const board = createBoard(host, onMove);
     let spoken = '';
@@ -381,15 +382,17 @@
           finished && trying && h('p', { class: 'good' }, assisted ? 'خلصت مع مساعدة. أعدها لحالك لتنحسب.' : 'ممتاز، خلّصت الدرس.')),
         h('div', { class: 'row lesson-nav' },
           !trying && btn('السابق', () => { goto(at - 1); render(); }, 'btn', { disabled: at === 0 || (at === 1 && !lesson.steps[0][0]) }),
-          !trying && btn('التالي', () => { goto(at + 1); render(); }, 'btn primary', { disabled: finished }),
+          // بآخر الدرس الزر نفسه بياخدك للي بعده
+          !finished ? !trying && btn('التالي', () => { goto(at + 1); render(); }, 'btn primary')
+            : !(trying && assisted) && h('a', { class: 'btn primary', href: after ? `#lesson-${after.id}` : '#learn' }, after ? 'الدرس الجاي' : 'كل الدروس'),
           myTurn && btn('ورجيني النقلة', () => { revealed = true; assisted = true; render(); }),
           btn('من الأول', reset),
           listen,
           lesson.vs && h('a', { class: 'btn', href: `#play-${lesson.id}` }, 'العبها ضد الكمبيوتر')),
         list,
         h('div', { class: 'row between' },
-          siblings[i - 1] ? h('a', { href: `#lesson-${siblings[i - 1].id}` }, `السابق: ${siblings[i - 1].title}`) : h('span', {}),
-          siblings[i + 1] ? h('a', { href: `#lesson-${siblings[i + 1].id}` }, `الدرس الجاي: ${siblings[i + 1].title}`) : null),
+          before ? h('a', { href: `#lesson-${before.id}` }, `السابق: ${before.title}`) : h('span', {}),
+          after ? h('a', { href: `#lesson-${after.id}` }, `الدرس الجاي: ${after.title}`) : null),
         UI.share(`lesson/${lesson.id}/`, lesson.title),
       );
     }

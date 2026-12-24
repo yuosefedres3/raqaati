@@ -61,7 +61,7 @@
   }
   // from: أقل تقدير، lesson: من وين يبلّش، bot: خصم مناسب
   const LEVELS = [
-    { id: 'new', from: 0, name: 'لسا بأول الطريق', about: 'أحسن بداية: كيف بتمشي كل قطعة، وكيف بيصير المات.', lesson: 'notation', bot: '1' },
+    { id: 'new', from: 0, name: 'لسا بأول الطريق', about: 'أحسن بداية: كيف بتمشي كل قطعة، وكيف بيصير المات.', lesson: 'board', bot: '1' },
     { id: 'basics', from: 600, name: 'بتعرف القوانين', about: 'هلأ وقت تتعلّم كيف تبلّش المباراة صح.', lesson: 'principles', bot: '2' },
     { id: 'casual', from: 900, name: 'لاعب هاوي', about: 'بتشوف الأفكار البسيطة. التكتيك هو اللي بيطلّعك لفوق.', lesson: 'fork-knight', bot: '3' },
     { id: 'strong', from: 1300, name: 'لاعب قوي', about: 'التكتيك عندك منيح. ركّز على التخطيط بوسط اللعبة.', lesson: 'plan', bot: '4' },

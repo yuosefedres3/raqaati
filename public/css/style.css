@@ -1001,7 +1001,11 @@ button, a { touch-action: manipulation; }
 .champ-top progress { grid-column: 1 / -1; width: 100%; }
 @media (max-width: 800px) { .hero .daily-end { order: 3; width: 100%; } .hero .daily-streak { text-align: center; } .hero .share-row { justify-content: center; } }
 @media (max-width: 600px) {
-  .toasts { inset: auto 12px calc(84px + env(safe-area-inset-bottom)) 12px; }
+  /* فوق، محل الشعار: تحت في أزرار «التالي» و«ابدأ»، والكبسة لازم توصلها */
+  .toasts { inset: calc(4px + env(safe-area-inset-top)) 12px auto; pointer-events: none; }
+  .toast { padding-block: 5px; }
+  .toast .medal { width: 34px; height: 34px; }
+  .toast .medal .piece { width: 25px; height: 25px; }
   .medals { grid-template-columns: repeat(2, 1fr); }
   .ranks li { font-size: .82rem; }
   .moment-card { padding: 14px; }
@@ -1048,3 +1052,15 @@ button, a { touch-action: manipulation; }
 }
 .more-tiles button { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 8px 14px; border: 0; border-radius: 14px; background: var(--raised); color: var(--ink); font: 600 1.08rem/1.35 var(--body); text-align: start; cursor: pointer; }
 [data-theme="light"] .more-tiles button { background: var(--surface); }
+
+/* أول زيارة: اسم الموقع وزر البداية أول، وبعدهم تحدّي اليوم */
+.hero.fresh h2 { margin: 14px 0 0; font-size: 1.7rem; line-height: 1.2; }
+.hero.fresh .status { margin-top: -12px; }
+.hero.fresh .hero-actions { margin-top: 0; }
+@media (max-width: 800px) {
+  .hero.fresh { gap: 8px; }
+  .hero.fresh h1 { font-size: clamp(2.2rem, 10.4vw, 3.6rem); }
+  .hero.fresh .intro, .hero.fresh .hero-actions { order: 0; }
+  .hero.fresh h2 { width: 100%; margin-top: 6px; font-size: 1.4rem; }
+  .hero.fresh .status { margin-top: -6px; }
+}

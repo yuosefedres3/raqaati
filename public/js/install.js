@@ -83,7 +83,7 @@
   }
 
   // ---------- الشريط ----------
-  const BUSY = ['play', 'online', 'puzzles', 'race', 'analysis', 'setup', 'champion', 'level']; // ما منقاطع حدا عم يلعب
+  const BUSY = ['lesson', 'plan', 'play', 'online', 'puzzles', 'race', 'analysis', 'setup', 'champion', 'level']; // ما منقاطع حدا عم يلعب
   const label = () => { bar.querySelector('.btn').textContent = offer ? 'نزّله' : 'فرجيني كيف'; };
   function hideBar() { bar?.remove(); bar = null; }
   function place() { if (bar) bar.hidden = !!document.getElementById('nav') && BUSY.includes(location.hash.slice(1).split('-')[0]); }
@@ -100,14 +100,21 @@
     place();
   }
 
+  // أول شاشة للزائر لحاله: الشريط بيستنى ليسكرول أو يفتح صفحة تانية
+  function waitForMove() {
+    const go = () => { if (scrollY < 240 && location.hash === start) return; root.removeEventListener('scroll', go); root.removeEventListener('raqaati:page', go); showBar(); };
+    const start = location.hash;
+    root.addEventListener('scroll', go, { passive: true });
+    root.addEventListener('raqaati:page', go);
+  }
   root.addEventListener('raqaati:page', place);
   root.addEventListener('DOMContentLoaded', () => {
     if (installed()) return;
     for (const b of document.querySelectorAll('[data-install]')) { b.hidden = false; b.addEventListener('click', open); }
     if (where(navigator) === 'desktop' || /bot|crawl|spider|lighthouse/i.test(navigator.userAgent)) return;
     // بعد سؤال الإحصاءات، مش سوا معه
-    if (get('consent')) setTimeout(showBar, 2000);
-    else root.addEventListener('raqaati:consent', () => setTimeout(showBar, 700), { once: true });
+    if (get('consent')) waitForMove();
+    else root.addEventListener('raqaati:consent', waitForMove, { once: true });
   });
   root.Install = { open, installed, where };
 })(window);

@@ -1,6 +1,20 @@
 {
-  "updated": "2026-12-24",
+  "updated": "2026-12-25",
   "items": [
+    {
+      "tag": "بطولة العالم للسريع",
+      "title": "بطولة العالم للسريع والبليتز بإسطنبول من 26 لـ30 كانون الأول",
+      "body": "كارلسن بيدافع عن لقبيه، ومن المشاركين كاروانا وعبد الستوروف ونيبومنياشي. السريع 13 جولة، والبليتز المفتوح 19 جولة وبعدها أول أربعة بيلعبوا أدوار إقصائية.",
+      "source": "FIDE",
+      "url": "https://www.fide.com/istanbul-prepares-for-a-spectacular-end-to-the-chess-year/"
+    },
+    {
+      "tag": "بطولات",
+      "title": "براندون جيكوبسون بيفوز ببطولة سيتجس بـ9 من 10",
+      "body": "جيكوبسون أخد المركز الأول ببطولة Sunway Sitges بفارق نقطة كاملة عن فيتوشكو. موسار طلع تالت بعد مباريات بليتز فاصلة.",
+      "source": "ChessBase",
+      "url": "https://en.chessbase.com/post/sunway-sitges-2026-final-report"
+    },
     {
       "tag": "ألقاب",
       "title": "تاني أديوومي (16 سنة) كمّل شروط لقب أستاذ كبير",
@@ -16,32 +30,18 @@
       "url": "https://en.chessbase.com/post/total-chess-tour-2027-chennai"
     },
     {
-      "tag": "بطولات",
-      "title": "أريان تاري بيفوز ببوينس آيرس للسنة التانية ورا بعض",
-      "body": "تاري فاز ببطولة Szmetan-Giardelli Masters بـ6.5 من 9 وبدون ولا خسارة. فاوستينو أورو (13 سنة) وخوليو غراندا (59 سنة) تقاسموا المركز التاني، بفارق نص نقطة عنه.",
-      "source": "ChessBase",
-      "url": "https://en.chessbase.com/post/szmetan-giardelli-masters-2026-report"
-    },
-    {
-      "tag": "سباق FIDE",
-      "title": "سينداروف متصدّر سباق FIDE Circuit",
-      "body": "بطل العالم سينداروف بالمركز الأول بسباق 2026-27، وويسلي سو وراه بفارق 0.78 نقطة، وكاروانا تالت. عند السيدات بيبيسارا أساوباييفا متصدّرة قدّام جو جينر.",
-      "source": "ChessBase",
-      "url": "https://en.chessbase.com/post/fide-circuit-update-december-2026"
-    },
-    {
-      "tag": "بطولة العالم للسريع",
-      "title": "كارلسن بيدافع عن لقبيه بإسطنبول",
-      "body": "تأكدت مشاركة كارلسن ببطولة العالم للسريع والبليتز بإسطنبول من 26 لـ30 كانون الأول. السريع أول تلات أيام، وبعده البليتز يومين.",
+      "tag": "شطرنج أونلاين",
+      "title": "نيهال وسينداروف بنص نهائي Speed Chess",
+      "body": "نيهال سارين غلب ناكامورا، وبطل العالم سينداروف غلب فيروزجا بربع النهائي. الاتنين تأهلوا للأدوار النهائية بلندن.",
       "source": "Chess.com",
-      "url": "https://www.chess.com/news/view/2026-world-rapid-blitz-championships-carlsen-fields"
+      "url": "https://www.chess.com/news/view/2026-speed-chess-championship-qf-nakamura-nihal-firouzja-sindarov"
     },
     {
-      "tag": "بطولة العالم",
-      "title": "جافوخير سينداروف بطل العالم الجديد",
-      "body": "الأوزبكي سينداروف (21 سنة) غلب حامل اللقب غوكيش 7.5 مقابل 5.5 بمباراة جنيف. حسمها بتعادل بالجولة 13 يوم 10 كانون الأول، وصار بطل العالم التاسع عشر.",
-      "source": "ESPN",
-      "url": "https://www.espn.com/chess/story/_/id/50740555/gukesh-sindarov-live-fide-world-chess-championship-2026-game-13-latest-updates"
+      "tag": "بطولات",
+      "title": "هانس نيمان بيفوز ببطولة غاشيموف التذكارية",
+      "body": "الأمريكي هانس نيمان أخد المركز الأول ببطولة Gashimov Memorial، بفارق نقطة ونص عن أقرب منافس.",
+      "source": "ChessBase",
+      "url": "https://en.chessbase.com/post/gashimov-memorial-2026-final"
     }
   ]
 }

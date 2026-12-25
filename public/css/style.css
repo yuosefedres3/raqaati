@@ -806,7 +806,7 @@ button, a { touch-action: manipulation; }
 .plan figcaption { margin-top: 10px; color: var(--muted); font-size: .9rem; }
 .plan-steps { list-style: none; margin: 24px 0 0; padding: 0; }
 .plan-steps a { display: flex; align-items: center; gap: 16px; min-height: 76px; padding-inline-end: 12px; text-decoration: none; }
-.plan-steps .tile { position: relative; flex: none; align-self: stretch; width: 76px; display: grid; place-items: center; background: var(--light); font: 600 1.8rem var(--body); color: var(--on-gold); }
+.plan-steps .tile { position: relative; flex: none; align-self: stretch; width: 68px; display: grid; place-items: center; background: var(--light); font: 600 1.8rem var(--body); color: var(--on-gold); }
 .plan-steps li:nth-child(even) .tile { background: var(--dark); }
 
 .plan-steps li:first-child .tile { border-radius: 0 6px 0 0; }
@@ -912,18 +912,41 @@ button, a { touch-action: manipulation; }
 .best-move small { color: var(--muted); font-size: .9rem; }
 .best-move .san { font: 700 1.7rem/1.2 var(--body); color: var(--accent-ink); }
 @media (max-width: 600px) { .tray { height: 44px; } .slot { width: 44px; height: 44px; } }
-/* على الموبايل: الدور والحساب والنتيجة أول شي تحت الرقعة */
+.setup .player { height: 48px; }
+.setup .sheet { max-height: 132px; }
+.setup .verdict { font-weight: 600; }
+.setup .arrange .sq { cursor: pointer; }
+.board-name { flex: 1; min-width: 0; font: 600 1.15rem/1.5 var(--body); color: var(--ink); background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 4px 2px; }
+.board-name:hover { border-color: var(--rule); }
+.board-name:focus { outline: none; border-color: var(--accent); }
+.board-actions { display: flex; gap: 6px; flex: none; }
+.btn.danger { background: var(--bad); color: #1d0b09; }
+.strip { display: flex; gap: 8px; flex: none; overflow-x: auto; scrollbar-width: thin; padding: 2px 2px 6px; }
+.mini { flex: none; width: 76px; display: grid; justify-items: center; gap: 4px; padding: 0; border: 0; background: none; color: var(--muted); font: 500 .76rem/1.5 var(--body); cursor: pointer; }
+.mini > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini:hover, .mini[aria-pressed='true'] { color: var(--ink); }
+.thumb { display: grid; width: 60px; height: 60px; border-radius: 6px; overflow: hidden; background: conic-gradient(var(--dark) 25%, var(--light) 0 50%, var(--dark) 0 75%, var(--light) 0) 0 0 / 25% 25%; }
+.thumb svg { width: 100%; height: 100%; }
+.mini[aria-pressed='true'] .thumb { box-shadow: 0 0 0 3px var(--accent); }
+.thumb.new { place-items: center; background: var(--raised); color: var(--ink); font-size: 1.9rem; line-height: 1; }
+.ready { display: flex; flex-wrap: wrap; gap: 6px; }
+.ready .btn { font-size: .85rem; font-weight: 500; padding: 5px 12px; min-height: 38px; }
+.fen summary { cursor: pointer; font-size: .95rem; min-height: 38px; display: list-item; align-content: center; }
+.fen p { margin: 0 0 8px; font-size: .9rem; line-height: 1.7; }
+.fen input { width: 100%; font: .85rem/1.6 var(--body); color: var(--ink); background: var(--raised); border: 0; border-radius: 9px; padding: 9px 12px; margin-bottom: 8px; }
+.setup .tool[aria-pressed='true'] { color: var(--accent-ink); }
+/* على الموبايل: الوضع والأسهم والأدوات أول شي تحت الرقعة، وبعدها الرقع والنتيجة */
 @media (max-width: 1100px) {
-  .setup .feed, .setup .dock { display: contents; }
-  .setup .panel > .feed > * { order: 7; }
-  .setup .panel > .feed > .field { order: 1; }
-  .setup .panel > .feed > .field > span { display: none; }
-  .setup .panel > .feed > .btn.primary { order: 2; }
-  .setup .panel > .feed > .status { order: 3; }
-  .setup .panel > .feed > .best { order: 4; }
-  .setup .panel .stepper { order: 5; }
-  .setup .panel > .feed > .sheet { order: 6; }
-  .setup .panel .tools { order: 8; }
+  .setup .panel > div:has(> .modes) { order: 1; }
+  .setup .dock { order: 2; }
+  .setup .strip { order: 3; }
+  .setup .feed { order: 4; }
+  .setup .panel-head { display: flex; order: 5; }
+}
+@media (max-width: 600px) {
+  .setup .player { height: 44px; }
+  .ready .btn, .fen summary, .board-actions .btn { min-height: 44px; }
+  .board-name, .fen input { font-size: 16px; }
 }
 
 /* ---------- لوح «المزيد» على الموبايل ---------- */

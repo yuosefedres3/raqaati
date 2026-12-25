@@ -240,7 +240,7 @@
         linkRow('race', 'Q', 'سباق الألغاز', 'تلات دقايق، كم لغز بتقدر تحل؟', Store.pref('race', 0) > 0 && h('b', {}, Store.pref('race', 0))),
         linkRow('champion', 'K', 'العب مكان البطل', 'احزر نقلات أبطال عرب، وفيشر ومورفي'),
         linkRow('puzzles', 'N', 'ألغاز تكتيكية', 'لاقي النقلة اللي بتربح', h('b', {}, Store.pref('puzzles', {}).value || 800)),
-        linkRow('setup', 'B', 'رتّب الرقعة', 'حط الأحجار على كيفك، والمحرك بيعطيك أفضل لعب'),
+        linkRow('setup', 'B', 'رتّب الرقعة', 'أكتر من رقعة: رتّب الأحجار، والعب عليها، والمحرك بيقيّم'),
         linkRow('games', level.now.piece, 'مبارياتي ومستواك', level.next ? `إنت ${level.now.name}. باقي ${level.left} نقطة لتصير ${level.next.name}` : 'وصلت لأعلى مستوى', h('b', {}, Rating.mine().value)))),
       section('آخر الأخبار', ['news', 'كل الأخبار'], headlines))));
     root.Puzzles.daily(host, title, status, dailyEnd);

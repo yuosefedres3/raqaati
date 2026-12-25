@@ -25,7 +25,8 @@
     let out;
     if (end) out = { cp: end.type === 'mate' ? (end.winner === 'w' ? 10000 : -10000) : 0, mate: null, best: null, second: null };
     else {
-      const r = await UI.engine.search(fen, { depth: 13, multipv: 2 });
+      // بالنهايات القطع قليلة، فالحساب الأعمق سريع وبيلاقي الترقية والمات
+      const r = await UI.engine.search(fen, { depth: chess.board.filter(Boolean).length <= 7 ? 22 : 13, multipv: 2 });
       const sign = chess.turn === 'w' ? 1 : -1;
       const white = (s) => (s.mate != null ? { mate: s.mate * sign, cp: Math.sign(s.mate * sign) * 10000 } : { mate: null, cp: s.cp * sign });
       out = Object.assign(white(r), { best: r.best, second: r.second && white(r.second) });
@@ -72,6 +73,7 @@
   const ICONS = {
     hint: 'M9 21h6v-1H9zm3-19a7 7 0 0 0-4 12.700V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.300A7 7 0 0 0 12 2z',
     undo: 'M12 5V1L6 6.500 12 12V8a5 5 0 1 1-5 5H4a8 8 0 1 0 8-8z',
+    redo: 'M12 5V1l6 5.500L12 12V8a5 5 0 1 0 5 5h3a8 8 0 1 1-8-8z',
     flip: 'M7 3 3 8h3v9h2V8h3zm10 18 4-5h-3V7h-2v9h-3z',
     sound: 'M4 9v6h4l5 5V4L8 9zm12.500 3a4.500 4.500 0 0 0-2.500-4v8a4.500 4.500 0 0 0 2.500-4z',
     mute: 'M4 9v6h4l5 5V4L8 9zm11 .400 1.400-1.400 2.600 2.600L21.600 8 23 9.400 20.400 12 23 14.600 21.600 16 19 13.400 16.400 16 15 14.600l2.600-2.600z',
@@ -709,7 +711,7 @@
           (analysis || over) && moves.length > 0 && reviewing === null && moves.some((m) => !m.review) && btn('حلّل المباراة', review, 'btn primary wide'),
           summary(),
           moveList(),
-          analysis && (options.setup || !moves.length) && h('a', { class: 'btn wide', href: '#setup' }, options.setup ? 'ارجع لترتيب الأحجار' : 'رتّب الأحجار على كيفك')),
+          analysis && !moves.length && h('a', { class: 'btn wide', href: '#setup' }, 'رتّب الأحجار على كيفك')),
         h('div', { class: 'dock' },
           h('div', { class: 'stepper', dir: 'ltr' },
             stepper(cursor, moves.length, go)),

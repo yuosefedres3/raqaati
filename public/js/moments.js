@@ -46,7 +46,7 @@
   const shelf = h('div', { class: 'toasts', role: 'status' });
   document.body.append(shelf);
   function toast(icon, text) {
-    const el = h('a', { class: 'toast', href: '#games' }, h('span', { class: 'medal got', 'aria-hidden': 'true' }, icon), h('strong', {}, text));
+    const el = h('a', { class: 'toast', href: '#profile' }, h('span', { class: 'medal got', 'aria-hidden': 'true' }, icon), h('strong', {}, text));
     shelf.append(el);
     setTimeout(() => el.remove(), 6000);
   }
@@ -221,6 +221,7 @@
       if (record) Store.setPref('race', solved);
       played = seed; seed = Challenge.newSeed();
       beat = rival; rival = null;
+      if (solved) root.Profile.touch();
       UI.track('race_done', { score: solved });
       Sound.play('win');
       render();
@@ -320,6 +321,7 @@
       settle(Math.min(hero.to, moves.length));
       const score = Challenge.percent(points, hero), all = Store.pref('heroes', {});
       if (score > (all[hero.id] ?? -1)) Store.setPref('heroes', Object.assign({}, all, { [hero.id]: score }));
+      root.Profile.touch();
       UI.track('champion_done', { item_id: hero.id, score });
       render();
       check();

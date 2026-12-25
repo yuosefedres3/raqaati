@@ -13,7 +13,7 @@
   const keyOf = (g) => `${g.played_at}|${g.moves}`;
   const mergeGames = (list) => {
     const all = new Map(list.concat(games).map((g) => [keyOf(g), g]));
-    games = [...all.values()].sort((a, b) => b.played_at.localeCompare(a.played_at)).slice(0, 30);
+    games = [...all.values()].sort((a, b) => b.played_at.localeCompare(a.played_at)).slice(0, 100);
   };
 
   // كتابة وحدة بكل مرة، وبتقرا اللي محفوظ قبل ما تكتب حتى ما تمسح شغل جهاز تاني
@@ -72,6 +72,7 @@
     markDone(id) {
       if (done.has(id)) return;
       done.add(id);
+      root.Profile?.touch();
       write('done', [...done]);
       if (mode === 'cloud') pushCloud();
       if (mode === 'server') post('api/progress', { lesson: id }).catch(() => {});
@@ -79,7 +80,8 @@
     },
     saveGame(game) {
       const record = Object.assign({ played_at: new Date().toISOString() }, game);
-      games = [record, ...games].slice(0, 30);
+      root.Profile?.played(record);
+      games = [record, ...games].slice(0, 100);
       write('games', games);
       if (mode === 'cloud') pushCloud();
       if (mode === 'server') post('api/games', game).catch(() => {});

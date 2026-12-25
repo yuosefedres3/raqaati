@@ -85,6 +85,7 @@
       const change = score === null ? 0 : Rating.change(s.value, puzzle.rating, score, s.games);
       delta = change;
       save({ spoiled: true, value: Math.max(100, s.value + change), games: s.games + (score === null ? 0 : 1) });
+      if (score !== null) root.Profile.log('puzzles', stats().value, stats().value - s.value);
     }
     function finish(solved) {
       const s = stats();
@@ -106,6 +107,8 @@
         }
       }
       save(patch);
+      if (patch.games) root.Profile.log('puzzles', patch.value, delta);
+      if (solved) root.Profile.touch();
       state = solved ? 'solved' : 'shown';
       if (solved) root.Moments.check();
     }
@@ -305,6 +308,7 @@
       show();
       if (mate || at >= puzzle.moves.length) {
         keep(Challenge.solve(mine));
+        root.Profile.touch();
         won();
         UI.track('daily_solved', { tries: mine.tries, streak: mine.streak });
         host.closest('.hero')?.classList.add('won');

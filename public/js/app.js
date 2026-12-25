@@ -13,8 +13,8 @@
   };
   const TIKTOK = 'https://www.tiktok.com/@raqaati.chess';
   const PAGES = [
-    ['home', 'الرئيسية', 'K'], ['play', 'العب', 'N'], ['puzzles', 'ألغاز', 'Q'], ['online', 'أونلاين', 'R'], ['learn', 'تعلّم', 'P'], ['openings', 'الافتتاحيات', 'B'],
-    ['analysis', 'حلّل', 'Q'], ['library', 'الموسوعة', 'R'], ['videos', 'فيديوهات', 'B'], ['people', 'لاعبين عرب', 'K'], ['stories', 'قصص', 'Q'], ['news', 'الأخبار', 'P'], ['games', 'مبارياتي', 'R'],
+    ['home', 'الرئيسية', 'K'], ['play', 'العب', 'N'], ['puzzles', 'ألغاز', 'Q'], ['online', 'أونلاين', 'R'], ['learn', 'تعلّم', 'P'], ['profile', 'بروفايلي', 'N'], ['openings', 'الافتتاحيات', 'B'],
+    ['analysis', 'حلّل', 'Q'], ['library', 'الموسوعة', 'R'], ['videos', 'فيديوهات', 'B'], ['people', 'لاعبين عرب', 'K'], ['stories', 'قصص', 'Q'], ['news', 'الأخبار', 'P'],
   ];
   // لوح «المزيد» على الموبايل: بيطلع من تحت، وبيتسكّر بالسحب لتحت أو بكبسة برّا
   const settingsHost = document.getElementById('settings');
@@ -36,9 +36,10 @@
   function openMore(active) {
     const list = PAGES.filter(([id]) => !['home', 'play', 'puzzles', 'learn'].includes(id));
     list.splice(list.findIndex(([id]) => id === 'analysis') + 1, 0, ['setup', 'رتّب الرقعة', 'N']);
-    list.unshift(['race', 'سباق الألغاز', 'Q'], ['champion', 'مكان البطل', 'K']);
+    list.splice(list.findIndex(([id]) => id === 'profile'), 1);
+    list.unshift(['profile', 'بروفايلي', 'N'], ['race', 'سباق الألغاز', 'Q'], ['champion', 'مكان البطل', 'K']);
     const here = ['setup', 'race', 'champion'].includes(parse().page) ? parse().page : active;
-    fill(tiles, list.map(([id, title, piece]) => h('a', { href: '#' + id, 'aria-current': here === id ? 'page' : null, onclick: closeMore }, icon(piece), h('span', {}, title))));
+    fill(tiles, list.map(([id, title, piece]) => h('a', { href: '#' + id, 'aria-current': here === id ? 'page' : null, onclick: closeMore }, id === 'profile' ? root.Profile.face() : icon(piece), h('span', {}, title))));
     if (UI.pageUrl('')) tiles.append(h('a', { class: 'wide', href: 'guide/' }, icon('K'), h('span', {}, 'شو في بالموقع؟', h('small', {}, 'شرح كل قسم وكل زر'))));
     if (root.Install && !root.Install.installed()) tiles.append(h('button', { type: 'button', class: 'wide', onclick: () => { closeMore(); root.Install.open(); } }, icon('P'), h('span', {}, 'نزّل رقعتي تطبيق', h('small', {}, 'ع شاشة موبايلك، بلا متجر'))));
     tiles.append(h('a', { class: 'wide', href: TIKTOK, target: '_blank', rel: 'noopener', onclick: () => UI.track('tiktok_click') }, icon('Q'), h('span', {}, 'قناتنا ع تيك توك', h('small', {}, h('bdi', { dir: 'ltr' }, '@raqaati.chess')))));
@@ -65,16 +66,22 @@
   handle.addEventListener('pointerup', letGo);
   handle.addEventListener('pointercancel', letGo);
 
+  // صورتك فوق على الموبايل، وبتفتح بروفايلك
+  const me = h('a', { class: 'me-link', href: '#profile', 'aria-label': 'بروفايلي' });
+  nav.after(me);
+  root.addEventListener('raqaati:me', () => drawNav());
+
   function drawNav() {
     const { page } = parse();
-    const active = page === 'lesson' || page === 'cat' || page === 'plan' || page === 'level' ? 'learn' : page === 'story' ? 'stories' : page === 'setup' ? 'analysis' : page === 'race' ? 'puzzles' : page === 'champion' ? 'stories' : page;
+    const active = page === 'lesson' || page === 'cat' || page === 'plan' || page === 'level' ? 'learn' : page === 'story' ? 'stories' : page === 'setup' ? 'analysis' : page === 'race' ? 'puzzles' : page === 'champion' ? 'stories' : page === 'games' ? 'profile' : page;
     // على الموبايل: أربع أقسام تحت، والباقي ورا «المزيد»
     closeMore();
-    const MAIN = ['home', 'play', 'puzzles', 'online', 'learn'];
+    const MAIN = ['home', 'play', 'puzzles', 'online', 'learn', 'profile'];
     const TABS = ['home', 'play', 'puzzles', 'learn'];
     const more = btn([h('span', { class: 'dots3', 'aria-hidden': 'true' }, h('i', {}), h('i', {}), h('i', {})), h('span', {}, 'المزيد')],
       () => openMore(active), 'more' + (TABS.includes(active) ? '' : ' on'), { 'aria-haspopup': 'dialog' });
-    nav.replaceChildren(...PAGES.map(([id, title, piece]) => h('a', { href: '#' + id, class: (TABS.includes(id) ? '' : 'extra') + (MAIN.includes(id) ? '' : ' minor'), 'aria-current': active === id ? 'page' : null }, MAIN.includes(id) ? icon(piece) : null, h('span', {}, title))), UI.pageUrl('') ? h('a', { href: 'guide/', class: 'extra minor' }, h('span', {}, 'شو في بالموقع؟')) : '', more);
+    nav.replaceChildren(...PAGES.map(([id, title, piece]) => h('a', { href: '#' + id, class: (TABS.includes(id) ? '' : 'extra') + (MAIN.includes(id) ? '' : ' minor'), 'aria-current': active === id ? 'page' : null }, id === 'profile' ? root.Profile.face('ico') : MAIN.includes(id) ? icon(piece) : null, h('span', {}, title))), UI.pageUrl('') ? h('a', { href: 'guide/', class: 'extra minor' }, h('span', {}, 'شو في بالموقع؟')) : '', more);
+    fill(me, root.Profile.face());
     const current = nav.querySelector('[aria-current]');
     if (current && nav.scrollWidth > nav.clientWidth) nav.scrollBy({ left: current.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - current.offsetWidth) / 2 });
   }
@@ -241,7 +248,7 @@
         linkRow('champion', 'K', 'العب مكان البطل', 'احزر نقلات أبطال عرب، وفيشر ومورفي'),
         linkRow('puzzles', 'N', 'ألغاز تكتيكية', 'لاقي النقلة اللي بتربح', h('b', {}, Store.pref('puzzles', {}).value || 800)),
         linkRow('setup', 'B', 'رتّب الرقعة', 'أكتر من رقعة: رتّب الأحجار، والعب عليها، والمحرك بيقيّم'),
-        linkRow('games', level.now.piece, 'مبارياتي ومستواك', level.next ? `إنت ${level.now.name}. باقي ${level.left} نقطة لتصير ${level.next.name}` : 'وصلت لأعلى مستوى', h('b', {}, Rating.mine().value)))),
+        linkRow('profile', level.now.piece, 'بروفايلك ومستواك', level.next ? `إنت ${level.now.name}. باقي ${level.left} نقطة لتصير ${level.next.name}` : 'وصلت لأعلى مستوى', h('b', {}, Rating.mine().value)))),
       section('آخر الأخبار', ['news', 'كل الأخبار'], headlines))));
     root.Puzzles.daily(host, title, status, dailyEnd);
     loadNews().then((news) => {
@@ -424,6 +431,7 @@
     createBoard(host, () => {}).set(chess, { last });
     return host;
   };
+  UI.preview = preview;
   function storiesPage() {
     const token = UI.view;
     fill(main, h('h1', {}, 'قصص من تاريخ الشطرنج'), h('p', {}, 'عم حمّل…'));
@@ -538,81 +546,6 @@
     }).catch(() => { if (UI.alive(token)) fill(main, h('h1', {}, 'الأخبار'), h('p', { class: 'bad' }, 'ما قدرت حمّل الأخبار. حدّث الصفحة.')); });
   }
 
-  // خط تقييمك: منرجع لورا من تقييمك الحالي بفرق كل مباراة
-  function ratingSeries() {
-    let value = Rating.mine().value;
-    const series = [value];
-    for (const g of Store.games) if (g.delta != null) { value -= g.delta; series.unshift(value); }
-    return series;
-  }
-  function progressBlock() {
-    const series = ratingSeries();
-    const low = Math.min(...series) - 20, high = Math.max(...series) + 20;
-    const points = series.map((v, i) => `${(i / (series.length - 1) * 600).toFixed(1)},${(150 - (v - low) / (high - low) * 140 - 5).toFixed(1)}`);
-    let chart = null;
-    if (series.length > 1) {
-      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      svg.setAttribute('viewBox', '0 0 600 150');
-      svg.setAttribute('preserveAspectRatio', 'none');
-      svg.setAttribute('role', 'img');
-      svg.setAttribute('aria-label', `تقييمك من ${series[0]} لـ ${series[series.length - 1]}`);
-      const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-      line.setAttribute('points', points.join(' '));
-      svg.append(line);
-      chart = h('figure', { class: 'trend', dir: 'ltr' }, svg, h('figcaption', {}, h('span', {}, series[0]), h('span', {}, `آخر ${series.length - 1} مباريات`), h('b', {}, series[series.length - 1])));
-    }
-    const phases = Store.pref('phases', {});
-    const names = { opening: 'بالافتتاحية', middlegame: 'بوسط اللعبة', endgame: 'بالنهاية' };
-    const lessons = { opening: '#cat-openings', middlegame: '#cat-middlegame', endgame: '#cat-endgame' };
-    const total = Object.keys(names).reduce((sum, k) => sum + (phases[k] || 0), 0);
-    const worst = Object.keys(names).sort((x, y) => (phases[y] || 0) - (phases[x] || 0))[0];
-    return h('section', { class: 'my-progress' },
-      chart && h('div', {}, h('h2', {}, 'تقدّمك'), chart),
-      total ? h('div', {}, h('h2', {}, 'وين عم تغلط'),
-        h('ul', { class: 'phases' }, Object.entries(names).map(([k, label]) => h('li', {}, h('span', {}, label), h('progress', { value: phases[k] || 0, max: total, 'aria-label': label }), h('b', {}, phases[k] || 0)))),
-        h('p', {}, `أكتر أغلاطك ${names[worst]}. `, h('a', { href: lessons[worst] }, 'دروسها'), ' أو ', h('a', { href: '#puzzles-mine' }, 'حلّ أغلاطك'))) : null);
-  }
-
-  function backupBlock() {
-    const note = h('p', { class: 'muted', 'aria-live': 'polite' }, 'التقدّم محفوظ بهالمتصفح. نزّل نسخة قبل ما تمسح بياناته أو تنقل على جهاز تاني.');
-    const file = h('input', { type: 'file', accept: '.json,application/json', hidden: '' });
-    file.addEventListener('change', async () => {
-      try {
-        Store.importData(JSON.parse(await file.files[0].text()));
-        location.reload();
-      } catch { fill(note, 'هاد الملف مش نسخة من رقعتي.'); }
-    });
-    const save = () => {
-      const url = URL.createObjectURL(new Blob([JSON.stringify(Store.exportData())], { type: 'application/json' }));
-      const link = h('a', { href: url, download: `raqaati-${new Date().toISOString().slice(0, 10)}.json` });
-      document.body.append(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    };
-    return h('section', { class: 'backup' }, h('h2', {}, 'نسخة احتياطية'), note, h('div', { class: 'row' }, btn('نزّل نسخة', save), btn('رجّع نسخة', () => file.click())), file);
-  }
-
-  function gamesPage() {
-    const results = { win: 'ربح', loss: 'خسارة', draw: 'تعادل' };
-    const count = (r) => Store.games.filter((g) => g.result === r).length;
-    const stat = (value, label) => h('div', { class: 'stat' }, h('b', {}, value), h('span', {}, label));
-    const final = (g) => { try { return preview(g.moves.split(' '), Infinity); } catch { return null; } };
-    fill(main, h('h1', {}, 'مبارياتي'),
-      h('div', { class: 'stats' }, stat(Rating.mine().value, 'تقييمك'), stat(count('win'), 'ربح'), stat(count('draw'), 'تعادل'), stat(count('loss'), 'خسارة')),
-      root.Moments.levelBlock(),
-      progressBlock(),
-      Store.games.length ? h('ul', { class: 'games' }, Store.games.map((g) => h('li', {},
-        final(g),
-        h('div', {},
-          h('p', {}, h('strong', { class: g.result }, results[g.result]), g.delta != null ? h('bdi', { dir: 'ltr', class: 'delta' }, g.delta >= 0 ? `+${g.delta}` : g.delta) : null),
-          h('span', {}, `${g.level === 'online' ? 'أونلاين' : 'ضد ' + (Game.LEVELS.find((l) => l.id === g.level)?.name || 'المحرك')}، ${g.color === 'w' ? 'أبيض' : 'أسود'}`),
-          h('span', { class: 'muted' }, new Date(g.played_at).toLocaleDateString('ar')),
-          h('a', { class: 'btn', href: `#analysis-${Date.parse(g.played_at)}` }, 'حلّلها')))))
-        : h('p', {}, 'لسا ما خلّصت أي مباراة. ', h('a', { href: '#play' }, 'العب وحدة هلأ')),
-      backupBlock());
-  }
-
   // ---------- الإعدادات: لون الرقعة والمظهر ----------
   function settings() {
     const host = document.getElementById('settings');
@@ -655,7 +588,7 @@
     UI.view++;
     const { page, id } = parse();
     drawNav();
-    const pages = { home, learn, plan: planPage, cat: () => category(id), lesson: () => lessonPage(id), play: () => playPage(id), analysis: () => analysisPage(id), setup: () => root.Setup.page(), openings: Pages.openings, library, people: () => root.People.people(id), videos: () => root.People.videos(), online: () => Lobby(...id.split('-')), stories: storiesPage, story: () => storyPage(id), news: newsPage, games: gamesPage, race: () => root.Moments.race(id), level: () => root.Level(), champion: () => root.Moments.heroes(id), puzzles: () => root.Puzzles(id) };
+    const pages = { home, learn, plan: planPage, cat: () => category(id), lesson: () => lessonPage(id), play: () => playPage(id), analysis: () => analysisPage(id), setup: () => root.Setup.page(), openings: Pages.openings, library, people: () => root.People.people(id), videos: () => root.People.videos(), online: () => Lobby(...id.split('-')), stories: storiesPage, story: () => storyPage(id), news: newsPage, profile: () => root.Profile.page(id), games: () => root.Profile.page('games'), race: () => root.Moments.race(id), level: () => root.Level(), champion: () => root.Moments.heroes(id), puzzles: () => root.Puzzles(id) };
     (pages[page] || home)();
     window.scrollTo(0, 0);
     root.dispatchEvent(new Event('raqaati:page'));

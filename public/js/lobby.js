@@ -38,6 +38,7 @@
           h('section', { class: 'panel' },
             h('label', { class: 'pick' }, h('span', {}, `اسمك (تقييمك ${Rating.mine().value})`),
               h('input', { type: 'text', maxlength: 16, value: Store.pref('name', ''), placeholder: 'مثلاً: سامر', oninput: (e) => Store.setPref('name', e.target.value.trim()) })),
+            h('p', { class: 'muted small' }, h('a', { href: '#profile' }, 'غيّر صورتك من بروفايلك')),
             group('الوقت', control, Rating.TIMES, (v) => { control = v; Store.setPref('online-time', v); draw(); }),
             group('لونك', mine, [['w', [piece('K'), 'الأبيض']], ['r', [h('span', { class: 'face both', 'aria-hidden': 'true' }, root.pieceIcon('K'), root.pieceIcon('k')), 'عشوائي']], ['b', [piece('k'), 'الأسود']]],
               (v) => { mine = v; Store.setPref('online-color', v); draw(); }, 'colors'),
@@ -50,7 +51,7 @@
               h('input', { type: 'text', dir: 'ltr', 'aria-label': 'رابط الدعوة', placeholder: 'https://…#online-…', oninput: (e) => e.target.setCustomValidity('') }),
               h('button', { type: 'submit', class: 'btn' }, 'ادخل')),
             last && h('p', {}, h('a', { href: last }, 'ارجع لآخر مباراة')),
-            h('p', { class: 'muted small' }, 'بينبعت اسمك وتقييمك ونقلاتك عن طريق خادم رسائل عام ومجاني (broker.emqx.io).'))));
+            h('p', { class: 'muted small' }, 'بينبعت اسمك وصورتك وتقييمك ونقلاتك عن طريق خادم رسائل عام ومجاني (broker.emqx.io).'))));
     }
     draw();
   }

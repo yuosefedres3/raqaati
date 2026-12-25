@@ -279,7 +279,7 @@
       }
       const opponent = online ? rival.rating : LEVELS.find((l) => l.id === level).elo;
       if (!assisted && moves.length > 1) delta = Rating.record(opponent, over.key);
-      Store.saveGame({ level: online ? 'online' : level, color, result: over.key, delta, moves: moves.map((x) => x.san).join(' ') });
+      Store.saveGame({ level: online ? 'online' : level, color, result: over.key, delta, rival: online ? { name: rival.name, rating: rival.rating } : undefined, moves: moves.map((x) => x.san).join(' ') });
       root.Moments.check();
     }
 
@@ -361,7 +361,7 @@
     const publish = (flag) => {
       if (flag === 'w' || flag === 'b') flagged = flag;
       room.send(color, { moves: moves.map((m) => m.uci), times: moves.map((m) => m.left), resigned: !!over?.resigned, flagged,
-        draw: drawOffer, rematch, name: Store.pref('name', ''), rating: Rating.mine().value, at: Date.now() });
+        draw: drawOffer, rematch, name: Store.pref('name', ''), rating: Rating.mine().value, avatar: root.Profile.myAvatar(), at: Date.now() });
     };
     const opponentHere = () => Date.now() - seen < 25000;
     function receive(side, state, live) {
@@ -373,7 +373,8 @@
       if (theirs) {
         const name = typeof state.name === 'string' ? state.name.slice(0, 16) : '';
         const rating = Number.isFinite(state.rating) ? Math.min(3500, Math.max(100, Math.round(state.rating))) : 800;
-        if (name !== rival.name || rating !== rival.rating) { rival = { name, rating }; changed = true; }
+        const avatar = root.Profile.avatarOf(state.avatar);
+        if (name !== rival.name || rating !== rival.rating || avatar?.piece !== rival.avatar?.piece || avatar?.tone !== rival.avatar?.tone) { rival = { name, rating, avatar }; changed = true; }
         const offer = Number.isInteger(state.draw) ? state.draw : null;
         if (offer !== theirDraw) { theirDraw = offer; changed = true; }
         if (!!state.rematch !== theirRematch) { theirRematch = !!state.rematch; changed = true; }
@@ -600,9 +601,10 @@
       const taken = Object.keys(FULL).flatMap((t) => Array(Math.max(0, FULL[t] - (count[other][t] || 0))).fill(other === 'w' ? t.toUpperCase() : t));
       const lead = side === 'w' ? diff : -diff;
       const turn = !over && !position.result() && position.turn === side;
+      const face = mine ? root.Profile.myAvatar() : online && !analysis ? rival.avatar : null;
       el.className = 'player' + (turn ? ' turn' : '');
       fill(el,
-        h('span', { class: 'avatar ' + side, 'data-bot': robot?.id, 'aria-hidden': 'true' }, root.pieceIcon(robot ? robot.piece : side === 'w' ? 'K' : 'k')),
+        face ? root.Profile.avatar(face) : h('span', { class: 'avatar ' + side, 'data-bot': robot?.id, 'aria-hidden': 'true' }, root.pieceIcon(robot ? robot.piece : side === 'w' ? 'K' : 'k')),
         h('span', { class: 'who' }, h('strong', {}, name, rating != null ? h('em', {}, rating) : null), note ? h('small', {}, note) : null),
         h('span', { class: 'taken', dir: 'ltr', 'aria-label': lead > 0 ? `متقدّم بـ ${lead}` : null }, taken.map((p) => root.pieceIcon(p)), lead > 0 ? h('b', {}, `+${lead}`) : null),
         turn && thinking && !mine && !analysis ? h('span', { class: 'dots', 'aria-label': 'عم يفكر' }, h('i', {}), h('i', {}), h('i', {})) : null,
@@ -625,12 +627,12 @@
       const title = { win: 'ربحت!', loss: 'خسرت', draw: 'تعادل' }[over.key];
       // مين لعب مع مين، والنتيجة بينكم
       const robot = bot ? LEVELS.find((l) => l.id === level) : null;
-      const who = (side, name, piece, id) => h('div', { class: 'who-end' }, h('span', { class: 'face', 'data-bot': id, 'aria-hidden': 'true' }, root.pieceIcon(id || side === 'w' ? piece : piece.toLowerCase())), h('span', {}, name));
+      const who = (side, name, piece, id, face) => h('div', { class: 'who-end' }, h('span', { class: 'face', 'data-bot': id, 'data-tone': face?.tone, 'aria-hidden': 'true' }, root.pieceIcon(face ? face.piece : id || side === 'w' ? piece : piece.toLowerCase())), h('span', {}, name));
       const points = { win: ['1', '0'], loss: ['0', '1'], draw: ['½', '½'] }[over.key];
       const versus = h('div', { class: 'versus' },
-        who(color, Store.pref('name', '') || 'إنت', 'K'),
+        who(color, Store.pref('name', '') || 'إنت', 'K', null, root.Profile.myAvatar()),
         h('b', { dir: 'ltr', 'aria-label': title }, `${points[1]} - ${points[0]}`),
-        who(color === 'w' ? 'b' : 'w', online ? rival.name || 'صاحبك' : robot.name, robot?.piece || 'K', robot?.id));
+        who(color === 'w' ? 'b' : 'w', online ? rival.name || 'صاحبك' : robot.name, robot?.piece || 'K', robot?.id, online ? rival.avatar : null));
       fill(result, h('div', { class: 'card-over ' + over.key },
         h('h2', {}, title), h('p', {}, over.text), versus,
         delta != null && h('p', { class: 'rating-change' }, 'تقييمك ', score, ' ', h('bdi', { dir: 'ltr', class: delta >= 0 ? 'good' : 'bad' }, delta >= 0 ? `+${delta}` : delta)),

@@ -123,5 +123,6 @@
   }
 
   root.Pages.openings = page;
+  root.Pages.loadOpenings = load;
   root.Pages.currentLine = () => line.slice();
 })(this);

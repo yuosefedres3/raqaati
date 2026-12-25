@@ -1,8 +1,8 @@
 // بدون نت: منجرّب الشبكة أول (حتى توصلك التحديثات)، وإذا ما في منرجع للنسخة المحفوظة
-const CACHE = 'raqaati-18';
+const CACHE = 'raqaati-19';
 const CORE = ['./', 'index.html', 'css/style.css', 'css/fonts.css', 'fonts/markazi-arabic.woff2', 'fonts/plex-400-arabic.woff2', 'fonts/plex-500-arabic.woff2', 'fonts/plex-600-arabic.woff2', 'assets/pieces.svg', 'data/openings.json', 'data/stories.json', 'data/news.json', 'data/puzzles.json', 'data/champions.json', 'data/videos.json',
   'engine/stockfish-19-lite-single.js', 'engine/stockfish-19-lite-single.wasm',
-  ...['chess', 'explain', 'data', 'encyclopedia', 'engine', 'rating', 'mistakes', 'plan', 'board', 'store', 'sound', 'speech', 'ui', 'challenge', 'moments', 'online', 'game', 'setup', 'openings', 'lobby', 'puzzles', 'level', 'people', 'app'].map((n) => `js/${n}.js`)];
+  ...['chess', 'explain', 'data', 'encyclopedia', 'engine', 'rating', 'mistakes', 'plan', 'board', 'store', 'sound', 'speech', 'ui', 'challenge', 'moments', 'profile', 'online', 'game', 'setup', 'openings', 'lobby', 'puzzles', 'level', 'people', 'app'].map((n) => `js/${n}.js`)];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(CORE)).then(() => self.skipWaiting()));

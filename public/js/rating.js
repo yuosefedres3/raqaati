@@ -35,6 +35,7 @@
     const score = { win: 1, draw: 0.5, loss: 0 }[result];
     const delta = change(current.value, theirs, score, current.games);
     root.Store.setPref('rating', { value: Math.max(100, current.value + delta), games: current.games + 1 });
+    root.Profile?.log('play', mine().value, mine().value - current.value);
     return delta;
   }
 

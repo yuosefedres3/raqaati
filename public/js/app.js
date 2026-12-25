@@ -588,7 +588,7 @@
     UI.view++;
     const { page, id } = parse();
     drawNav();
-    const pages = { home, learn, plan: planPage, cat: () => category(id), lesson: () => lessonPage(id), play: () => playPage(id), analysis: () => analysisPage(id), setup: () => root.Setup.page(), openings: Pages.openings, library, people: () => root.People.people(id), videos: () => root.People.videos(), online: () => Lobby(...id.split('-')), stories: storiesPage, story: () => storyPage(id), news: newsPage, profile: () => root.Profile.page(id), games: () => root.Profile.page('games'), race: () => root.Moments.race(id), level: () => root.Level(), champion: () => root.Moments.heroes(id), puzzles: () => root.Puzzles(id) };
+    const pages = { home, learn, plan: planPage, cat: () => category(id), lesson: () => lessonPage(id), play: () => playPage(id), analysis: () => analysisPage(id), setup: () => root.Setup.page(), openings: Pages.openings, library, people: () => root.People.people(id), videos: () => root.People.videos(), online: () => Lobby(...id.split('-')), stories: storiesPage, story: () => storyPage(id), news: newsPage, profile: () => root.Profile.page(id), games: () => root.Profile.page('games'), u: () => root.Profile.player(id), race: () => root.Moments.race(id), level: () => root.Level(), champion: () => root.Moments.heroes(id), puzzles: () => root.Puzzles(id) };
     (pages[page] || home)();
     window.scrollTo(0, 0);
     root.dispatchEvent(new Event('raqaati:page'));
@@ -616,6 +616,7 @@
       move.finished.catch(() => {});
     });
     document.querySelector('.skip').addEventListener('click', (e) => { e.preventDefault(); main.focus(); });
+    root.Account.start();
     route();
     Store.connect();
   }

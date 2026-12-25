@@ -13,7 +13,7 @@
     const ua = nav.userAgent;
     const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && nav.maxTouchPoints > 1);
     const android = /Android/.test(ua);
-    const inApp = /musical_ly|Bytedance|TikTok|trill_|Instagram|FBAN|FBAV|FB_IAB|Snapchat|; wv\)/i.test(ua) || (/iPhone|iPod/.test(ua) && !/Safari\//.test(ua));
+    const inApp = /musical_ly|Bytedance|TikTok|trill_|Instagram|FBAN|FBAV|FB_IAB|Snapchat|Twitter|; wv\)/i.test(ua) || (/iPhone|iPod/.test(ua) && !/Safari\//.test(ua));
     return (ios || android) && inApp ? 'app' : ios ? 'ios' : android ? 'android' : 'desktop';
   }
   const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;

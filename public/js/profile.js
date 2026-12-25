@@ -1,4 +1,4 @@
-// بروفايل اللاعب: اسمه وصورته، تقييماته مع الوقت، نشاطه، نتائجه وافتتاحياته. كلشي محفوظ على جهازه
+// بروفايل اللاعب: اسمه وصورته، تقييماته مع الوقت، نشاطه، نتائجه وافتتاحياته. كلشي محفوظ على جهازه، وبحسابه إذا دخل
 (function (root) {
   'use strict';
   const node = typeof module !== 'undefined';
@@ -88,6 +88,13 @@
   // تاريخ أول زيارة. اللي عنده تقدّم من قبل ما منعرف إيمتى بلّش، فما منكتب شي
   if (!Store.pref('since', null) && !Store.done.size && !Store.games.length) Store.setPref('since', Date.now());
 
+  // لاعب من قبل ما يصير في بروفايل: منكتب نتائجه ونشاطه من مبارياته مرة وحدة، حتى يوصلوا لحسابه
+  if (Store.games.length) {
+    if (!Store.pref('record', null)) Store.setPref('record', record());
+    if (!Store.pref('days', null)) Store.setPref('days', days());
+    if (!history('play') && Rating.mine().games) Store.setPref('history', Object.assign({}, Store.pref('history', {}), { play: rewind(Rating.mine().value, Store.games) }));
+  }
+
   const myAvatar = () => avatarOf(Store.pref('avatar', null));
   const avatar = (a, cls = '') => h('span', { class: 'avatar ' + cls, 'data-tone': a.tone, 'aria-hidden': 'true' }, root.pieceIcon(a.piece));
   const DEFAULT = { piece: 'N', tone: 'green' };
@@ -95,30 +102,98 @@
   const percent = (n, all) => Math.round(n / all * 100);
   const gamesText = (n) => (n === 1 ? 'مباراة وحدة' : n === 2 ? 'مباراتين' : n <= 10 ? `${n} مباريات` : `${n} مباراة`);
 
+  // ---------- أقسام مشتركة بين بروفايلي وبروفايل لاعب تاني ----------
+  function numbers(v) {
+    const number = (href, label, value, note) => h('li', {}, h('a', { href }, h('span', {}, label), h('b', {}, value), h('small', {}, note)));
+    const peak = (kind) => Math.max(v[kind].value, ...v.line(kind, v[kind].value));
+    return h('ul', { class: 'me-numbers' },
+      number('#play', 'اللعب', v.play.value, v.play.games ? `أعلى تقييم ${peak('play')}` : 'لسا بلا مباريات'),
+      number('#puzzles', 'الألغاز', v.puzzles.value, v.puzzles.games ? `أعلى تقييم ${peak('puzzles')}` : 'لسا بلا ألغاز'),
+      number('#race', 'السباق', v.race, 'أحسن نتيجة بتلات دقايق'),
+      number('#learn', 'الدروس', v.lessons, `من ${root.CATEGORIES.reduce((n, c) => n + c.lessons.length, 0)} درس`));
+  }
+  function graph(points) {
+    if (points.length < 2) return null;
+    const low = Math.min(...points) - 20, high = Math.max(...points) + 20;
+    const path = points.map((v, i) => `${(i / (points.length - 1) * 600).toFixed(1)},${(175 - (v - low) / (high - low) * 170).toFixed(1)}`).join(' ');
+    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), poly = document.createElementNS(NS, 'polyline');
+    for (const [k, v] of [['viewBox', '0 0 600 180'], ['preserveAspectRatio', 'none'], ['role', 'img'], ['aria-label', `التقييم من ${points[0]} لـ ${points.at(-1)}، وأعلى شي ${high - 20}`]]) svg.setAttribute(k, v);
+    poly.setAttribute('points', path);
+    svg.append(poly);
+    return h('figure', { class: 'trend', dir: 'ltr' }, svg, h('figcaption', {}, h('span', {}, points[0]), h('span', { dir: 'rtl' }, `أعلى شي ${high - 20}`), h('b', {}, points.at(-1))));
+  }
+  // رقعة نشاطك: كل مربع يوم، واليوم آخر مربع
+  function activity(all, title = 'رقعة نشاطك') {
+    const t = today(), run = streaks(all, t);
+    const active = Array.from({ length: 64 }, (_, i) => t - 63 + i).filter((d) => all[d]).length;
+    return h('section', {}, h('h2', {}, title),
+      h('div', { class: 'me-days', role: 'img', 'aria-label': `نشطت ${Challenge.days(active)} من آخر 64 يوم` }, Array.from({ length: 64 }, (_, i) => {
+        const d = t - 63 + i, n = all[d] || 0;
+        return h('i', { class: ((i + (i >> 3)) % 2 ? 'dark' : '') + (d === t ? ' today' : ''), 'data-n': n ? Math.min(3, Math.ceil(n / 2)) : null,
+          title: `${date(d * DAY, { day: 'numeric', month: 'long', timeZone: 'UTC' })}: ${n || 'ولا شي'}` });
+      })),
+      h('p', { class: 'muted' }, 'كل مربع يوم، وآخر مربع هو اليوم. بيتلوّن لما تخلّص درس أو لغز أو مباراة.'),
+      run.best > 0 && h('p', {}, run.now ? `${Challenge.days(run.now)} ورا بعض. ` : '', `أطول سلسلة: ${Challenge.days(run.best)}.`));
+  }
+
+  // النتائج، ومع كل خصم لحال
+  function results(r, title = 'نتائجك') {
+    const t = totals(r);
+    if (!t.games) return null;
+    const rivals = Rating.BOTS.concat({ id: 'online', name: 'أونلاين', piece: 'K' }).filter((b) => r.by[b.id]);
+    const best = r.best && (r.best.level === 'online' ? r.best.name || 'لاعب أونلاين' : Rating.BOTS.find((b) => b.id === r.best.level)?.name);
+    return h('section', {}, h('h2', {}, `${title}: ${gamesText(t.games)}`),
+      h('div', { class: 'me-bar', 'aria-hidden': 'true' }, RESULTS.map((k) => t[k] > 0 && h('i', { class: k, style: `flex-grow:${t[k]}` }))),
+      h('ul', { class: 'me-legend' }, [['win', 'ربح'], ['draw', 'تعادل'], ['loss', 'خسارة']].map(([k, label]) => h('li', { class: k }, h('b', {}, t[k]), ` ${label} `, h('small', {}, `${percent(t[k], t.games)}%`)))),
+      best && h('p', {}, 'أقوى خصم غلبته: ', h('strong', {}, best), ` (${r.best.elo})`),
+      h('table', { class: 'me-rivals' }, h('thead', {}, h('tr', {}, ['الخصم', 'ربح', 'تعادل', 'خسارة'].map((x) => h('th', { scope: 'col' }, x)))),
+        h('tbody', {}, rivals.map((b) => h('tr', {}, h('th', { scope: 'row' }, h('div', {}, h('span', { class: 'avatar', 'data-bot': b.id === 'online' ? null : b.id, 'aria-hidden': 'true' }, root.pieceIcon(b.piece)), h('span', {}, b.name, b.elo && h('small', {}, b.elo)))), r.by[b.id].map((n) => h('td', {}, n)))))));
+  }
+
+  const pair = (...parts) => { const list = parts.filter(Boolean); return list.length ? h('div', { class: 'me-pair' }, list) : null; };
+
+  // ---------- بروفايل لاعب تاني، من الرابط اللي بعتلك ياه ----------
+  async function player(id) {
+    const token = UI.view, host = h('div', { class: 'profile' }, h('p', { class: 'muted' }, 'عم نجيب البروفايل…'));
+    fill(UI.main, host);
+    let p;
+    try { p = await root.Account.player(id); } catch {
+      if (UI.alive(token)) fill(host, h('h1', {}, 'ما وصلنا للبروفايل'), h('p', {}, 'شوف النت وجرّب مرة تانية.'), btn('جرّب مرة تانية', () => player(id), 'btn primary'));
+      return;
+    }
+    if (!UI.alive(token)) return;
+    if (!p) return fill(host, h('h1', {}, 'هالبروفايل مش موجود'), h('p', {}, 'صاحبه سكّر الرابط، أو الرابط ناقص.'), h('a', { class: 'btn primary', href: '#profile' }, 'روح على بروفايلك'));
+    const charts = [['play', 'تقييم اللعب'], ['puzzles', 'تقييم الألغاز']].map(([kind, title]) => [title, graph(p.history[kind].map((x) => x[1]))]).filter(([, figure]) => figure);
+    const medals = root.Challenge.MEDALS.filter((m) => p.medals.includes(m.id));
+    fill(host,
+      h('section', { class: 'me-top' },
+        h('div', { class: 'me-who' }, avatar(avatarOf(p.avatar) || DEFAULT, 'big'), h('div', {}, h('h1', {}, p.name || 'لاعب رقعتي'),
+          h('p', {}, `المستوى: ${root.Challenge.RANKS[p.rank].name}`, p.since > 0 && `، ومعنا من ${date(p.since, { month: 'long', year: 'numeric' })}`),
+          h('a', { class: 'btn primary', href: '#profile' }, 'شوف بروفايلك'))),
+        numbers({ ...p, line: (kind) => p.history[kind].map((x) => x[1]) })),
+      pair(charts.length ? h('div', {}, charts.map(([title, figure]) => h('section', {}, h('h2', {}, title), figure))) : null, activity(p.days, 'رقعة النشاط')),
+      pair(results(p.record, 'النتائج'), medals.length ? h('section', { class: 'level' }, h('h2', {}, `الأوسمة: ${medals.length} من ${root.Challenge.MEDALS.length}`),
+        h('ul', { class: 'medals' }, medals.map((m) => h('li', { class: 'got' }, h('span', { class: 'medal got', 'aria-hidden': 'true' }, /^[a-z]$/i.test(m.icon) ? root.pieceIcon(m.icon) : h('b', { dir: 'ltr' }, m.icon)), h('strong', {}, m.name), h('small', {}, m.how))))) : null));
+  }
+
   // ---------- الصفحة ----------
   function page(id) {
     const token = UI.view;
     const host = h('div', { class: 'profile' });
-    let editing = !Store.pref('name', ''), chart = Rating.mine().games || !Store.pref('puzzles', {}).games ? 'play' : 'puzzles', shown = 12;
+    let editing = !Store.pref('name', '') && id !== 'failed', chart = Rating.mine().games || !Store.pref('puzzles', {}).games ? 'play' : 'puzzles', shown = 12;
 
     // الراس: الصورة والاسم، والتقييمات
     const top = h('section', { class: 'me-top' });
     function drawTop() {
       const name = Store.pref('name', ''), rank = Challenge.rank(root.Moments.facts()).now, since = Store.pref('since', null);
       const puzzles = Store.pref('puzzles', {}), mine = Rating.mine();
-      const number = (href, label, value, note) => h('li', {}, h('a', { href }, h('span', {}, label), h('b', {}, value), h('small', {}, note)));
-      const peak = (kind, now) => Math.max(...line(kind, now));
       fill(top,
         h('div', { class: 'me-who' }, face('big'),
           h('div', {}, h('h1', {}, name || 'لاعب جديد'),
             h('p', {}, `مستواك ${rank.name}`, since && `، ومعنا من ${date(since, { month: 'long', year: 'numeric' })}`),
             btn(editing ? 'تمام' : 'غيّر الاسم والصورة', () => { editing = !editing; drawTop(); root.dispatchEvent(new Event('raqaati:me')); }, editing ? 'btn primary' : 'btn', { 'aria-expanded': String(editing) }))),
         editing && editor(),
-        h('ul', { class: 'me-numbers' },
-          number('#play', 'اللعب', mine.value, mine.games ? `أعلى تقييم ${peak('play', mine.value)}` : 'لسا بلا مباريات'),
-          number('#puzzles', 'الألغاز', puzzles.value || 800, puzzles.games ? `أعلى تقييم ${peak('puzzles', puzzles.value)}` : 'لسا بلا ألغاز'),
-          number('#race', 'السباق', Store.pref('race', 0), 'أحسن نتيجة بتلات دقايق'),
-          number('#learn', 'الدروس', Store.done.size, `من ${root.CATEGORIES.reduce((n, c) => n + c.lessons.length, 0)} درس`)));
+        numbers({ play: mine, puzzles: { value: puzzles.value || 800, games: puzzles.games }, race: Store.pref('race', 0), lessons: Store.done.size, line }));
     }
     function editor() {
       const now = () => myAvatar() || DEFAULT;
@@ -130,55 +205,17 @@
           PIECES.map(([piece, label]) => btn(avatar({ piece, tone: now().tone }), () => pick({ piece }), 'me-pick', { 'aria-label': label, 'aria-pressed': String(now().piece === piece) })))),
         h('div', { class: 'pick' }, h('span', {}, 'لونك'), h('div', { class: 'me-tones', role: 'group', 'aria-label': 'لونك' },
           TONES.map(([tone, label]) => btn('', () => pick({ tone }), 'me-tone', { 'data-tone': tone, title: label, 'aria-label': label, 'aria-pressed': String(now().tone === tone) })))),
-        h('p', { class: 'muted small' }, 'اسمك وصورتك بيضلّوا على جهازك. وإذا لعبت أونلاين، بيشوفهم اللي عم تلعب معه.'));
+        h('p', { class: 'muted small' }, root.Account.linked ? 'اسمك وصورتك محفوظين بحسابك. وإذا لعبت أونلاين، بيشوفهم اللي عم تلعب معه.' : 'اسمك وصورتك بيضلّوا على جهازك. وإذا لعبت أونلاين، بيشوفهم اللي عم تلعب معه.'));
     }
 
     // خط التقييم
     const trend = h('section', {});
     function drawTrend() {
       const value = chart === 'play' ? Rating.mine().value : Store.pref('puzzles', {}).value || 800;
-      const points = line(chart, value);
-      const low = Math.min(...points) - 20, high = Math.max(...points) + 20;
-      const path = points.map((v, i) => `${(i / (points.length - 1) * 600).toFixed(1)},${(175 - (v - low) / (high - low) * 170).toFixed(1)}`).join(' ');
-      let figure = h('p', { class: 'me-empty' }, chart === 'play' ? ['العب أول مباراة، وبيبلّش خطك يطلع. ', h('a', { href: '#play' }, 'اختار خصم')] : [Store.pref('puzzles', {}).games ? 'حلّ لغز جديد، وبيبلّش خطك يطلع. ' : 'حلّ أول لغز، وبيبلّش خطك يطلع. ', h('a', { href: '#puzzles' }, 'ابدأ')]);
-      if (points.length > 1) {
-        const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), poly = document.createElementNS(NS, 'polyline');
-        for (const [k, v] of [['viewBox', '0 0 600 180'], ['preserveAspectRatio', 'none'], ['role', 'img'], ['aria-label', `تقييمك من ${points[0]} لـ ${points.at(-1)}، وأعلى شي ${high - 20}`]]) svg.setAttribute(k, v);
-        poly.setAttribute('points', path);
-        svg.append(poly);
-        figure = h('figure', { class: 'trend', dir: 'ltr' }, svg, h('figcaption', {}, h('span', {}, points[0]), h('span', { dir: 'rtl' }, `أعلى شي ${high - 20}`), h('b', {}, points.at(-1))));
-      }
+      const figure = graph(line(chart, value)) || h('p', { class: 'me-empty' }, chart === 'play' ? ['العب أول مباراة، وبيبلّش خطك يطلع. ', h('a', { href: '#play' }, 'اختار خصم')] : [Store.pref('puzzles', {}).games ? 'حلّ لغز جديد، وبيبلّش خطك يطلع. ' : 'حلّ أول لغز، وبيبلّش خطك يطلع. ', h('a', { href: '#puzzles' }, 'ابدأ')]);
       fill(trend, h('div', { class: 'me-head' }, h('h2', {}, 'تقييمك مع الوقت'),
         h('div', { class: 'seg two', role: 'group', 'aria-label': 'أي تقييم' }, [['play', 'اللعب'], ['puzzles', 'الألغاز']].map(([k, label]) => btn(label, () => { chart = k; drawTrend(); }, '', { 'aria-pressed': String(chart === k) })))),
       figure);
-    }
-
-    // رقعة نشاطك: كل مربع يوم، واليوم آخر مربع
-    function activity() {
-      const all = days(), t = today(), run = streaks(all, t);
-      const active = Array.from({ length: 64 }, (_, i) => t - 63 + i).filter((d) => all[d]).length;
-      return h('section', {}, h('h2', {}, 'رقعة نشاطك'),
-        h('div', { class: 'me-days', role: 'img', 'aria-label': `نشطت ${Challenge.days(active)} من آخر 64 يوم` }, Array.from({ length: 64 }, (_, i) => {
-          const d = t - 63 + i, n = all[d] || 0;
-          return h('i', { class: ((i + (i >> 3)) % 2 ? 'dark' : '') + (d === t ? ' today' : ''), 'data-n': n ? Math.min(3, Math.ceil(n / 2)) : null,
-            title: `${date(d * DAY, { day: 'numeric', month: 'long', timeZone: 'UTC' })}: ${n || 'ولا شي'}` });
-        })),
-        h('p', { class: 'muted' }, 'كل مربع يوم، وآخر مربع هو اليوم. بيتلوّن لما تخلّص درس أو لغز أو مباراة.'),
-        run.best > 0 && h('p', {}, run.now ? `${Challenge.days(run.now)} ورا بعض. ` : '', `أطول سلسلة: ${Challenge.days(run.best)}.`));
-    }
-
-    // النتائج، ومع كل خصم لحال
-    function results() {
-      const r = record(), t = totals(r);
-      if (!t.games) return null;
-      const rivals = Rating.BOTS.concat({ id: 'online', name: 'أونلاين', piece: 'K' }).filter((b) => r.by[b.id]);
-      const best = r.best && (r.best.level === 'online' ? r.best.name || 'لاعب أونلاين' : Rating.BOTS.find((b) => b.id === r.best.level)?.name);
-      return h('section', {}, h('h2', {}, `نتائجك: ${gamesText(t.games)}`),
-        h('div', { class: 'me-bar', 'aria-hidden': 'true' }, RESULTS.map((k) => t[k] > 0 && h('i', { class: k, style: `flex-grow:${t[k]}` }))),
-        h('ul', { class: 'me-legend' }, [['win', 'ربح'], ['draw', 'تعادل'], ['loss', 'خسارة']].map(([k, label]) => h('li', { class: k }, h('b', {}, t[k]), ` ${label} `, h('small', {}, `${percent(t[k], t.games)}%`)))),
-        best && h('p', {}, 'أقوى خصم غلبته: ', h('strong', {}, best), ` (${r.best.elo})`),
-        h('table', { class: 'me-rivals' }, h('thead', {}, h('tr', {}, ['الخصم', 'ربح', 'تعادل', 'خسارة'].map((x) => h('th', { scope: 'col' }, x)))),
-          h('tbody', {}, rivals.map((b) => h('tr', {}, h('th', { scope: 'row' }, h('div', {}, h('span', { class: 'avatar', 'data-bot': b.id === 'online' ? null : b.id, 'aria-hidden': 'true' }, root.pieceIcon(b.piece)), h('span', {}, b.name, b.elo && h('small', {}, b.elo)))), r.by[b.id].map((n) => h('td', {}, n)))))));
     }
 
     // الافتتاحيات اللي عم تلعبها، من مبارياتك المحفوظة
@@ -232,15 +269,16 @@
     }
 
     drawTop(); drawTrend(); drawGames();
-    const pair = (...parts) => { const list = parts.filter(Boolean); return list.length ? h('div', { class: 'me-pair' }, list) : null; };
-    fill(host, top, pair(trend, activity()), pair(results(), h('div', {}, openings, mistakes())), root.Moments.levelBlock(), games, backup());
+    fill(host, top, root.Account.block(id === 'failed'), pair(trend, activity(days())), pair(results(record()), h('div', {}, openings, mistakes())), root.Moments.levelBlock(), games, backup());
     fill(UI.main, host);
     drawOpenings();
+    // وصل تقدّم من جهاز تاني: منعيد الصفحة، إلا إذا عم يكتب اسمه
+    root.addEventListener('raqaati:synced', () => { if (UI.alive(token) && !host.contains(document.activeElement)) page(id === 'games' ? '' : id); }, { once: true });
     if (id === 'games') setTimeout(() => { if (UI.alive(token)) games.scrollIntoView(); }, 0);
   }
 
   function backup() {
-    const note = h('p', { class: 'muted', 'aria-live': 'polite' }, 'بروفايلك محفوظ بهالمتصفح. نزّل نسخة قبل ما تمسح بياناته أو تنقل على جهاز تاني.');
+    const note = h('p', { class: 'muted', 'aria-live': 'polite' }, root.Account.linked ? 'تقدّمك محفوظ بحسابك. وفيك كمان تنزّل نسخة منه لعندك.' : 'بروفايلك محفوظ بهالمتصفح. نزّل نسخة قبل ما تمسح بياناته أو تنقل على جهاز تاني.');
     const file = h('input', { type: 'file', accept: '.json,application/json', hidden: '' });
     file.addEventListener('change', async () => {
       try {
@@ -259,5 +297,5 @@
     return h('section', { class: 'backup' }, h('h2', {}, 'نسخة احتياطية'), note, h('div', { class: 'row' }, btn('نزّل نسخة', save), btn('رجّع نسخة', () => file.click())), file);
   }
 
-  root.Profile = { page, played, log, touch, avatarOf, avatar, myAvatar, face };
+  root.Profile = { page, player, played, log, touch, avatarOf, avatar, myAvatar, face };
 })(this);

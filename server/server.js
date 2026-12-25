@@ -66,7 +66,19 @@ async function api(db, req, res, route) {
   return send(res, 404, { error: 'not found' });
 }
 
-function createServer(dbFile) {
+// الحسابات بالتجربة المحلية وبس: RAQAATI_ACCOUNTS=1، وبدون غوغل
+async function account(env, req, res) {
+  const { handle } = await import('../accounts/api.mjs');
+  const chunks = [];
+  for await (const c of req) chunks.push(c);
+  const headers = new Headers();
+  for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') headers.set(k, v);
+  const answer = await handle(new Request(`http://${req.headers.host}${req.url}`, { method: req.method, headers, body: chunks.length ? Buffer.concat(chunks) : undefined }), env);
+  res.writeHead(answer.status, { ...Object.fromEntries(answer.headers), 'Set-Cookie': answer.headers.getSetCookie() });
+  res.end(Buffer.from(await answer.arrayBuffer()));
+}
+
+function createServer(dbFile, accounts = null) {
   const db = openDb(dbFile);
   const server = http.createServer((req, res) => {
     // منع DNS rebinding: الخادم محلي وبس
@@ -74,6 +86,7 @@ function createServer(dbFile) {
     let route;
     try { route = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); }
     catch { return send(res, 400, { error: 'bad url' }); }
+    if (accounts && route.startsWith('/api/account/')) return account(accounts, req, res).catch(() => send(res, 500, { error: 'server error' }));
     if (route.startsWith('/api/')) return api(db, req, res, route).catch(() => send(res, 500, { error: 'server error' }));
     const file = path.join(ROOT, route === '/' ? 'index.html' : route);
     if (!file.startsWith(ROOT + path.sep)) return send(res, 403, { error: 'forbidden' });
@@ -90,7 +103,9 @@ module.exports = { createServer };
 
 if (require.main === module) {
   const port = Number(process.env.PORT) || 4173;
-  createServer(path.join(__dirname, '..', 'data', 'chess.db'))
+  const { openD1, fakeGoogle } = require('./d1.js');
+  const accounts = process.env.RAQAATI_ACCOUNTS ? { DB: openD1(':memory:'), provider: fakeGoogle() } : null;
+  createServer(path.join(__dirname, '..', 'data', 'chess.db'), accounts)
     .on('error', (e) => console.error(e.code === 'EADDRINUSE' ? `الموقع شغال أصلاً على http://localhost:${port}` : e.message))
     .listen(port, '127.0.0.1', () => {
     console.log(`مدرسة الشطرنج شغالة على http://localhost:${port}`);

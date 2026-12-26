@@ -200,3 +200,6 @@ main:has(> .home) + .site-foot { display: flex; flex-wrap: wrap; gap: 4px 24px; 
 }
 @keyframes in-drop { from { transform: translateY(-110px); } }
 @keyframes in-rise { from { transform: translateY(140px); } }
+
+.leaf .en { color: var(--muted); font-size: .92rem; font-weight: 500; }
+.leaf .leaf-list .en { justify-self: start; }

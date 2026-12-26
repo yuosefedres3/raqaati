@@ -5,16 +5,16 @@
   const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
   const NAME = { p: 'البيدق', n: 'الحصان', b: 'الفيل', r: 'القلعة', q: 'الوزير', k: 'الملك' };
   const GRADES = {
-    brilliant: { label: 'بريليانت', mark: '!!', color: '#12a7a0' },
-    great: { label: 'نقلة عظيمة', mark: '!', color: '#3b7dd8' },
-    best: { label: 'أحسن نقلة', mark: '★', color: '#3f9b4f' },
-    excellent: { label: 'ممتازة', mark: '✓', color: '#5aa83c' },
-    good: { label: 'منيحة', mark: '✓', color: '#7d9b6a' },
-    book: { label: 'نقلة افتتاحية معروفة', mark: '≡', color: '#a07c52' },
-    inaccuracy: { label: 'مش دقيقة', mark: '?!', color: '#d9a400' },
-    miss: { label: 'فرصة ضاعت', mark: '✕', color: '#e0662f' },
-    mistake: { label: 'غلطة', mark: '?', color: '#e6821e' },
-    blunder: { label: 'غلطة كبيرة', mark: '??', color: '#d3362d' },
+    brilliant: { label: 'بريليانت', en: 'Brilliant', mark: '!!', color: '#12a7a0' },
+    great: { label: 'نقلة عظيمة', en: 'Great move', mark: '!', color: '#3b7dd8' },
+    best: { label: 'أحسن نقلة', en: 'Best move', mark: '★', color: '#3f9b4f' },
+    excellent: { label: 'ممتازة', en: 'Excellent', mark: '✓', color: '#5aa83c' },
+    good: { label: 'منيحة', en: 'Good', mark: '✓', color: '#7d9b6a' },
+    book: { label: 'نقلة افتتاحية معروفة', en: 'Book move', mark: '≡', color: '#a07c52' },
+    inaccuracy: { label: 'مش دقيقة', en: 'Inaccuracy', mark: '?!', color: '#d9a400' },
+    miss: { label: 'فرصة ضاعت', en: 'Miss', mark: '✕', color: '#e0662f' },
+    mistake: { label: 'غلطة', en: 'Mistake', mark: '?', color: '#e6821e' },
+    blunder: { label: 'غلطة كبيرة', en: 'Blunder', mark: '??', color: '#d3362d' },
   };
   const BAD = ['inaccuracy', 'miss', 'mistake', 'blunder'];
   const sq = Chess.squareName;

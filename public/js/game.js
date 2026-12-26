@@ -11,8 +11,10 @@
     if (bookKeys) return bookKeys;
     bookKeys = new Set();
     for (const lesson of CATEGORIES.find((c) => c.id === 'openings').lessons) {
-      const chess = new Chess(lesson.fen);
-      for (const [move] of lesson.steps) if (move && chess.move(move)) bookKeys.add(positionKey(chess.fen()));
+      for (const steps of [lesson.steps, ...(lesson.branches || []).map((b) => lesson.steps.slice(0, b.from).concat(b.steps))]) {
+        const chess = new Chess(lesson.fen);
+        for (const [move] of steps) if (move && chess.move(move)) bookKeys.add(positionKey(chess.fen()));
+      }
     }
     return bookKeys;
   }
@@ -65,7 +67,7 @@
   function gradeCard(move, review) {
     const g = Coach.GRADES[review.grade];
     return h('div', { class: 'coach', style: `--grade:${g.color}` },
-      h('p', { class: 'grade' }, h('b', {}, g.mark), ' ', san(move.san), ` ${g.label}`),
+      h('p', { class: 'grade' }, h('b', {}, g.mark), ' ', san(move.san), ` ${g.label} (${g.en})`),
       h('p', { class: 'muted' }, Coach.describe(move.fen, move.uci)),
       review.lines.map((line) => h('p', {}, line)));
   }

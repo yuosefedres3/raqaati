@@ -436,7 +436,7 @@
         status && h('p', { class: 'status' + (error || failed ? ' bad' : ''), 'aria-live': 'polite' }, status),
         !playing && h('div', { class: 'field' }, h('span', {}, 'دور مين؟'), h('div', { class: 'seg two', role: 'group', 'aria-label': 'دور مين' },
           ['w', 'b'].map((c) => btn(NAMES[c], () => { if (shown.turn !== c) edit(null, { turn: c }); }, '', { 'aria-pressed': String(shown.turn === c), disabled: busy })))),
-        playing && step && (g ? h('div', { class: 'coach', style: '--grade:' + g.color }, h('p', { class: 'grade' }, h('b', {}, g.mark), ' ', san(step.san), ' ' + g.label), h('p', { class: 'muted' }, Coach.describe(step.fen, step.uci)), review.lines.map((l) => h('p', {}, l)))
+        playing && step && (g ? h('div', { class: 'coach', style: '--grade:' + g.color }, h('p', { class: 'grade' }, h('b', {}, g.mark), ' ', san(step.san), ` ${g.label} (${g.en})`), h('p', { class: 'muted' }, Coach.describe(step.fen, step.uci)), review.lines.map((l) => h('p', {}, l)))
           : h('p', { class: 'reply' }, step.auto ? 'المحرك لعب ' : 'لعبت ', san(step.san), '. ', tell(step.fen, step.uci))),
         playing && sheet(),
         ready && score && h('p', { class: 'verdict' }, words(score)),

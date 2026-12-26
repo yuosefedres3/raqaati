@@ -1,7 +1,7 @@
 // ألغاز تكتيكية: كل لغز فيه نقلة الخصم ثم الحل. المصدر: قاعدة Lichess المفتوحة (tools/pick-puzzles.js)
 (function (root) {
   'use strict';
-  const THEMES = { mate1: 'مات بنقلة', mate2: 'مات بنقلتين', mate3: 'مات بثلاث نقلات', fork: 'شوكة', hanging: 'قطعة بلا حماية', pin: 'تثبيت', skewer: 'سيخ', discovered: 'هجوم مكشوف', deflection: 'إبعاد المدافع', trapped: 'قطعة محاصرة', promotion: 'ترقية بيدق', win: 'ربح مادة' };
+  const THEMES = { mate1: 'مات بنقلة (Mate in 1)', mate2: 'مات بنقلتين (Mate in 2)', mate3: 'مات بثلاث نقلات (Mate in 3)', fork: 'شوكة (Fork)', hanging: 'قطعة بلا حماية (Hanging piece)', pin: 'تثبيت (Pin)', skewer: 'سيخ (Skewer)', discovered: 'هجوم مكشوف (Discovered attack)', deflection: 'إبعاد المدافع (Deflection)', trapped: 'قطعة محاصرة (Trapped piece)', promotion: 'ترقية بيدق (Promotion)', win: 'ربح مادة (Winning material)' };
   const GOALS = { mate1: 'مات بنقلة وحدة.', mate2: 'في مات بنقلتين.', mate3: 'في مات بثلاث نقلات.' };
   const START = { value: 800, games: 0, streak: 0, day: '', today: 0, seen: [], current: null, spoiled: false };
   const dayOf = (date) => `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;

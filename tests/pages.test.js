@@ -151,3 +151,11 @@ test('the install guide knows which browser the visitor is in', () => {
   assert.equal(at('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.5 Safari/605.1.15', 5), 'ios');
   assert.equal(at('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0 Safari/537.36'), 'desktop');
 });
+
+test('defense pages carry the branches and the plan', () => {
+  for (const l of lessons.filter((x) => x.branches)) {
+    const page = html.get(`lesson/${l.id}/`);
+    for (const b of l.branches) assert.ok(page.includes(b.title) && page.includes(b.steps.at(-1)[1]), `${l.id}: ${b.title}`);
+    assert.ok(page.includes(l.plan.mistake), l.id);
+  }
+});

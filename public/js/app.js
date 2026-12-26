@@ -172,14 +172,16 @@
   }
   const chapters = () => h('ol', { class: 'rows chapters' }, CATEGORIES.map((c) => h('li', {}, h('a', { href: `#cat-${c.id}` },
     diagram(c.lessons),
-    h('span', { class: 'row-text' }, h('strong', {}, c.title), h('span', {}, c.lessons.slice(0, 2).map((l) => l.title).join('، '))), progress(c.lessons)))));
-  const lessonList = (cat) => {
-    const next = cat.lessons.find((l) => !Store.done.has(l.id));
-    return h('ol', { class: 'lessons' }, cat.lessons.map((l, i) => {
+    h('span', { class: 'row-text' }, h('strong', {}, c.title), en(c.en), h('span', {}, c.lessons.slice(0, 2).map((l) => l.title).join('، '))), progress(c.lessons)))));
+  // الاسم الإنكليزي تحت العربي: كتير ناس بيعرفوا الافتتاحيات والمصطلحات فيه
+  const en = (name) => h('bdi', { class: 'en', dir: 'ltr', lang: 'en' }, name);
+  const lessonList = (list) => {
+    const next = list.find((l) => !Store.done.has(l.id));
+    return h('ol', { class: 'lessons' }, list.map((l, i) => {
       const done = Store.done.has(l.id);
       return h('li', {}, h('a', { href: `#lesson-${l.id}`, class: done ? 'done' : l === next ? 'next-up' : '' },
         h('i', { 'aria-label': done ? 'مخلّص' : null }, done ? '✓' : i + 1),
-        h('span', { class: 'text' }, h('strong', {}, l.title), h('span', {}, l.summary))));
+        h('span', { class: 'text' }, h('strong', {}, l.title), en(l.en), h('span', {}, l.summary))));
     }));
   };
 
@@ -267,7 +269,23 @@
   function category(id) {
     const cat = CATEGORIES.find((c) => c.id === id) || CATEGORIES[0];
     fill(main, h('div', { class: 'narrow' }, h('p', { class: 'crumb' }, h('a', { href: '#learn' }, 'كل الأقسام')),
-      h('header', { class: 'page-head' }, h('h1', {}, cat.title), progress(cat.lessons)), lessonList(cat)));
+      h('header', { class: 'page-head' }, h('h1', {}, cat.title), en(cat.en), progress(cat.lessons)), cat.id === 'openings' ? openingLists(cat.lessons) : lessonList(cat.lessons)));
+  }
+  // الافتتاحيات: حسب لونك، والأسود حسب أول نقلة للأبيض
+  function openingLists(list) {
+    const host = h('div', {});
+    const tab = (side, text) => btn(text, () => { Store.setPref('openingSide', side); show(); }, 'tab', { 'data-side': side });
+    const tabs = h('div', { class: 'tabs side-tabs', role: 'group', 'aria-label': 'بأي لون بتلعب؟' }, tab('w', 'ألعب بالأبيض'), tab('b', 'ألعب بالأسود'));
+    function show() {
+      const side = Store.pref('openingSide', 'w');
+      for (const t of tabs.children) t.setAttribute('aria-pressed', String(t.dataset.side === side));
+      const mine = list.filter((l) => (l.side || 'w') === side);
+      fill(host, side === 'w' ? lessonList(mine) : [
+        h('h2', {}, 'إذا الأبيض لعب ', san('e4')), lessonList(mine.filter((l) => l.against === 'e4')),
+        h('h2', {}, 'إذا الأبيض لعب ', san('d4')), lessonList(mine.filter((l) => l.against === 'd4'))]);
+    }
+    show();
+    return h('div', { class: 'opening-lists' }, tabs, host);
   }
 
   // ---------- صفحة الدرس ----------
@@ -277,11 +295,14 @@
     const token = UI.view;
     const side = lesson.side || 'w';
     const hasMoves = lesson.steps.some((s) => s[0]);
+    // الخط الأساسي، أو فرع: نفس البداية وبعدين رد مختلف من الخصم
+    let steps = lesson.steps, branch = null;
     let trying = !!lesson.puzzle, at, chess, previous, message, revealed, assisted, timer;
 
     const host = h('div', {});
-    const panel = h('div', { class: 'panel' });
-    const i = lessons.indexOf(lesson), before = lessons[i - 1], after = lessons[i + 1];
+    const panel = h('div', { class: 'panel lesson' });
+    const i = lessons.indexOf(lesson), near = (l) => lesson.more || !l.more;
+    const before = lessons.slice(0, i).reverse().find(near), after = lessons.slice(i + 1).find(near);
     main.replaceChildren(h('div', { class: 'stage' }, host, panel));
     const board = createBoard(host, onMove);
     let spoken = '';
@@ -292,11 +313,11 @@
       clearTimeout(timer);
       chess = new Chess(lesson.fen);
       previous = null;
-      for (const [s] of lesson.steps.slice(0, n)) {
+      for (const [s] of steps.slice(0, n)) {
         if (!s) continue;
         const fen = chess.fen();
         const m = chess.move(s);
-        previous = { fen, uci: m.uci, from: m.from, to: m.to, san: m.san };
+        previous = { fen, uci: m.uci, from: m.from, to: m.to, san: m.san, piece: m.piece };
       }
       at = n;
       message = null;
@@ -304,18 +325,23 @@
     }
     function reset() {
       assisted = false;
-      goto(trying || lesson.steps[0][0] ? 0 : 1);
+      goto(branch ? branch.from + (trying ? 0 : 1) : trying || steps[0][0] ? 0 : 1);
       render();
       autoplay();
     }
+    function choose(b) {
+      branch = b;
+      steps = b ? lesson.steps.slice(0, b.from).concat(b.steps) : lesson.steps;
+      reset();
+    }
     // بوضع التجربة: الكمبيوتر بيلعب نقلات الطرف التاني والخطوات النصية
     function autoplay() {
-      if (!trying || at >= lesson.steps.length) return;
-      if (lesson.steps[at][0] && chess.turn === side) return;
+      if (!trying || at >= steps.length) return;
+      if (steps[at][0] && chess.turn === side) return;
       timer = setTimeout(() => { if (!UI.alive(token)) return; goto(at + 1); render(); autoplay(); }, 750);
     }
     function onMove(input) {
-      const expected = lesson.steps[at][0];
+      const expected = steps[at][0];
       const played = chess.find(input);
       if (!played || chess.san(played) !== expected) {
         message = { bad: true, text: 'مش هاي النقلة. فكّر كمان مرة.' };
@@ -329,9 +355,9 @@
 
     function render() {
       if (!UI.alive(token)) return;
-      const finished = at >= lesson.steps.length;
-      const current = lesson.steps[at - 1];
-      const nextStep = lesson.steps[at];
+      const finished = at >= steps.length;
+      const current = steps[at - 1];
+      const nextStep = steps[at];
       const myTurn = trying && !finished && nextStep[0] && chess.turn === side;
       const movedNow = current && current[0] ? previous : null;
       let arrows = (!trying && current && current[2]) || [];
@@ -340,7 +366,7 @@
         arrows = [Chess.squareName(m.from) + Chess.squareName(m.to)];
       }
       if (trying && current && chess.turn === side && current[2]) arrows = arrows.concat(current[2]);
-      if (finished && (!trying || !assisted)) { if (!Store.done.has(lesson.id)) UI.track('lesson_done', { item_id: lesson.id }); Store.markDone(lesson.id); Plan.update('lesson', lesson.id); }
+      if (finished && !branch && (!trying || !assisted)) { if (!Store.done.has(lesson.id)) UI.track('lesson_done', { item_id: lesson.id }); Store.markDone(lesson.id); Plan.update('lesson', lesson.id); }
       const brilliant = movedNow && lesson.puzzle && movedNow.fen.split(' ')[1] === side && Coach.isSacrifice(movedNow.fen, movedNow.uci);
       board.set(chess, {
         flip: side === 'b',
@@ -352,10 +378,13 @@
 
       let text = current ? current[1] : '';
       if (!text && trying && !previous) text = lesson.puzzle ? lesson.hint : `إنت ${side === 'w' ? 'الأبيض' : 'الأسود'}. العب نقلات الافتتاحية من ذاكرتك.`;
-      const explain = movedNow && h('div', { class: 'coach', style: brilliant ? `--grade:${Coach.GRADES.brilliant.color}` : null },
-        h('p', { class: 'grade' }, brilliant ? h('b', {}, '!! ') : null, san(movedNow.san), ' ', Coach.describe(movedNow.fen, movedNow.uci), brilliant ? ' (بريليانت)' : ''),
-        text ? h('p', {}, text) : null,
-        Coach.ideas(movedNow.fen, movedNow.uci).map((x) => h('p', { class: 'muted' }, x)));
+      // بطاقة النقلة: مين لعب، شو تحرّك، وليش
+      const mine = movedNow && movedNow.fen.split(' ')[1] === side;
+      const explain = movedNow && h('div', { class: 'move-card' + (mine ? ' mine' : ''), style: brilliant ? `--grade:${Coach.GRADES.brilliant.color}` : null },
+        h('div', { class: 'move-head' }, icon(movedNow.piece),
+          h('div', {}, h('strong', {}, mine ? 'نقلتك ' : 'نقلة الخصم ', san(movedNow.san), brilliant ? ' (بريليانت !!)' : ''),
+            h('span', {}, Coach.describe(movedNow.fen, movedNow.uci)))),
+        text ? h('p', {}, text) : Coach.ideas(movedNow.fen, movedNow.uci).map((x) => h('p', {}, x)));
 
       // إذا القراءة شغّالة: منقرا كل خطوة مرة وحدة
       const words = [message?.text, movedNow && Coach.describe(movedNow.fen, movedNow.uci) + '.', text].filter(Boolean).join(' ');
@@ -367,7 +396,7 @@
 
       let ply = 0;
       const startsBlack = lesson.fen && lesson.fen.split(' ')[1] === 'b';
-      const list = h('p', { class: 'moves', dir: 'ltr' }, lesson.steps.map((s, k) => {
+      const list = h('p', { class: 'moves', dir: 'ltr' }, steps.map((s, k) => {
         if (!s[0]) return null;
         const n = ply++ + (startsBlack ? 1 : 0);
         if (trying && k >= at) return null;
@@ -378,17 +407,20 @@
       fill(panel,
         h('p', { class: 'crumb' }, h('a', { href: `#cat-${lesson.cat.id}` }, lesson.cat.title)),
         h('h1', {}, lesson.title),
-        h('p', { class: 'muted' }, lesson.summary),
+        en((branch || lesson).en),
+        h('p', { class: 'muted lead' }, lesson.summary),
         hasMoves && !lesson.puzzle && h('div', { class: 'tabs', role: 'group', 'aria-label': 'طريقة الدرس' },
           btn('الشرح', () => { trying = false; reset(); }, 'tab', { 'aria-pressed': String(!trying) }),
           btn('جرّب بنفسك', () => { trying = true; reset(); }, 'tab', { 'aria-pressed': String(trying) })),
+        lesson.branches && h('div', { class: 'lines', role: 'group', 'aria-label': 'شو لعب الخصم؟' },
+          [null, ...lesson.branches].map((b) => btn(b ? b.title : 'الخط الأساسي', () => choose(b), 'line', { 'aria-pressed': String(b === branch) }))),
         h('div', { class: 'say', 'aria-live': 'polite' },
           message && h('p', { class: message.bad ? 'bad' : 'good' }, message.text),
-          explain || (text && h('p', {}, text)),
+          explain || ((text || !trying) && h('p', {}, text || 'كبّس «التالي» وامشي نقلة نقلة.')),
           myTurn && h('p', { class: 'status' }, `دورك (${side === 'w' ? 'أبيض' : 'أسود'}).`),
-          finished && trying && h('p', { class: 'good' }, assisted ? 'خلصت مع مساعدة. أعدها لحالك لتنحسب.' : 'ممتاز، خلّصت الدرس.')),
+          finished && trying && h('p', { class: 'good' }, assisted ? (branch ? 'خلصت مع مساعدة. أعدها لحالك.' : 'خلصت مع مساعدة. أعدها لحالك لتنحسب.') : branch ? 'ممتاز، حفظت هالفرع.' : 'ممتاز، خلّصت الدرس.')),
         h('div', { class: 'row lesson-nav' },
-          !trying && btn('السابق', () => { goto(at - 1); render(); }, 'btn', { disabled: at === 0 || (at === 1 && !lesson.steps[0][0]) }),
+          !trying && btn('السابق', () => { goto(at - 1); render(); }, 'btn', { disabled: at === 0 || (at === 1 && !steps[0][0]) }),
           // بآخر الدرس الزر نفسه بياخدك للي بعده
           !finished ? !trying && btn('التالي', () => { goto(at + 1); render(); }, 'btn primary')
             : !(trying && assisted) && h('a', { class: 'btn primary', href: after ? `#lesson-${after.id}` : '#learn' }, after ? 'الدرس الجاي' : 'كل الدروس'),
@@ -397,11 +429,17 @@
           listen,
           lesson.vs && h('a', { class: 'btn', href: `#play-${lesson.id}` }, 'العبها ضد الكمبيوتر')),
         list,
+        lesson.plan && h('section', { class: 'after-opening' }, h('h2', {}, 'شو تعمل بعد الافتتاح'),
+          h('dl', {}, [['خطتك', lesson.plan.idea], ['وين بتحط قطعك', lesson.plan.pieces], ['غلطة تجنّبها', lesson.plan.mistake]]
+            .map(([t, d]) => h('div', {}, h('dt', {}, t), h('dd', {}, d))))),
         h('div', { class: 'row between' },
           before ? h('a', { href: `#lesson-${before.id}` }, `السابق: ${before.title}`) : h('span', {}),
           after ? h('a', { href: `#lesson-${after.id}` }, `الدرس الجاي: ${after.title}`) : null),
         UI.share(`lesson/${lesson.id}/`, lesson.title),
       );
+      // عالموبايل سطر النقلات بيمشي بالعرض: خلّي النقلة الحالية ظاهرة
+      const chip = list.querySelector('.on');
+      if (chip) list.scrollLeft += chip.getBoundingClientRect().left - list.getBoundingClientRect().left - list.clientWidth / 2;
     }
     reset();
   }
@@ -522,8 +560,8 @@
       h('h2', {}, 'قاموس المصطلحات'),
       h('dl', { class: 'glossary' }, GLOSSARY.map(([term, meaning]) => h('div', {}, h('dt', {}, term), h('dd', {}, meaning)))),
       h('h2', {}, 'أبطال العالم'),
-      h('ol', { class: 'champions' }, CHAMPIONS.slice().reverse().map(([year, name, country, note]) => h('li', {},
-        h('b', {}, year), h('strong', {}, name), h('span', {}, `${country}. ${note}`)))),
+      h('ol', { class: 'champions' }, CHAMPIONS.slice().reverse().map(([year, name, country, note, latin]) => h('li', {},
+        h('b', {}, year), h('strong', {}, name, ' ', en(latin)), h('span', {}, `${country}. ${note}`)))),
       h('h2', {}, 'الحقوق'),
       h('ul', {}, [
         ['القطع: Staunty من مشروع Lichess وتعديل cm-chessboard، رخصة CC BY-NC-SA 4.0 (غير تجارية)', 'https://github.com/shaack/cm-chessboard'],

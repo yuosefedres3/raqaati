@@ -56,7 +56,7 @@ const pieceSvg = (up, id) => `<svg class="piece" viewBox="0 0 40 40" aria-hidden
 function sections(lesson) {
   const chess = new Chess(lesson.fen);
   const out = [];
-  let moves = [], last = [], ply = chess.turn === 'b' ? 1 : 0, spoken = '';
+  let moves = [], last = [], ply = (chess.full - 1) * 2 + (chess.turn === 'b' ? 1 : 0), spoken = '';
   const push = (text) => { out.push({ moves: moves.join(' '), text, fen: chess.fen(), last }); moves = []; };
   for (const [san, text] of lesson.steps) {
     if (san) {
@@ -71,6 +71,14 @@ function sections(lesson) {
   }
   if (moves.length) push(spoken);
   return out;
+}
+
+const en = (name) => `<bdi class="en" dir="ltr" lang="en">${esc(name)}</bdi>`;
+// الفرع كأنه درس صغير بيبلّش من وضعية التفرّع
+function branchSections(lesson, branch) {
+  const chess = new Chess(lesson.fen);
+  for (const [san] of lesson.steps.slice(0, branch.from)) if (san) chess.move(san);
+  return sections({ fen: chess.fen(), steps: branch.steps });
 }
 
 function build(outDir, site = SITE_URL) {
@@ -155,26 +163,28 @@ ${body(up)}
     title: 'دروس شطرنج بالعربي', image: card('lessons'),
     description: `${lessons.length} درس شطرنج مجاني بالعربي، من حركة القطع للافتتاحيات والتكتيك والنهايات. كل درس مشروح على الرقعة.`,
     body: (up) => `<h1>دروس شطرنج بالعربي</h1><p class="lead">ابدأ من الأساسيات إذا أول مرة بتلعب. كل درس مشروح على الرقعة، وبتقدر تجرّبه بإيدك.</p>
-${CATEGORIES.map((c) => `<section><h2>${esc(c.title)}</h2><ul class="leaf-list">${c.lessons.map((l) => `<li><a href="${up}lesson/${l.id}/"><strong>${esc(l.title)}</strong><span>${esc(l.summary)}</span></a></li>`).join('')}</ul></section>`).join('\n')}`,
+${CATEGORIES.map((c) => `<section><h2>${esc(c.title)} ${en(c.en)}</h2><ul class="leaf-list">${c.lessons.map((l) => `<li><a href="${up}lesson/${l.id}/"><strong>${esc(l.title)}</strong>${en(l.en)}<span>${esc(l.summary)}</span></a></li>`).join('')}</ul></section>`).join('\n')}`,
   });
   lessons.forEach((lesson, i) => {
     const flip = lesson.side === 'b';
     const start = new Chess(lesson.fen);
     const parts = sections(lesson);
-    const next = lessons[i + 1];
+    const next = lessons.slice(i + 1).find((l) => lesson.more || !l.more);
     const row = (p, up) => `<li><div>${p.moves ? `<p class="line">${ltr(p.moves)}</p>` : ''}<p>${esc(p.text)}</p></div>${boardSvg(new Chess(p.fen), { up, flip, last: p.last, label: p.moves ? `الوضعية بعد ${p.moves}` : `وضعية من درس ${lesson.title}` })}</li>`;
     const first = parts.find((p) => p.text).text;
     page(`lesson/${lesson.id}/`, {
-      title: `${lesson.title}: درس شطرنج`, image: card(`lesson-${lesson.id}`),
+      title: `${lesson.title} (${lesson.en})`, image: card(`lesson-${lesson.id}`),
       // الألغاز ما منكشف حلها بالوصف
       description: clip(`${lesson.summary}. ${lesson.puzzle ? lesson.hint || '' : first}`),
       trail: [['الدروس', 'lessons/']],
-      schema: { '@type': 'LearningResource', name: lesson.title, description: lesson.summary, learningResourceType: 'درس', isAccessibleForFree: true, about: 'الشطرنج' },
+      schema: { '@type': 'LearningResource', name: lesson.title, alternateName: lesson.en, description: lesson.summary, learningResourceType: 'درس', isAccessibleForFree: true, about: 'الشطرنج' },
       body: (up) => {
         const steps = `<ol class="steps">${parts.map((p) => row(p, up)).join('\n')}</ol>`;
-        return `<h1>${esc(lesson.title)}</h1><p class="lead">${esc(lesson.summary)}</p>
+        return `<h1>${esc(lesson.title)}</h1><p>${en(lesson.en)}</p><p class="lead">${esc(lesson.summary)}</p>
 <div class="row"><a class="btn primary" href="${up}#lesson-${lesson.id}">${lesson.puzzle ? 'حلّها على الرقعة' : 'جرّبه على الرقعة'}</a>${share}</div>
 ${lesson.puzzle ? `<div class="quiz">${boardSvg(start, { up, flip, label: `وضعية التمرين: ${lesson.title}` })}<div><h2>دور ${start.turn === 'w' ? 'الأبيض' : 'الأسود'}. شو بتلعب؟</h2>${lesson.hint ? `<p>${esc(lesson.hint)}</p>` : ''}</div></div><details><summary>شوف الحل</summary>${steps}</details>` : steps}
+${(lesson.branches || []).map((b) => `<section><h2>${esc(b.title)}</h2><p>${en(b.en)}</p><ol class="steps">${branchSections(lesson, b).map((p) => row(p, up)).join('\n')}</ol></section>`).join('\n')}
+${lesson.plan ? `<section><h2>شو تعمل بعد الافتتاح</h2><h3>خطتك</h3><p>${esc(lesson.plan.idea)}</p><h3>وين بتحط قطعك</h3><p>${esc(lesson.plan.pieces)}</p><h3>غلطة تجنّبها</h3><p>${esc(lesson.plan.mistake)}</p></section>` : ''}
 ${next ? nextLink(`${up}lesson/${next.id}/`, `الدرس الجاي: ${next.title}`) : nextLink(`${up}#puzzles`, 'خلصت الدروس. جرّب الألغاز')}`;
       },
     });

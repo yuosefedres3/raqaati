@@ -194,7 +194,7 @@ ${next ? nextLink(`${up}lesson/${next.id}/`, `الدرس الجاي: ${next.titl
   page('stories/', {
     title: 'قصص من تاريخ الشطرنج', image: card('stories'),
     description: 'قصص قصيرة بالعربي: من الشطرنج ببغداد لمباراة القرن وDeep Blue، ومازن فندي بطل العالم تحت 13 سنة.',
-    body: (up) => `<h1>قصص من تاريخ الشطرنج</h1><ul class="leaf-list wide">${stories.map((s) => `<li><a href="${up}story/${s.id}/"><strong>${esc(s.title)}</strong><small>${esc(s.when)}</small><span>${esc(s.body[0])}</span></a></li>`).join('')}</ul>`,
+    body: (up) => `<h1>قصص من تاريخ الشطرنج</h1><ul class="leaf-list wide">${stories.map((s) => `<li><a href="${up}story/${s.id}/"><strong>${esc(s.title)}</strong>${en(s.en)}<small>${esc(s.when)}</small><span>${esc(s.body[0])}</span></a></li>`).join('')}</ul>`,
   });
   stories.forEach((s, i) => {
     const next = stories[i + 1];

@@ -280,7 +280,11 @@
       const side = Store.pref('openingSide', 'w');
       for (const t of tabs.children) t.setAttribute('aria-pressed', String(t.dataset.side === side));
       const mine = list.filter((l) => (l.side || 'w') === side);
-      fill(host, side === 'w' ? lessonList(mine) : [
+      const first = (l) => (l.id === 'principles' ? '' : l.steps[0][0]);
+      const starts = (...moves) => lessonList(mine.filter((l) => moves.includes(first(l))));
+      fill(host, side === 'w' ? [starts(''),
+        h('h2', {}, 'إذا بلّشت بـ ', san('e4')), starts('e4'),
+        h('h2', {}, 'إذا بلّشت بـ ', san('d4'), ' أو ', san('c4')), starts('d4', 'c4')] : [
         h('h2', {}, 'إذا الأبيض لعب ', san('e4')), lessonList(mine.filter((l) => l.against === 'e4')),
         h('h2', {}, 'إذا الأبيض لعب ', san('d4')), lessonList(mine.filter((l) => l.against === 'd4'))]);
     }
@@ -478,7 +482,7 @@
       fill(main, h('header', { class: 'page-head' }, h('h1', {}, 'قصص من تاريخ الشطرنج'), h('a', { class: 'btn', href: '#champion' }, 'العب مكان البطل')),
         h('div', { class: 'stories' }, stories.map((s) => h('a', { class: 'story', href: `#story-${s.id}` },
           s.moves ? preview(s.moves.split(' ')) : h('div', { class: 'preview emblem', 'aria-hidden': 'true' }, root.pieceIcon({ turk: 'n', fischer72: 'R', polgar: 'Q', deepblue: 'b' }[s.id] || 'K')),
-          h('small', {}, s.when), h('h2', {}, s.title), h('p', {}, s.body[0])))));
+          h('small', {}, s.when), h('h2', {}, s.title), en(s.en), h('p', {}, s.body[0])))));
     }).catch(() => { if (UI.alive(token)) fill(main, h('h1', {}, 'قصص'), h('p', { class: 'bad' }, 'ما قدرت حمّل القصص. حدّث الصفحة.')); });
   }
   function storyPage(id) {
@@ -492,7 +496,7 @@
       const after = stories[i + 1];
       const text = [
         h('p', { class: 'crumb' }, h('a', { href: '#stories' }, 'كل القصص')),
-        h('h1', {}, story.title), h('p', { class: 'muted' }, story.when), story.body.map((p) => h('p', {}, p)),
+        h('h1', {}, story.title), en(story.en), h('p', { class: 'muted' }, story.when), story.body.map((p) => h('p', {}, p)),
       ];
       const share = UI.share(`story/${story.id}/`, story.title);
       const more = [story.moves || !share ? null : h('p', {}, share), after ? h('p', {}, h('a', { href: `#story-${after.id}` }, `القصة الجاية: ${after.title}`)) : null];

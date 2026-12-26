@@ -87,7 +87,11 @@
       ['d6', 'تثبيت e5.'],
       ['O-O', 'الملك بأمان.'],
       ['O-O', 'خلص الافتتاح. خطتك: Re1، وتنقل الحصان Nbd2-f1-g3 ناحية ملك الأسود.', ['b1d2']],
-    ]),
+    ], { plan: {
+      idea: 'العب بصبر: قوّي الوسط بـ c3 وd4، وبعدها حوّل قطعك لجناح الملك.',
+      pieces: 'الفيل على c4 أو b3، القلعة على e1، والحصان من d2 لـ f1 ثم g3.',
+      mistake: 'تهاجم f7 بحصان وفيل قبل ما تكمّل تطويرك. إذا الأسود دافع صح، بتضيع قطعك ووقتك.',
+    } }),
     L('ruy-lopez', 'الإسبانية (روي لوبيز)', 'للأبيض: المفضلة عند الأبطال', [
       ['e4', 'الوسط.'], ['e5', 'الرد الكلاسيكي.'], ['Nf3', 'هجوم على e5.'], ['Nc6', 'دفاع.'],
       ['Bb5', 'ضغط على المدافع عن e5.', ['b5c6']],
@@ -99,7 +103,11 @@
       ['Re1', 'دفاع عن e4. هلأ صار تهديد Bxc6 وأخذ e5 حقيقي.', ['e1e4']],
       ['b5', 'طرد الفيل.'], ['Bb3', 'الفيل لسا موجه على f7.'], ['d6', 'تثبيت الوسط.'],
       ['c3', 'تحضير d4 وبيت للفيل بـ c2.'], ['O-O', 'وضعية رئيسية. صراع طويل على الوسط.'],
-    ]),
+    ], { plan: {
+      idea: 'اضغط ببطء: c3 ثم d4 لتاخد الوسط، والأسود بيضل عم يدافع. الصبر هون سلاحك.',
+      pieces: 'الفيل على c2 موجّه على h7، القلعة على e1، والحصان من d2 لـ f1 ثم g3 أو e3.',
+      mistake: 'تاخد على c6 وبعدها بيدق e5 بكير وإنت مفكّر إنك ربحت بيدق. الأسود بيلعب Qd4 وبيرجّعه فوراً.',
+    } }),
     L('scotch', 'الاسكتلندية', 'للأبيض: لعب مفتوح من بدري', [
       ['e4', 'الوسط.'], ['e5', 'الرد الكلاسيكي: الأسود بياخد حصته من الوسط.'], ['Nf3', 'هجوم على بيدق e5.'], ['Nc6', 'الأسود بيحمي بيدقه.'],
       ['d4', 'بنفتح الوسط فوراً.', ['d4e5']],
@@ -112,7 +120,11 @@
       ['Qe7', 'تثبيت البيدق على الملك.', ['e7e5']],
       ['Qe2', 'دفاع.'],
       ['Nd5', 'وضعية حادّة: الأبيض عنده مساحة، والأسود عنده قطع نشيطة.'],
-    ]),
+    ], { plan: {
+      idea: 'العب بسرعة وافتح الخطوط. بيادق الأسود على عمود c ضعيفة، فاضغط عليها بعد التبييت.',
+      pieces: 'الفيل على g2 أو b2، الحصان على d2، والقلعة على d1 أو e1. بيدق c4 بيطرد حصان d5.',
+      mistake: 'تتمسّك ببيدق e5 وتنسى ملكك. وزيرك وملكك على نفس العمود، فطوّر وبيّت بسرعة.',
+    } }),
     L('london', 'نظام لندن', 'للأبيض: نفس الترتيب ضد تقريباً أي شي', [
       ['d4', 'افتتاحية وزير.'], ['d5', 'الأسود بياخد حصته من الوسط.'],
       ['Bf4', 'الفيل بيطلع قبل ما تسكّر عليه بـ e3. هاد قلب النظام.', ['c1f4']],
@@ -121,7 +133,11 @@
       ['c3', 'تثبيت d4.'], ['Nc6', 'ضغط زيادة على d4.'], ['Nbd2', 'الحصان ورا حتى ما يسد بيدق c.'],
       ['Bd6', 'عرض تبديل.'],
       ['Bg3', 'بنحافظ على الفيل. خطتك: Bd3 وتبييت وبعدين حصان على e5.', ['f3e5']],
-    ]),
+    ], { plan: {
+      idea: 'حط حصان على e5، ادعمه بـ f4، وهاجم ملك الأسود بالوزير والفيل.',
+      pieces: 'الفيل على g3، الفيل التاني على d3، حصان على e5، وحصان على d2 بيروح لـ f3.',
+      mistake: 'تلعب نفس النقلات بلا ما تشوف الخصم. إذا لعب c5 وQb6، لازم تنتبه لبيدق b2 فوراً.',
+    } }),
     L('queens-gambit', 'مناورة الوزير', 'للأبيض: ضغط على الوسط', [
       ['d4', 'بيدق الوزير بياخد الوسط، ومحمي من الوزير نفسه.'], ['d5', 'الأسود بيمنع e4.'],
       ['c4', 'بنعرض بيدق جانبي لنسحب بيدق الوسط. مش تضحية حقيقية لأنه منقدر نسترجعه.', ['c4d5']],
@@ -132,7 +148,11 @@
       ['Be7', 'فك التثبيت.'], ['e3', 'بتدعم d4 وبتفتح طريق فيلك التاني.'], ['O-O', 'الأسود بيأمّن ملكه.'], ['Nf3', 'حصانك التاني طلع. صرت شبه جاهز للتبييت.'],
       ['h6', 'سؤال للفيل.'], ['Bh4', 'بترجع وبتحافظ على الضغط.'],
       ['b6', 'الأسود بيطوّر فيله على b7. وخطتك: قلعة على c وضغط على العمود.'],
-    ]),
+    ], { plan: {
+      idea: 'عندك خيارين: ضغط على عمود c، أو تبديل على d5 وبعدها هجوم على جناح الوزير ببيادق a وb.',
+      pieces: 'القلعة على c1، الفيل على d3، الوزير على c2، والحصان على f3 جاهز لـ e5.',
+      mistake: 'تفكر إنك خسرت بيدق c4 وتركض وراه بالوزير. طوّر بهدوء، البيدق بيرجع لحاله.',
+    } }),
     L('sicilian', 'الدفاع الصقلي (نايدورف)', 'للأسود: هجومي، ضد e4', [
       ['e4', 'الأبيض أخد الوسط.'],
       ['c5', 'بتحارب على d4 من الجنب، فبتصير اللعبة غير متماثلة.', ['c5d4']],
@@ -385,8 +405,8 @@
     ], { fen: '7k/8/5K2/7P/8/3B4/8/8 w - - 0 1' })
   );
 
-  // باقي دفاعات الأسود: مشروحة مع فروعها بملف لحالها
-  openings.push(...(typeof module !== 'undefined' ? require('./defenses.js') : root.DEFENSES));
+  // باقي الافتتاحيات والدفاعات: مشروحة مع فروعها بملفين لحالهم
+  openings.push(...(typeof module !== 'undefined' ? [...require('./white.js'), ...require('./defenses.js')] : [...root.WHITE, ...root.DEFENSES]));
 
   const categories = [
     { id: 'basics', title: 'الأساسيات', lessons: basics },
@@ -405,6 +425,13 @@
     principles: 'Opening Principles', italian: 'Italian Game', 'ruy-lopez': 'Ruy Lopez (Spanish Opening)', scotch: 'Scotch Game', london: 'London System',
     'queens-gambit': "Queen's Gambit", sicilian: 'Sicilian Defense: Najdorf Variation', french: 'French Defense: Advance Variation', 'caro-kann': 'Caro-Kann Defense: Classical Variation',
     'kings-indian': "King's Indian Defense", scandinavian: 'Scandinavian Defense', scholar: "Stopping the Scholar's Mate", 'legal-trap': 'Légal Trap',
+    'kings-gambit': ["King's Gambit", 'Declined, Classical Variation', 'Falkbeer Countergambit'],
+    vienna: ['Vienna Game: Vienna Gambit', 'Gambit Accepted', '=Vienna Game: Max Lange Defense'],
+    'evans-gambit': ['Evans Gambit', 'Anderssen Variation', 'Declined'],
+    english: ["English Opening: King's English", 'Symmetrical Variation', 'Mikenas-Carls Variation'],
+    catalan: ['Catalan Opening', 'Open Defense', 'Closed Variation'],
+    'anti-sicilian': ['Sicilian Defense: Alapin Variation (c3)', 'Alapin Variation, Barmen Defense', '=French Defense: Advance Variation'],
+    'anti-french-caro': ['Advance Variation Against the French and Caro-Kann', '=Caro-Kann Defense: Advance Variation, Short Variation', '=Caro-Kann Defense: Advance Variation, Botvinnik-Carls Defense'],
     'two-knights': ['Two Knights Defense', "Modern Bishop's Opening", 'Scotch Gambit, Anderssen Attack'],
     petrov: ["Petrov's Defense (Russian Game)", 'Modern Attack', '=Four Knights Game: Rubinstein Variation'],
     dragon: ['Sicilian Defense: Dragon Variation', 'Dragon Variation, Classical System', 'Moscow Variation'],

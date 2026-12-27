@@ -77,7 +77,7 @@
   const eloOf = (g) => (g.level === 'online' ? g.rival?.rating : Rating.BOTS.find((b) => b.id === g.level)?.elo);
   const record = () => Store.pref('record', null) || Store.games.reduce((all, g) => addGame(all, g, eloOf(g)), null);
   const days = () => Store.pref('days', null) || Store.games.reduce((all, g) => addDay(all, Challenge.dayNumber(new Date(g.played_at))), {});
-  const touch = () => Store.setPref('days', addDay(days(), today()));
+  const touch = () => { Store.setPref('days', addDay(days(), today())); Store.onTouch?.(); };
   const history = (kind) => Store.pref('history', {})[kind];
   const line = (kind, now) => (history(kind) || (kind === 'play' ? rewind(now, Store.games) : [[0, now]])).map((p) => p[1]);
   const date = (d, options) => new Date(d).toLocaleDateString('ar-SY-u-nu-latn', options);
@@ -275,7 +275,7 @@
     }
 
     drawTop(); drawTrend(); drawGames();
-    fill(host, top, root.Account.block(id === 'failed'), pair(trend, activity(days())), pair(results(record()), h('div', {}, openings, mistakes())), root.Moments.levelBlock(), games, backup());
+    fill(host, top, root.Account.block(id === 'failed'), root.Remind?.block(), pair(trend, activity(days())), pair(results(record()), h('div', {}, openings, mistakes())), root.Moments.levelBlock(), games, backup());
     fill(UI.main, host);
     drawOpenings();
     // وصل تقدّم من جهاز تاني: منعيد الصفحة، إلا إذا عم يكتب اسمه

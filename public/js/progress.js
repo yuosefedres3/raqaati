@@ -22,7 +22,8 @@
     const text = days[t] ? 'اليوم انحسب. نشوفك بكرا.' : run.now ? 'درس أو لغز واحد، واليوم بينحسب.' : 'درس أو لغز واحد، وبتبلّش من اليوم.';
     return h('section', { class: 'strip', 'aria-label': 'تقدّمك' },
       h('div', { class: 'strip-days' }, h('div', {}, h('strong', {}, run.now ? inRow(run.now) : 'ابدأ سلسلة أيامك'), h('span', {}, text, run.rest ? ` معك ${rested(run.rest)}.` : '')), week()),
-      h('a', { class: 'strip-rank', href: '#profile' }, icon(r.now.piece), h('span', {}, h('strong', {}, `لقبك: ${r.now.name}`), h('progress', { value: r.part, max: 1, 'aria-label': 'تقدّمك للّقب الجاي' }), h('span', {}, r.next ? `باقي ${r.left} نقطة لتصير ${r.next.name}` : 'أعلى لقب. الرقعة إلك.'))));
+      h('a', { class: 'strip-rank', href: '#profile' }, icon(r.now.piece), h('span', {}, h('strong', {}, `لقبك: ${r.now.name}`), h('progress', { value: r.part, max: 1, 'aria-label': 'تقدّمك للّقب الجاي' }), h('span', {}, r.next ? `باقي ${r.left} نقطة لتصير ${r.next.name}` : 'أعلى لقب. الرقعة إلك.'))),
+      root.Remind?.block(true));
   }
 
   // ---------- المسار: وحدة ورا وحدة، وكل وحدة إلها وسام ----------

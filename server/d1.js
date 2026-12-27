@@ -10,6 +10,7 @@ function openD1(file) {
   const prepare = (sql, args = []) => ({
     bind: (...values) => prepare(sql, values),
     first: async () => db.prepare(sql).get(...args) ?? null,
+    all: async () => ({ success: true, results: db.prepare(sql).all(...args) }),
     run: async () => ({ success: true, meta: { changes: Number(db.prepare(sql).run(...args).changes) } }),
   });
   return {

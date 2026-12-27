@@ -1,0 +1,20 @@
+name: Daily reminders
+# الموقع بيعرف لمين حان الوقت (accounts/push.mjs). هون بس منصحّيه، وما في أي سر
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency: reminders
+jobs:
+  send:
+    if: github.repository == 'yuosefedres3/raqaati'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          for i in $(seq 1 50); do
+            out=$(curl -fsS --max-time 60 -X POST https://raqaati.pages.dev/api/push/run)
+            echo "$out"
+            case "$out" in *'"more":true'*) ;; *) break ;; esac
+          done

@@ -1423,3 +1423,10 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 3px; }
   .home-rest .strip { margin: 16px 0 0; }
 }
 @media (prefers-reduced-motion: reduce) { .win[open], .win-piece { animation: none; } }
+
+.strip .remind { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.strip .remind > div:first-child { display: grid; }
+.strip .remind .row { margin: 0; }
+.strip .remind p { margin: 0; }
+.remind-hour { display: flex; align-items: center; gap: 8px; }
+.remind-hour select { min-height: 46px; padding: 4px 12px; border: 1px solid var(--rule); border-radius: 10px; background: var(--raised); color: var(--ink); font: inherit; }

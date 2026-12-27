@@ -68,7 +68,7 @@ async function api(db, req, res, route) {
 
 // الحسابات بالتجربة المحلية وبس: RAQAATI_ACCOUNTS=1، وبدون غوغل
 async function account(env, req, res) {
-  const { handle } = await import('../accounts/api.mjs');
+  const { handle } = await import(req.url.startsWith('/api/push/') ? '../accounts/push.mjs' : '../accounts/api.mjs');
   const chunks = [];
   for await (const c of req) chunks.push(c);
   const headers = new Headers();
@@ -86,7 +86,7 @@ function createServer(dbFile, accounts = null) {
     let route;
     try { route = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); }
     catch { return send(res, 400, { error: 'bad url' }); }
-    if (accounts && route.startsWith('/api/account/')) return account(accounts, req, res).catch(() => send(res, 500, { error: 'server error' }));
+    if (accounts && /^\/api\/(account|push)\//.test(route)) return account(accounts, req, res).catch(() => send(res, 500, { error: 'server error' }));
     if (route.startsWith('/api/')) return api(db, req, res, route).catch(() => send(res, 500, { error: 'server error' }));
     const file = path.join(ROOT, route === '/' ? 'index.html' : route);
     if (!file.startsWith(ROOT + path.sep)) return send(res, 403, { error: 'forbidden' });

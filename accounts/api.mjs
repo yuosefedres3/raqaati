@@ -65,7 +65,7 @@ export function publicView(data) {
     race: num(p.race), lessons: Array.isArray(data?.done) ? num(data.done.length) : 0,
     record: { by, best: best ? { elo: num(best.elo, 4000), level: /^([1-6]|online)$/.test(best.level) ? best.level : 'online', name: text(best.name, 16) } : null },
     days: Object.fromEntries(Object.entries(p.days || {}).filter(([d]) => /^\d{1,6}$/.test(d) && +d > now - 70).slice(-80).map(([d, n]) => [d, num(n)])),
-    medals: Array.isArray(p.medals?.ids) ? p.medals.ids.filter((x) => typeof x === 'string' && /^[a-z]{1,20}$/.test(x)).slice(0, 50) : [],
+    medals: Array.isArray(p.medals?.ids) ? p.medals.ids.filter((x) => typeof x === 'string' && /^[a-z-]{1,20}$/.test(x)).slice(0, 50) : [],
     rank: num(p.medals?.rank, 5),
   };
 }

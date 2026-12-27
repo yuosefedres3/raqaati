@@ -2,10 +2,19 @@
 (function (root) {
   'use strict';
   const { h, fill, btn, san, icon, main } = root.UI;
-  const { TREE, RULES, lines, lineId } = root.Answers;
+  const { TREE, RULES, STAGE, lines, lineId, stages, review } = root.Answers;
   const lessons = root.CATEGORIES.flatMap((c) => c.lessons);
   const known = () => new Set(Store.pref('answers', []));
-  const total = lines('b').length + lines('w').length;
+  const key = (side, path) => `${side}:${lineId(path)}`;
+  const today = () => root.Challenge.dayNumber(new Date());
+  // وين صرت بهاللون: المرحلة الحالية، واللي حان وقت مراجعته
+  function standing(side) {
+    const learned = known(), dates = Store.pref('answersDue', {}), all = stages(side);
+    const has = (l) => learned.has(key(side, l));
+    const open = all.findIndex((s) => !s.every(has));
+    return { all, open, done: open < 0 ? STAGE : all[open].filter(has).length, size: open < 0 ? STAGE : all[open].length, fresh: open < 0 ? [] : all[open].filter((l) => !has(l)),
+      due: all.flat().filter((l) => has(l) && (dates[key(side, l)]?.[1] ?? 0) <= today()) };
+  }
   const play = (moves) => { const chess = new Chess(); let last = null; for (const m of moves) { const fen = chess.fen(); last = Object.assign({ fen }, chess.move(m)); } return { chess, last }; };
   const ends = (m) => (m ? [m.from, m.to] : []);
   const en = (name) => name && h('bdi', { class: 'en', dir: 'ltr', lang: 'en' }, name);
@@ -30,7 +39,7 @@
   function pick(side, path) {
     const trail = nodes(side, path), before = moves(side, trail);
     const options = trail.length ? trail.at(-1).kids : TREE[side].options;
-    const learned = known();
+    const learned = known(), at = standing(side);
     const tab = (s, piece, text) => h('a', { class: 'tab', href: `#answers-${s}`, 'aria-current': s === side ? 'true' : null }, icon(piece), text);
     if (!path.length) Store.setPref('answersSide', side);
     fill(main, h('div', { class: 'answers narrow' },
@@ -43,14 +52,16 @@
         const host = h('span', { class: 'preview', 'aria-hidden': 'true', inert: true });
         root.createBoard(host, () => {}).set(chess, { flip: side === 'b', last: ends(last), arrows: [last.from + last.to] });
         const under = lines(side).filter((l) => trail.concat(o).every((x, k) => l[k] === x));
-        const done = under.every((l) => learned.has(`${side}:${lineId(l)}`));
+        const done = under.every((l) => learned.has(key(side, l)));
         return h('li', {}, h('a', { href: link(side, path.concat(i)) }, host,
           h('strong', {}, o.name || Coach.describe(last.fen, last.uci)), h('span', {}, san(o.move), done && h('b', { 'aria-label': 'حفظتها' }, ' ✓'))));
       })),
       h('details', { class: 'other' }, h('summary', {}, 'لعب شي تاني؟'), h('p', {}, 'عادي، ما بدك تحفظ كل شي. امشي بهالترتيب:'), h('ol', {}, RULES.map((r) => h('li', {}, r)))),
       !path.length && h('div', { class: 'practice' },
-        h('div', {}, h('strong', {}, 'تمرّن ع الردود'), h('span', {}, `حفظت ${learned.size} من ${total}`), h('progress', { value: learned.size, max: total, 'aria-label': 'الردود اللي حفظتها' })),
-        h('a', { class: 'btn primary', href: `#answers-${side}-drill` }, 'فاجئني'))));
+        h('div', {}, h('strong', {}, at.due.length ? 'وقت المراجعة' : at.open < 0 ? 'حفظت كل الردود' : `المرحلة ${at.open + 1} من ${at.all.length}`),
+          at.due.length ? h('span', {}, at.due.length === 1 ? 'في رد لازم تتذكّره' : at.due.length === 2 ? 'في ردّين لازم تتذكّرهن' : `في ${at.due.length} ردود لازم تتذكّرهن`)
+            : h('span', { class: 'pips', role: 'img', 'aria-label': `حفظت ${at.done} من ${at.size}` }, Array.from({ length: at.size }, (_, i) => h('i', { class: i < at.done ? 'on' : null })))),
+        h('a', { class: 'btn primary', href: `#answers-${side}-drill` }, at.due.length ? 'راجع' : at.open < 0 || at.done ? 'كمّل' : 'تمرّن'))));
   }
 
   // ---------- الشاشة اللي فيها رقعة ----------
@@ -78,6 +89,7 @@
       if (!s.alive()) return;
       const { chess, last } = play(prior.concat([o.move, o.answer].slice(0, n)));
       board.set(chess, { flip, last: ends(last), arrows: n === 2 ? [last.from + last.to] : [] });
+      if (n) Sound.play(last.captured ? 'capture' : 'move');
       if (n < 2) timer = setTimeout(() => show(n + 1), n ? 1100 : 500);
       fill(s.panel,
         en(o.en),
@@ -97,16 +109,15 @@
   function drill(side) {
     const s = stage(`#answers-${side}`, 'فاجئني');
     const board = root.createBoard(s.host, onMove);
-    const all = lines(side);
-    let path, at, helped, chess, last, state, previous = null;
+    let path, at, helped, misses = 0, passed = null, chess, last, state, previous = null;
 
     function start() {
-      // الشائع أول: من أقرب ست ردود لسا ما حفظتها
-      const learned = known();
-      let pool = all.filter((l) => !learned.has(`${side}:${lineId(l)}`)).slice(0, 6);
-      if (!pool.length) pool = all;
-      if (pool.length > 1) pool = pool.filter((l) => l !== previous);
-      previous = path = pool[Math.floor(Math.random() * pool.length)];
+      // المراجعة أول، وبعدها اللي ما حفظته من مرحلتك
+      const now = standing(side);
+      let pool = now.due.length ? now.due : now.fresh.length ? now.fresh : now.all.flat();
+      if (pool.length > 1) pool = pool.filter((l) => lineId(l) !== previous);
+      path = pool[Math.floor(Math.random() * pool.length)];
+      previous = lineId(path);
       at = 0;
       helped = false;
       opponent();
@@ -114,29 +125,50 @@
     function opponent() {
       ({ chess, last } = play(moves(side, path.slice(0, at))));
       state = 'wait';
+      misses = 0;
       draw();
       setTimeout(() => {
         if (!s.alive()) return;
         ({ chess, last } = play(moves(side, path.slice(0, at)).concat(path[at].move)));
         state = 'ask';
+        Sound.play(last.captured ? 'capture' : 'move');
         draw();
       }, 700);
     }
     function onMove(input) {
       const o = path[at], played = chess.find(input);
-      if (!played || chess.san(played) !== o.answer) { state = 'wrong'; helped = true; return draw(); }
+      if (!played || chess.san(played) !== o.answer) {
+        // أول غلطة تلميح، وتاني غلطة السهم
+        state = ++misses > 1 ? 'shown' : 'wrong';
+        helped = true;
+        Sound.play('tick');
+        Sound.buzz('bad');
+        draw();
+        return board.shake();
+      }
       at++;
       ({ chess, last } = play(moves(side, path.slice(0, at))));
       state = at < path.length ? 'right' : 'done';
-      if (state === 'done' && !helped) Store.setPref('answers', [...known().add(`${side}:${lineId(path)}`)]);
+      Sound.buzz('good');
+      Sound.play(last.captured ? 'capture' : 'move');
+      if (state === 'done') save();
       draw();
+    }
+    function save() {
+      const id = key(side, path), dates = Store.pref('answersDue', {}), learned = known(), before = standing(side).open;
+      const next = review(learned.has(id) ? dates[id] || [0, 0] : null, !helped, today());
+      if (next) Store.setPref('answersDue', Object.assign({}, dates, { [id]: next }));
+      if (!helped) Store.setPref('answers', [...learned.add(id)]);
+      const after = standing(side).open;
+      passed = before >= 0 && after !== before ? before + 1 : null;
+      if (passed) setTimeout(() => s.alive() && Sound.play('win'), 400);
     }
     function draw() {
       const o = path[state === 'right' || state === 'done' ? at - 1 : Math.min(at, path.length - 1)];
       const asking = ['ask', 'wrong', 'shown'].includes(state);
       let arrows = [];
       if (state === 'shown') { const m = chess.find(o.answer); arrows = [Chess.squareName(m.from) + Chess.squareName(m.to)]; }
-      board.set(chess, { flip: side === 'b', last: ends(last), arrows, interactive: asking });
+      board.set(chess, { flip: side === 'b', last: ends(last), arrows, interactive: asking, badge: state === 'right' || state === 'done' ? { square: last.to, mark: '✓', color: '#3f9d5a', label: 'صح' } : null });
       s.bar.max = path.length;
       s.bar.value = at;
       fill(s.panel,
@@ -145,7 +177,7 @@
             : asking ? [card(last, 'خصمك لعب', state === 'wrong' || state === 'shown' ? null : 'شو بتجاوب؟ حرّك قطعتك.'),
               state === 'wrong' && h('p', {}, h('b', {}, 'مو هي اللي اتعلمناها. '), 'تلميح: ', o.why),
               state === 'shown' && h('p', {}, 'السهم ورجاك الجواب. العبه إنت.')]
-              : [h('p', { class: 'good' }, state === 'done' ? (helped ? 'خلصت. رح ترجع لعندك لتحفظها منيح.' : 'ممتاز! حفظت هالرد.') : 'صح!'), card(last, 'جوابك', o.why, true)]),
+              : [h('p', { class: 'good' }, state !== 'done' ? 'صح!' : helped ? 'خلصت. رح ترجع لعندك لتحفظها منيح.' : passed ? `خلّصت المرحلة ${passed}!` : 'ممتاز! حفظت هالرد.'), card(last, 'جوابك', o.why, true)]),
         h('div', { class: 'row lesson-nav' },
           state === 'shown' ? null : asking ? btn('ورجيني', () => { state = 'shown'; helped = true; draw(); })
             : state === 'right' ? btn('كمّل', opponent, 'btn primary')

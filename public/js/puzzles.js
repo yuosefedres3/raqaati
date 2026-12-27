@@ -37,7 +37,7 @@
     const host = h('div', {}), panel = h('div', { class: 'panel' });
     main.replaceChildren(h('div', { class: 'stage game puzzle' }, h('div', { class: 'boardcol' }, host), panel));
 
-    let puzzle, chess, at, side, state, message, delta, hint, last, counted, run = 0;
+    let puzzle, chess, at, side, state, message, delta, hint, last, counted, run = 0, misses = 0;
     const OK = { mark: '✓', color: '#1d7a3e', label: 'صح' };
     const board = createBoard(host, onMove);
     const alive = (r) => root.UI.alive(token) && r === run;
@@ -66,7 +66,7 @@
       run++;
       puzzle = choose();
       chess = new Chess(puzzle.fen);
-      at = 0; state = 'wait'; delta = null; counted = false; hint = null; last = [];
+      at = 0; misses = 0; state = 'wait'; delta = null; counted = false; hint = null; last = [];
       side = chess.turn === 'w' ? 'b' : 'w';
       message = '';
       render();
@@ -124,10 +124,15 @@
         spoil(0);
         message = 'مش هاي. جرّب مرة تانية.';
         Sound.play('tick');
+        Sound.buzz('bad');
+        // تلات غلطات: السهم بيورجيك النقلة
+        if (++misses >= 3) { hint = puzzle.moves[at].slice(0, 4); message = 'مش هاي. السهم ورجاك النقلة، العبها إنت.'; }
         render();
         board.shake();
         return;
       }
+      Sound.buzz('good');
+      misses = 0;
       chess.move(input);
       last = [m.from, m.to];
       at++;

@@ -230,6 +230,8 @@
     const headlines = h('ul', { class: 'rows news-rows' });
     const section = (title, more, ...children) => h('section', { class: 'home-block' },
       h('header', {}, h('h2', {}, title), more && h('a', { href: '#' + more[0] }, more[1])), ...children);
+    const small = phone.matches;
+    const quick = (to, piece, text) => h('a', { href: '#' + to }, icon(piece), text);
     fill(main, h('div', { class: 'home' },
       h('section', { class: 'hero' + (fresh ? ' fresh' : '') },
         h('div', { class: 'hero-text' }, fresh ? h('h1', {}, 'تعلّم الشطرنج من الصفر') : [title, status, dailyEnd],
@@ -241,8 +243,12 @@
                 : [h('a', { class: 'btn primary big', href: '#play' }, 'العب مباراة'), next && h('a', { class: 'quiet', href: `#lesson-${next.id}` }, `أو كمّل الدرس: ${next.title}`)]),
           fresh && [title, status, dailyEnd]),
         host),
+      // عالموبايل: أربع أبواب سريعة وخطتك أول، والباقي بـ«تعلّم» و«المزيد»
+      small ? h('div', { class: 'home-rest' },
+        h('nav', { class: 'more-tiles quick', 'aria-label': 'أبواب سريعة' }, quick('answers', 'P', 'شو لعب خصمك؟'), quick('race', 'Q', 'سباق الألغاز'), quick('online', 'R', 'العب مع صاحبك'), quick('champion', 'K', 'العب مكان البطل')),
+        fresh ? null : planBlock(), journey()) : null,
       root.People.hero(),
-      h('div', { class: 'home-rest' }, fresh ? null : planBlock(), journey(),
+      small ? h('div', { class: 'home-rest' }, channel(), section('آخر الأخبار', ['news', 'كل الأخبار'], headlines)) : h('div', { class: 'home-rest' }, fresh ? null : planBlock(), journey(),
       section('الفهرس', ['learn', 'كل الدروس'], chapters()),
       channel(),
       section('كمان', null, h('ul', { class: 'rows' },

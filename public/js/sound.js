@@ -54,8 +54,12 @@
   // المتصفح ما بيطلّع صوت قبل أول لمسة
   root.addEventListener('pointerdown', () => { try { ready(); } catch { /* بدون صوت */ } }, { once: true });
 
+  // رجّة خفيفة بالموبايل (أندرويد)، وبتسكت مع الصوت
+  const BUZZ = { good: 18, bad: [35, 45, 35] };
+
   root.Sound = {
     on,
+    buzz(name) { if (on()) try { root.navigator.vibrate?.(BUZZ[name]); } catch { /* ما في رجّاج */ } },
     toggle() { root.Store.setPref('sound', !on()); return on(); },
     play(name) {
       if (!on()) return;

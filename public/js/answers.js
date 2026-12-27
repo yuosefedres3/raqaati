@@ -150,7 +150,25 @@
   };
   const lineId = (path) => path.map((o) => o.move).join(' ');
 
-  const Answers = { TREE, RULES, lines, lineId };
+  // مراحل من خمس ردود، والشائع أول: كل خيار متأخر بالقائمة بيأخّر الطريق
+  const STAGE = 5;
+  const stages = (side) => {
+    const rank = (path) => { let options = TREE[side].options, sum = 0; for (const o of path) { sum += options.indexOf(o); options = o.kids; } return sum; };
+    const all = lines(side).map((path, i) => ({ path, i, rank: rank(path) })).sort((x, y) => x.rank - y.rank || x.i - y.i).map((x) => x.path);
+    return Array.from({ length: Math.ceil(all.length / STAGE) }, (_, i) => all.slice(i * STAGE, (i + 1) * STAGE));
+  };
+
+  // المراجعة: الرد اللي حفظته بيرجعلك بعد يوم، تلاتة، أسبوع، أسبوعين، شهر. إذا نسيته بيبلّش من الأول
+  const GAPS = [1, 3, 7, 14, 30];
+  const review = (saved, ok, day) => {
+    if (!saved) return ok ? [0, day + GAPS[0]] : null;
+    if (!ok) return [0, day + GAPS[0]];
+    if (saved[1] > day) return saved;
+    const box = Math.min(saved[0] + 1, GAPS.length - 1);
+    return [box, day + GAPS[box]];
+  };
+
+  const Answers = { TREE, RULES, STAGE, GAPS, lines, lineId, stages, review };
   if (typeof module !== 'undefined') module.exports = Answers;
   else root.Answers = Answers;
 })(this);

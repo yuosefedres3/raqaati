@@ -14,6 +14,7 @@
     days: (a, b) => each(a, b, most), heroes: (a, b) => each(a, b, most), phases: (a, b) => each(a, b, most),
     record: (a, b) => ({ by: each(a.by, b.by, (x, y) => [0, 1, 2].map((i) => most(x?.[i], y?.[i]))), best: (a.best?.elo || 0) > (b.best?.elo || 0) ? a.best : b.best || a.best || null }),
     medals: (a, b) => ({ ids: [...new Set([...(b.ids || []), ...(a.ids || [])])], rank: most(a.rank, b.rank) }),
+    answers: (a, b) => [...new Set([...b, ...a])], answersDue: (a, b) => each(a, b, (x, y) => (!x || (y && y[1] > x[1]) ? y : x)),
   };
   // mine: اللي على الجهاز، theirs: اللي بالحساب، dirty: شو تغيّر على الجهاز من آخر مزامنة، first: أول مرة منربط هالجهاز
   function merge(mine, theirs, dirty = {}, first = false) {

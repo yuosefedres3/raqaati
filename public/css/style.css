@@ -1325,3 +1325,23 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 3px; }
   .boards { grid-template-columns: 1fr 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .boards a { transition: none; } }
+
+/* ---------- تحسينات الموبايل ---------- */
+.pips { display: flex; gap: 6px; padding-block: 6px; }
+.pips i { width: 22px; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--muted) 38%, transparent); }
+.pips i.on { background: #4fae6b; }
+@media (max-width: 760px) {
+  /* الألغاز: المطلوب والأزرار تحت الرقعة دغري، والأرقام بعدهن */
+  .stage.puzzle .panel { display: flex; flex-direction: column; }
+  .stage.puzzle .panel > :is(.kinds, .stats) { order: 1; }
+  .stage.puzzle .panel > .kinds { margin-top: 14px; }
+  .stage.puzzle .panel > .stats { margin: 10px 0 0; }
+  .stage.puzzle .turnline { font-size: 1.15rem; }
+  .stage.puzzle .panel > .row .btn { flex: 1; min-height: 50px; text-align: center; }
+  /* الرئيسية */
+  .home-rest { padding-top: 20px; }
+  .home-rest .plan { margin-top: 36px; }
+  .home .cheer { margin-top: 44px; }
+  .home .cheer .cheer-text h2 { font-size: 2.6rem; }
+  .more-tiles.quick a { line-height: 1.3; }
+}

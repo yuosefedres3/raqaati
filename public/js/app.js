@@ -37,8 +37,8 @@
     const list = PAGES.filter(([id]) => !['home', 'play', 'puzzles', 'learn'].includes(id));
     list.splice(list.findIndex(([id]) => id === 'analysis') + 1, 0, ['setup', 'رتّب الرقعة', 'N']);
     list.splice(list.findIndex(([id]) => id === 'profile'), 1);
-    list.unshift(['profile', 'بروفايلي', 'N'], ['race', 'سباق الألغاز', 'Q'], ['champion', 'مكان البطل', 'K']);
-    const here = ['setup', 'race', 'champion'].includes(parse().page) ? parse().page : active;
+    list.unshift(['answers', 'شو لعب خصمك؟', 'P'], ['profile', 'بروفايلي', 'N'], ['race', 'سباق الألغاز', 'Q'], ['champion', 'مكان البطل', 'K']);
+    const here = ['setup', 'race', 'champion', 'answers'].includes(parse().page) ? parse().page : active;
     fill(tiles, list.map(([id, title, piece]) => h('a', { href: '#' + id, 'aria-current': here === id ? 'page' : null, onclick: closeMore }, id === 'profile' ? root.Profile.face() : icon(piece), h('span', {}, title))));
     if (UI.pageUrl('')) tiles.append(h('a', { class: 'wide', href: 'guide/' }, icon('K'), h('span', {}, 'شو في بالموقع؟', h('small', {}, 'شرح كل قسم وكل زر'))));
     if (root.Install && !root.Install.installed()) tiles.append(h('button', { type: 'button', class: 'wide', onclick: () => { closeMore(); root.Install.open(); } }, icon('P'), h('span', {}, 'نزّل رقعتي تطبيق', h('small', {}, 'ع شاشة موبايلك، بلا متجر'))));
@@ -73,7 +73,7 @@
 
   function drawNav() {
     const { page } = parse();
-    const active = page === 'lesson' || page === 'cat' || page === 'plan' || page === 'level' ? 'learn' : page === 'story' ? 'stories' : page === 'setup' ? 'analysis' : page === 'race' ? 'puzzles' : page === 'champion' ? 'stories' : page === 'games' ? 'profile' : page;
+    const active = page === 'lesson' || page === 'cat' || page === 'plan' || page === 'level' || page === 'answers' ? 'learn' : page === 'story' ? 'stories' : page === 'setup' ? 'analysis' : page === 'race' ? 'puzzles' : page === 'champion' ? 'stories' : page === 'games' ? 'profile' : page;
     // على الموبايل: أربع أقسام تحت، والباقي ورا «المزيد»
     closeMore();
     const MAIN = ['home', 'play', 'puzzles', 'online', 'learn', 'profile'];
@@ -175,12 +175,13 @@
     h('span', { class: 'row-text' }, h('strong', {}, c.title), en(c.en), h('span', {}, c.lessons.slice(0, 2).map((l) => l.title).join('، '))), progress(c.lessons)))));
   // الاسم الإنكليزي تحت العربي: كتير ناس بيعرفوا الافتتاحيات والمصطلحات فيه
   const en = (name) => h('bdi', { class: 'en', dir: 'ltr', lang: 'en' }, name);
-  const lessonList = (list) => {
+  const phone = matchMedia('(max-width: 760px)');
+  const lessonList = (list, from = 0) => {
     const next = list.find((l) => !Store.done.has(l.id));
     return h('ol', { class: 'lessons' }, list.map((l, i) => {
       const done = Store.done.has(l.id);
       return h('li', {}, h('a', { href: `#lesson-${l.id}`, class: done ? 'done' : l === next ? 'next-up' : '' },
-        h('i', { 'aria-label': done ? 'مخلّص' : null }, done ? '✓' : i + 1),
+        h('i', { 'aria-label': done ? 'مخلّص' : null }, done ? '✓' : from + i + 1),
         h('span', { class: 'text' }, h('strong', {}, l.title), en(l.en), h('span', {}, l.summary))));
     }));
   };
@@ -245,6 +246,7 @@
       section('الفهرس', ['learn', 'كل الدروس'], chapters()),
       channel(),
       section('كمان', null, h('ul', { class: 'rows' },
+        linkRow('answers', 'P', 'شو لعب خصمك؟', 'اختار نقلته من الصور، وبتعرف كيف تجاوب'),
         linkRow('online', 'R', 'العب مع صاحبك', 'رابط واحد وبتبلّشوا'),
         linkRow('race', 'Q', 'سباق الألغاز', 'تلات دقايق، كم لغز بتقدر تحل؟', Store.pref('race', 0) > 0 && h('b', {}, Store.pref('race', 0))),
         linkRow('champion', 'K', 'العب مكان البطل', 'احزر نقلات أبطال عرب، وفيشر ومورفي'),
@@ -264,12 +266,18 @@
       h('header', { class: 'page-head' }, h('h1', {}, 'تعلّم'), h('p', {}, 'امشي بالترتيب، وتقدّمك بينحفظ لحاله.'),
         next && h('a', { class: 'btn primary big', href: `#lesson-${next.id}` }, `${Store.done.size ? 'كمّل' : 'ابدأ'}: ${next.title}`),
         h('a', { href: '#level' }, 'شو مستواك؟ ست وضعيات ومنقلك من وين تبلّش')),
-      journey(), chapters()));
+      root.AnswersPage.invite(), journey(), chapters()));
   }
   function category(id) {
     const cat = CATEGORIES.find((c) => c.id === id) || CATEGORIES[0];
     fill(main, h('div', { class: 'narrow' }, h('p', { class: 'crumb' }, h('a', { href: '#learn' }, 'كل الأقسام')),
-      h('header', { class: 'page-head' }, h('h1', {}, cat.title), en(cat.en), progress(cat.lessons)), cat.id === 'openings' ? openingLists(cat.lessons) : lessonList(cat.lessons)));
+      h('header', { class: 'page-head' }, h('h1', {}, cat.title), en(cat.en), progress(cat.lessons)), cat.id === 'openings' ? [root.AnswersPage.invite(), openingLists(cat.lessons)] : lessonList(cat.lessons)));
+  }
+  // عالموبايل: الدروس الأساسية ظاهرة، والباقي بيطلع بكبسة
+  function group(list) {
+    const core = list.filter((l) => !l.more), extra = list.filter((l) => l.more);
+    if (!phone.matches || !core.length || !extra.length) return lessonList(list);
+    return [lessonList(core), h('details', { class: 'extra' }, h('summary', {}, `ورجيني كمان ${extra.length}`), lessonList(extra, core.length))];
   }
   // الافتتاحيات: حسب لونك، والأسود حسب أول نقلة للأبيض
   function openingLists(list) {
@@ -281,12 +289,12 @@
       for (const t of tabs.children) t.setAttribute('aria-pressed', String(t.dataset.side === side));
       const mine = list.filter((l) => (l.side || 'w') === side);
       const first = (l) => (l.id === 'principles' ? '' : l.steps[0][0]);
-      const starts = (...moves) => lessonList(mine.filter((l) => moves.includes(first(l))));
+      const starts = (...moves) => group(mine.filter((l) => moves.includes(first(l))));
       fill(host, side === 'w' ? [starts(''),
         h('h2', {}, 'إذا بلّشت بـ ', san('e4')), starts('e4'),
         h('h2', {}, 'إذا بلّشت بـ ', san('d4'), ' أو ', san('c4')), starts('d4', 'c4')] : [
-        h('h2', {}, 'إذا الأبيض لعب ', san('e4')), lessonList(mine.filter((l) => l.against === 'e4')),
-        h('h2', {}, 'إذا الأبيض لعب ', san('d4')), lessonList(mine.filter((l) => l.against === 'd4'))]);
+        h('h2', {}, 'إذا الأبيض لعب ', san('e4')), group(mine.filter((l) => l.against === 'e4')),
+        h('h2', {}, 'إذا الأبيض لعب ', san('d4')), group(mine.filter((l) => l.against === 'd4'))]);
     }
     show();
     return h('div', { class: 'opening-lists' }, tabs, host);
@@ -305,10 +313,12 @@
 
     const host = h('div', {});
     const panel = h('div', { class: 'panel lesson' });
+    const top = h('div', { class: 'lesson-top' });
     const i = lessons.indexOf(lesson), near = (l) => lesson.more || !l.more;
     const before = lessons.slice(0, i).reverse().find(near), after = lessons.slice(i + 1).find(near);
-    main.replaceChildren(h('div', { class: 'stage' }, host, panel));
+    main.replaceChildren(h('div', { class: 'stage' }, top, host, panel));
     const board = createBoard(host, onMove);
+    phone.onchange = () => render();
     let spoken = '';
     root.Speech.whenReady(() => render());
 
@@ -408,6 +418,17 @@
           h('button', { type: 'button', class: 'chip' + (k === at - 1 ? ' on' : ''), onclick: () => { trying = false; goto(k + 1); render(); } }, s[0])];
       }));
 
+      const nextLesson = (cls) => h('a', { class: cls, href: after ? `#lesson-${after.id}` : '#learn' }, after ? 'الدرس الجاي' : 'كل الدروس');
+      const plan = lesson.plan && h('dl', {}, [['خطتك', lesson.plan.idea], ['وين بتحط قطعك', lesson.plan.pieces], ['غلطة تجنّبها', lesson.plan.mistake]]
+        .map(([t, d]) => h('div', {}, h('dt', {}, t), h('dd', {}, d))));
+      const say = h('div', { class: 'say', 'aria-live': 'polite' },
+        message && h('p', { class: message.bad ? 'bad' : 'good' }, message.text),
+        explain || ((text || !trying) && h('p', {}, text || (phone.matches ? lesson.summary : 'كبّس «التالي» وامشي نقلة نقلة.'))),
+        myTurn && h('p', { class: 'status' }, `دورك (${side === 'w' ? 'أبيض' : 'أسود'}).`),
+        finished && trying && h('p', { class: 'good' }, assisted ? (branch ? 'خلصت مع مساعدة. أعدها لحالك.' : 'خلصت مع مساعدة. أعدها لحالك لتنحسب.') : branch ? 'ممتاز، حفظت هالفرع.' : 'ممتاز، خلّصت الدرس.'));
+      panel.classList.toggle('easy', phone.matches);
+      if (phone.matches) return easy();
+      fill(top);
       fill(panel,
         h('p', { class: 'crumb' }, h('a', { href: `#cat-${lesson.cat.id}` }, lesson.cat.title)),
         h('h1', {}, lesson.title),
@@ -418,24 +439,19 @@
           btn('جرّب بنفسك', () => { trying = true; reset(); }, 'tab', { 'aria-pressed': String(trying) })),
         lesson.branches && h('div', { class: 'lines', role: 'group', 'aria-label': 'شو لعب الخصم؟' },
           [null, ...lesson.branches].map((b) => btn(b ? b.title : 'الخط الأساسي', () => choose(b), 'line', { 'aria-pressed': String(b === branch) }))),
-        h('div', { class: 'say', 'aria-live': 'polite' },
-          message && h('p', { class: message.bad ? 'bad' : 'good' }, message.text),
-          explain || ((text || !trying) && h('p', {}, text || 'كبّس «التالي» وامشي نقلة نقلة.')),
-          myTurn && h('p', { class: 'status' }, `دورك (${side === 'w' ? 'أبيض' : 'أسود'}).`),
-          finished && trying && h('p', { class: 'good' }, assisted ? (branch ? 'خلصت مع مساعدة. أعدها لحالك.' : 'خلصت مع مساعدة. أعدها لحالك لتنحسب.') : branch ? 'ممتاز، حفظت هالفرع.' : 'ممتاز، خلّصت الدرس.')),
+        say,
         h('div', { class: 'row lesson-nav' },
           !trying && btn('السابق', () => { goto(at - 1); render(); }, 'btn', { disabled: at === 0 || (at === 1 && !steps[0][0]) }),
           // بآخر الدرس الزر نفسه بياخدك للي بعده
           !finished ? !trying && btn('التالي', () => { goto(at + 1); render(); }, 'btn primary')
-            : !(trying && assisted) && h('a', { class: 'btn primary', href: after ? `#lesson-${after.id}` : '#learn' }, after ? 'الدرس الجاي' : 'كل الدروس'),
+            : !(trying && assisted) && nextLesson('btn primary'),
           myTurn && btn('ورجيني النقلة', () => { revealed = true; assisted = true; render(); }),
           btn('من الأول', reset),
           listen,
           lesson.vs && h('a', { class: 'btn', href: `#play-${lesson.id}` }, 'العبها ضد الكمبيوتر')),
         list,
         lesson.plan && h('section', { class: 'after-opening' }, h('h2', {}, 'شو تعمل بعد الافتتاح'),
-          h('dl', {}, [['خطتك', lesson.plan.idea], ['وين بتحط قطعك', lesson.plan.pieces], ['غلطة تجنّبها', lesson.plan.mistake]]
-            .map(([t, d]) => h('div', {}, h('dt', {}, t), h('dd', {}, d))))),
+          plan),
         h('div', { class: 'row between' },
           before ? h('a', { href: `#lesson-${before.id}` }, `السابق: ${before.title}`) : h('span', {}),
           after ? h('a', { href: `#lesson-${after.id}` }, `الدرس الجاي: ${after.title}`) : null),
@@ -444,6 +460,36 @@
       // عالموبايل سطر النقلات بيمشي بالعرض: خلّي النقلة الحالية ظاهرة
       const chip = list.querySelector('.on');
       if (chip) list.scrollLeft += chip.getBoundingClientRect().left - list.getBoundingClientRect().left - list.clientWidth / 2;
+
+      // الموبايل: خطوة وحدة كل مرة. الفروع والخطة بيطلعوا بآخر الدرس (أو من أوله إذا مخلّصه قبل)
+      function easy() {
+        const first = !trying && !branch && (at === 0 || (at === 1 && !steps[0][0]));
+        const canTry = hasMoves && !lesson.puzzle;
+        const again = (cls) => btn(trying ? 'أعدها' : 'من الأول', restart, cls);
+        const tryIt = (cls) => btn('جرّب بنفسك', () => { trying = true; restart(); }, cls);
+        const nav = finished
+          ? trying ? (assisted ? [nextLesson('btn'), again('btn primary')] : [again('btn'), nextLesson('btn primary')])
+            : canTry ? [nextLesson('btn'), tryIt('btn primary')] : [again('btn'), nextLesson('btn primary')]
+          : trying ? [canTry && btn('رجوع للشرح', () => { trying = false; restart(); }), myTurn && btn('ورجيني النقلة', () => { revealed = true; assisted = true; render(); })]
+            : [first ? canTry && tryIt('btn') : btn('السابق', () => { goto(at - 1); render(); }),
+              btn(at ? 'التالي' : 'ابدأ', () => { goto(at + 1); render(); }, 'btn primary')];
+        fill(top,
+          h('a', { class: 'leave', href: `#cat-${lesson.cat.id}`, 'aria-label': 'اطلع من الدرس' }, '✕'),
+          h('div', {}, h('h1', {}, lesson.title), h('progress', { value: at, max: steps.length, 'aria-label': 'تقدّمك بالدرس' })),
+          root.Speech.ready && listen);
+        fill(panel,
+          (first || finished) && en((branch || lesson).en),
+          say,
+          (finished || (first && Store.done.has(lesson.id))) && h('div', { class: 'next-steps' },
+            lesson.branches && [h('h2', {}, 'وإذا الخصم لعب غير هيك؟'),
+              [null, ...lesson.branches].filter((b) => b !== branch).map((b) => btn(b ? b.title : 'رجوع للخط الأساسي', () => { trying = false; choose(b); scrollTo(0, 0); }, 'step-row'))],
+            plan && h('details', {}, h('summary', {}, 'شو تعمل بعد الافتتاح'), plan),
+            hasMoves && h('details', {}, h('summary', {}, 'كل النقلات'), list),
+            lesson.vs && h('a', { class: 'step-row', href: `#play-${lesson.id}` }, 'العبها ضد الكمبيوتر'),
+            UI.share(`lesson/${lesson.id}/`, lesson.title)),
+          h('div', { class: 'row lesson-nav' }, nav));
+      }
+      function restart() { reset(); scrollTo(0, 0); }
     }
     reset();
   }
@@ -630,7 +676,7 @@
     UI.view++;
     const { page, id } = parse();
     drawNav();
-    const pages = { home, learn, plan: planPage, cat: () => category(id), lesson: () => lessonPage(id), play: () => playPage(id), analysis: () => analysisPage(id), setup: () => root.Setup.page(), openings: Pages.openings, library, people: () => root.People.people(id), videos: () => root.People.videos(), online: () => Lobby(...id.split('-')), stories: storiesPage, story: () => storyPage(id), news: newsPage, profile: () => root.Profile.page(id), games: () => root.Profile.page('games'), u: () => root.Profile.player(id), race: () => root.Moments.race(id), level: () => root.Level(), champion: () => root.Moments.heroes(id), puzzles: () => root.Puzzles(id) };
+    const pages = { home, learn, plan: planPage, cat: () => category(id), answers: () => root.AnswersPage.page(id), lesson: () => lessonPage(id), play: () => playPage(id), analysis: () => analysisPage(id), setup: () => root.Setup.page(), openings: Pages.openings, library, people: () => root.People.people(id), videos: () => root.People.videos(), online: () => Lobby(...id.split('-')), stories: storiesPage, story: () => storyPage(id), news: newsPage, profile: () => root.Profile.page(id), games: () => root.Profile.page('games'), u: () => root.Profile.player(id), race: () => root.Moments.race(id), level: () => root.Level(), champion: () => root.Moments.heroes(id), puzzles: () => root.Puzzles(id) };
     (pages[page] || home)();
     window.scrollTo(0, 0);
     root.dispatchEvent(new Event('raqaati:page'));

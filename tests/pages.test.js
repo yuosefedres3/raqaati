@@ -10,7 +10,7 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'raqaati-pages-'));
 build(dir, SITE);
 test.after(() => fs.rmSync(dir, { recursive: true, force: true }));
 const { lessons, stories, players } = content();
-const urls = ['', 'lessons/', 'stories/', 'players/', 'news/', 'glossary/', 'guide/', 'privacy/', ...lessons.map((l) => `lesson/${l.id}/`), ...stories.map((s) => `story/${s.id}/`), ...players.map((p) => `player/${p.id}/`)];
+const urls = ['', 'lessons/', 'answers/', 'stories/', 'players/', 'news/', 'glossary/', 'guide/', 'privacy/', ...lessons.map((l) => `lesson/${l.id}/`), ...stories.map((s) => `story/${s.id}/`), ...players.map((p) => `player/${p.id}/`)];
 const html = new Map(urls.map((u) => [u, fs.readFileSync(path.join(dir, u, 'index.html'), 'utf8')]));
 const one = (page, re, url) => { const all = [...page.matchAll(re)]; assert.equal(all.length, 1, `${url}: ${re}`); return all[0][1]; };
 

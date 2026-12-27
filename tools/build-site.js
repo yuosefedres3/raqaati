@@ -165,6 +165,24 @@ ${body(up)}
     body: (up) => `<h1>دروس شطرنج بالعربي</h1><p class="lead">ابدأ من الأساسيات إذا أول مرة بتلعب. كل درس مشروح على الرقعة، وبتقدر تجرّبه بإيدك.</p>
 ${CATEGORIES.map((c) => `<section><h2>${esc(c.title)} ${en(c.en)}</h2><ul class="leaf-list">${c.lessons.map((l) => `<li><a href="${up}lesson/${l.id}/"><strong>${esc(l.title)}</strong>${en(l.en)}<span>${esc(l.summary)}</span></a></li>`).join('')}</ul></section>`).join('\n')}`,
   });
+  const TREE = require('../public/js/answers.js').TREE;
+  page('answers/', {
+    title: 'كيف ترد على افتتاحيات الشطرنج', image: card('lessons'), trail: [['الدروس', 'lessons/']],
+    description: 'خصمك لعب e4 أو d4 أو مناورة الوزير؟ جواب واحد سهل لكل افتتاحية، مع السبب، للأسود وللأبيض.',
+    body: (up) => {
+      const item = (o, before, flip) => {
+        const game = new Chess();
+        let last;
+        for (const m of [...before, o.move, o.answer]) { const x = game.move(m); last = [x.from, x.to]; }
+        return `<li><div><h3>${o.name ? `${esc(o.name)} ` : ''}${ltr(o.move)}</h3>${o.en ? `<p>${en(o.en)}</p>` : ''}<p>جاوبه ${ltr(o.answer)}. ${esc(o.why)}</p>${o.kids.length ? `${o.kids.map((k) => `<p>إذا كمّل بـ ${ltr(k.move)}، العب ${ltr(k.answer)}. ${esc(k.why)}</p>`).join('')}` : ''}</div>${boardSvg(game, { up, flip, last, label: `الجواب على ${o.move} هو ${o.answer}` })}</li>`;
+      };
+      const part = (side, title) => `<section><h2>${title}</h2><ol class="steps">${TREE[side].options.map((o) => item(o, TREE[side].start, side === 'b')).join('\n')}</ol></section>`;
+      return `<h1>شو لعب خصمك؟ هيك بتجاوبه</h1><p class="lead">جواب واحد سهل لكل افتتاحية، مع السبب. ما بدك تحفظ كل شي.</p>
+<div class="row"><a class="btn primary" href="${up}#answers">اختار نقلته من الصور</a>${share}</div>
+${part('b', 'إنت الأسود')}
+${part('w', `إنت الأبيض وبلّشت بـ ${ltr('e4')}`)}`;
+    },
+  });
   lessons.forEach((lesson, i) => {
     const flip = lesson.side === 'b';
     const start = new Chess(lesson.fen);

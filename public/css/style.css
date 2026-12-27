@@ -1234,16 +1234,40 @@ button, a { touch-action: manipulation; }
 .move-head strong { display: block; font-size: 1.08rem; }
 .move-head span:not(.ico) { color: var(--muted); font-size: .88rem; }
 .move-card > p { margin: 10px 0 0; font-size: 1.08rem; line-height: 1.75; }
-/* عالموبايل الشرح مباشرة تحت الرقعة، وبعده الاختيارات */
+/* الدرس عالموبايل: شريط صغير فوق، الرقعة، جملة، وزر واحد كبير */
+.lesson-top:empty { display: none; }
+.lesson-top { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.lesson-top > div { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.lesson-top h1 { font-size: 1.05rem; line-height: 1.4; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lesson-top progress { width: 100%; }
+.lesson-top .leave { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: var(--ink); text-decoration: none; font-size: 1.2rem; }
+.lesson-top .listen { flex: none; padding: 6px 12px; font-size: .88rem; }
 @media (max-width: 760px) {
-  .panel.lesson { display: flex; flex-direction: column; padding: 12px 14px; }
-  .lesson > * { order: 3; }
-  .lesson > .crumb, .lesson:has(.move-card) > .lead { display: none; }
-  .lesson > .lead { order: 0; margin: 4px 0 0; }
-  .lesson > h1 { order: 0; font-size: 1.25rem; margin: 0; }
-  .lesson > .say { order: 1; min-height: 0; margin: 8px 0 12px; }
-  .lesson > .moves { order: 2; margin-block: 0 12px; flex-wrap: nowrap; overflow-x: auto; }
-  .lesson > .moves > * { flex: none; }
+  body:has(.lesson.easy) .side { display: none; }
+  main:has(.lesson.easy) { padding: 6px 8px calc(92px + env(safe-area-inset-bottom)); }
+  .stage:has(.easy) { gap: 8px; }
+  .lesson.easy { padding: 6px 10px; background: none; border: 0; box-shadow: none; }
+  .easy .say { min-height: 0; margin: 0; }
+  .easy .say > p { font-size: 1.15rem; line-height: 1.8; margin: 6px 0; }
+  .easy .move-card { padding: 0; border: 0; background: none; }
+  .easy .move-head span:not(.ico) { display: none; }
+  .easy .move-head .ico { width: 40px; height: 40px; }
+  .easy .move-card > p { font-size: 1.15rem; line-height: 1.8; }
+  .easy .lesson-nav { bottom: 0; padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); gap: 10px; min-height: 76px; }
+  .easy .lesson-nav .btn { flex: 1 1 0; min-height: 54px; display: grid; place-items: center; font-size: 1.05rem; }
+  .easy .lesson-nav .primary { flex-grow: 1.8; }
+  .next-steps { display: grid; gap: 8px; margin-top: 24px; }
+  .next-steps h2 { font-size: 1.15rem; margin: 0; }
+  .step-row, .next-steps summary { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 52px; padding: 10px 16px; border: 0; border-radius: 12px; background: var(--surface); color: var(--ink); font: 500 1.02rem/1.5 var(--body); text-align: start; text-decoration: none; cursor: pointer; }
+  .next-steps summary::-webkit-details-marker, .extra summary::-webkit-details-marker { display: none; }
+  .next-steps summary::after, .extra summary::after { content: '+'; font-size: 1.3rem; line-height: 1; color: var(--muted); }
+  .next-steps [open] summary::after, .extra[open] summary::after { content: '−'; }
+  .next-steps dl { margin: 12px 6px; display: grid; gap: 12px; }
+  .next-steps dt { font-weight: 600; }
+  .next-steps dd { margin: 0; color: var(--muted); line-height: 1.75; }
+  /* القائمة: العنوان واسمه الإنكليزي بس، والشرح بيطلع بأول الدرس */
+  .lessons .text > span { display: none; }
+  .extra summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 10px 16px; border-radius: 12px; background: var(--surface); font-weight: 500; cursor: pointer; }
 }
 
 progress { appearance: none; height: 6px; border: 0; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--muted) 24%, transparent); }
@@ -1256,4 +1280,48 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 3px; }
 .page-head .en { font-size: 1rem; }
 .lesson > .en { margin-block: -4px 8px; font-size: .95rem; }
 .champions .en { display: inline; color: var(--muted); font-weight: 400; }
-@media (max-width: 760px) { .lesson > .en { order: 0; margin: 0; font-size: .85rem; } }
+/* ---------- شو لعب خصمك؟ ---------- */
+.answers h1 { margin-block: 4px 6px; }
+.answers > .muted { margin: 0 0 16px; font-size: 1.05rem; }
+.answers .side-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+.answers .tab { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; text-decoration: none; }
+.answers .tab .ico { width: 28px; height: 28px; }
+.answers .tab[aria-current] { background: var(--primary); color: var(--on-primary); }
+.boards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px 14px; }
+.boards a { display: grid; gap: 2px; text-decoration: none; transition: scale .15s; }
+.boards a:active { scale: .96; }
+.boards .preview { width: 100%; border-radius: 10px; overflow: hidden; margin-bottom: 6px; }
+.boards strong { font-size: 1.02rem; line-height: 1.5; }
+.boards a > span:last-child { color: var(--muted); font-size: .92rem; }
+.boards b { color: var(--ink); }
+.answers .other { margin-top: 28px; border-radius: 14px; background: var(--surface); }
+.answers .other summary { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 10px 16px; font-weight: 600; cursor: pointer; }
+.answers .other summary::-webkit-details-marker { display: none; }
+.answers .other summary::after { content: '+'; font-size: 1.3rem; color: var(--muted); }
+.answers .other[open] summary::after { content: '−'; }
+.answers .other p { margin: 0; padding-inline: 16px; }
+.answers .other ol { margin: 8px 0 0; padding: 0 36px 16px 16px; line-height: 2; }
+.practice { display: flex; align-items: center; gap: 16px; margin-top: 20px; padding: 14px 16px; border-radius: 14px; background: var(--surface); }
+.practice > div { flex: 1; display: grid; gap: 4px; }
+.practice span { color: var(--muted); font-size: .92rem; }
+.practice progress { width: 100%; }
+.practice .btn { flex: none; min-height: 48px; display: grid; place-items: center; }
+.answering .rules { margin: 0 0 8px; padding-inline-start: 22px; line-height: 2; }
+.lesson.easy .move-head .plain { display: block; color: var(--muted); font-size: .95rem; }
+.invite { display: flex; align-items: center; gap: 16px; padding: 12px; margin-bottom: 28px; border-radius: 16px; background: var(--surface); text-decoration: none; }
+.invite .preview { flex: none; width: 96px; border-radius: 8px; overflow: hidden; }
+.invite strong { display: block; font-size: 1.2rem; line-height: 1.5; }
+.invite span span { color: var(--muted); line-height: 1.6; }
+@media (min-width: 761px) {
+  .stage:has(.answering) .lesson-top { grid-column: 1 / -1; }
+  .answering .lesson-nav { margin-top: 16px; }
+  .next-steps { display: grid; gap: 10px; margin-top: 20px; }
+  .next-steps h2 { font-size: 1.2rem; margin: 0; }
+}
+@media (max-width: 760px) {
+  main:has(.answers) .practice { position: sticky; bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 5; padding: 8px 14px; box-shadow: 0 8px 24px #0005; background: var(--raised); }
+  .practice > div { gap: 0; }
+  .practice progress { display: none; }
+  .boards { grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .boards a { transition: none; } }

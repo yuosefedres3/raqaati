@@ -1,19 +1,33 @@
 {
-  "updated": "2026-12-26",
+  "updated": "2026-12-27",
   "items": [
     {
       "tag": "بطولة العالم للسريع",
-      "title": "بلشت بطولة العالم للسريع: كارلسن فاز وأرونيان خسر بالجولة الأولى",
-      "body": "كارلسن غلب دانييل يوفا، وكاروانا غلب تونغ شياو. الإيطالي لورنزو لوديتشي غلب ليفون أرونيان.",
+      "title": "سارانا متصدر لحاله بعد أول يوم بـ5 من 5",
+      "body": "أليكسي سارانا غلب أرجون إريغايسي وكاروانا ورا بعض. كارلسن معه 4 من 5 بعد تعادلين مع نيمان وسليمانلي.",
+      "source": "FIDE",
+      "url": "https://www.fide.com/fide-world-rapid-championship-2026-day-1-sarana-leads-open-4-way-tie-in-women/"
+    },
+    {
+      "tag": "شطرنج السيدات",
+      "title": "أربع لاعبات متصدرات ببطولة العالم للسريع للسيدات",
+      "body": "تان تشونغيي وسونغ يوشين ونانا دزاغنيدزه ومريم مكرتشيان معهن 4 من 4 بعد أول يوم. مكرتشيان غلبت هامبي كونيرو بالجولة الرابعة.",
       "source": "ChessBase",
-      "url": "https://en.chessbase.com/post/world-rapid-blitz-2026-live"
+      "url": "https://en.chessbase.com/post/world-rapid-blitz-2026-women-1"
+    },
+    {
+      "tag": "مواهب",
+      "title": "شارفي (12 سنة) كسبت 102 نقطة تصنيف بيوم واحد",
+      "body": "الهندية شارفي جمعت 3 من 4 بأول يوم من بطولة العالم للسريع للسيدات. من يلي غلبتهن الأستاذة الكبيرة جاو شيويه.",
+      "source": "ChessBase India",
+      "url": "https://chessbase.in/news-bites/charvi-gains-102-elo-points-on-day-1-of-world-rapid-2026"
     },
     {
       "tag": "بطولة العالم للسريع",
-      "title": "بطولة العالم للسريع والبليتز بإسطنبول من 26 لـ30 كانون الأول",
-      "body": "كارلسن بيدافع عن لقبيه، ومن المشاركين كاروانا وعبد الستوروف ونيبومنياشي. السريع 13 جولة، والبليتز المفتوح 19 جولة وبعدها أول أربعة بيلعبوا أدوار إقصائية.",
-      "source": "FIDE",
-      "url": "https://www.fide.com/istanbul-prepares-for-a-spectacular-end-to-the-chess-year/"
+      "title": "مفاجآت أول يوم: خسارة عبد الستوروف وكايمر وفاشييه-لاغراف",
+      "body": "وهاب شانال غلب عبد الستوروف ودوبوف، ومهدي غلامي أوريمي غلب كايمر. وبراندون جيكوبسون غلب فاشييه-لاغراف بـ91 نقلة.",
+      "source": "Chess.com",
+      "url": "https://www.chess.com/news/view/2026-fide-world-rapid-chess-championship-day-1"
     },
     {
       "tag": "بطولات",
@@ -28,20 +42,6 @@
       "body": "الأمريكي تاني أديوومي فاز ببطولة أمريكا الشمالية للشباب بـ7.5 من 9، وأخد النورم التالت والأخير. ببطولة البنات فازت صوفي لي بنفس الرصيد.",
       "source": "FIDE",
       "url": "https://www.fide.com/2026-north-american-junior-championship/"
-    },
-    {
-      "tag": "بطولات",
-      "title": "تشيناي بتستضيف أول جولة من Total Chess بآذار 2027",
-      "body": "الجولة الأولى من بطولة العالم الجديدة Total Chess رح تكون بمدينة تشيناي بالهند. البطولة معترف فيها من FIDE، وبتجمع الكلاسيكي السريع والرابيد والبليتز.",
-      "source": "ChessBase",
-      "url": "https://en.chessbase.com/post/total-chess-tour-2027-chennai"
-    },
-    {
-      "tag": "شطرنج أونلاين",
-      "title": "نيهال وسينداروف بنص نهائي Speed Chess",
-      "body": "نيهال سارين غلب ناكامورا، وبطل العالم سينداروف غلب فيروزجا بربع النهائي. الاتنين تأهلوا للأدوار النهائية بلندن.",
-      "source": "Chess.com",
-      "url": "https://www.chess.com/news/view/2026-speed-chess-championship-qf-nakamura-nihal-firouzja-sindarov"
     }
   ]
 }

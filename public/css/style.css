@@ -1430,3 +1430,9 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 3px; }
 .strip .remind p { margin: 0; }
 .remind-hour { display: flex; align-items: center; gap: 8px; }
 .remind-hour select { min-height: 46px; padding: 4px 12px; border: 1px solid var(--rule); border-radius: 10px; background: var(--raised); color: var(--ink); font: inherit; }
+
+.topics { display: grid; gap: 4px; margin: 4px 0 18px; max-width: 34rem; }
+.topics .switch { min-height: 60px; gap: 14px; padding: 6px 0; border-bottom: 1px solid var(--rule); font-size: 1rem; }
+.topics .switch input { flex: none; width: 24px; height: 24px; }
+.topics .switch span { display: grid; line-height: 1.5; }
+.topics small { color: var(--muted); font-size: .9rem; }

@@ -280,6 +280,7 @@
     drawOpenings();
     // وصل تقدّم من جهاز تاني: منعيد الصفحة، إلا إذا عم يكتب اسمه
     root.addEventListener('raqaati:synced', () => { if (UI.alive(token) && !host.contains(document.activeElement)) page(id === 'games' ? '' : id); }, { once: true });
+    if (id === 'alerts') setTimeout(() => { if (UI.alive(token)) host.querySelector('.remind')?.scrollIntoView(); }, 0);
     if (id === 'games') setTimeout(() => { if (UI.alive(token)) games.scrollIntoView(); }, 0);
   }
 

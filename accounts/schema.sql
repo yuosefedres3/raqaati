@@ -15,8 +15,9 @@ CREATE TABLE IF NOT EXISTS sessions (
 );
 CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user);
 CREATE INDEX IF NOT EXISTS sessions_expires ON sessions(expires);
--- التذكير اليومي: عنوان الجهاز عند خدمة الإشعارات والوقت الجاي وبس، بلا أي ربط بالحساب. at: إيمتى التذكير الجاي، sent: كم تذكير انبعت من آخر زيارة
-CREATE TABLE IF NOT EXISTS push (endpoint TEXT PRIMARY KEY, at INTEGER NOT NULL, sent INTEGER NOT NULL DEFAULT 0);
-CREATE INDEX IF NOT EXISTS push_at ON push(at);
+-- الإشعارات: عنوان الجهاز عند خدمة الإشعارات والمواعيد وبس، بلا أي ربط بالحساب.
+-- at: الموعد الجاي (مرة باليوم)، topics: شو اختار (1 تذكير، 2 ملخص الأسبوع، 4 دروس، 8 أخبار)، since: أول موعد للتذكير، week: موعد الملخص، seen: آخر جديد شافه
+CREATE TABLE IF NOT EXISTS reminders (endpoint TEXT PRIMARY KEY, at INTEGER NOT NULL, topics INTEGER NOT NULL DEFAULT 1, since INTEGER NOT NULL, week INTEGER NOT NULL DEFAULT 0, seen INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS reminders_at ON reminders(at);
 -- مفتاح توقيع الإشعارات: الخادم بيعمله لحاله أول مرة
 CREATE TABLE IF NOT EXISTS push_key (id INTEGER PRIMARY KEY CHECK (id = 1), pub TEXT NOT NULL, jwk TEXT NOT NULL);

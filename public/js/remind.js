@@ -69,7 +69,7 @@
   }
   let timer = 0;
   const later = () => { if (isOn()) { clearTimeout(timer); timer = setTimeout(() => plan().catch(() => {}), 1500); } };
-  async function start(hour = 19) {
+  async function start(hour = 16) {
     if (await Notification.requestPermission() !== 'granted') return 'blocked';
     write({ hour, topics: 1 });
     try { await plan(true); } catch (e) { write({}); throw e; }
@@ -109,7 +109,7 @@
       const on = isOn(), title = small ? h('strong', {}, on ? `تمام، منذكّرك ${clock(read().hour)}` : 'ذكّرني كل يوم') : h('h2', {}, 'الإشعارات');
       if (!able) return fill(host, title, h('p', {}, 'ع الآيفون، الإشعارات بتشتغل بس لما يكون رقعتي تطبيق ع شاشتك.'), btn('كيف بنزّله؟', () => root.Install.open(), 'btn primary'));
       if (Notification.permission === 'denied') return fill(host, title, h('p', {}, 'الإشعارات مسكّرة لرقعتي من إعدادات المتصفح. افتحها من هونيك وارجع لهون.'));
-      fill(host, small ? h('div', {}, title, h('span', {}, on ? ['فيك كمان تختار ملخص الأسبوع والدروس الجديدة والأخبار. ', h('a', { href: '#profile-alerts' }, 'اختار من هون')] : 'إشعار واحد المسا، وبيسكت إذا لعبت.')) : [title, h('p', {}, on ? 'اختار شو بدك يوصلك. مهما اخترت، إشعار واحد باليوم وبس.' : 'إشعار واحد باليوم حتى ما تنقطع سلسلتك. إذا لعبت قبله، ما بيوصلك.')],
+      fill(host, small ? h('div', {}, title, h('span', {}, on ? ['فيك كمان تختار ملخص الأسبوع والدروس الجديدة والأخبار. ', h('a', { href: '#profile-alerts' }, 'اختار من هون')] : 'إشعار واحد العصر، وبيسكت إذا لعبت.')) : [title, h('p', {}, on ? 'اختار شو بدك يوصلك. مهما اخترت، إشعار واحد باليوم وبس.' : 'إشعار واحد باليوم حتى ما تنقطع سلسلتك. إذا لعبت قبله، ما بيوصلك.')],
         said && h('p', { class: 'account-error', role: 'alert' }, said),
         on ? !small && [
           h('div', { class: 'topics' }, TOPICS.map(([bit, name, about]) => h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: !!((read().topics || 1) & bit), disabled: busy, onchange: act(() => toggle(bit)) }), h('span', {}, h('strong', {}, name), h('small', {}, about))))),

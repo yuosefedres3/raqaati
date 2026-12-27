@@ -169,6 +169,7 @@
     fill(main, h('div', { class: 'narrow' }, planBlock(true),
       ranked.length ? h('section', { class: 'habits' }, h('h2', {}, 'شو لاحظ المدرب بآخر شهر'),
         h('ul', { class: 'phases' }, ranked.map((x) => h('li', {}, h('span', {}, Plan.KINDS[x.kind].label), h('progress', { value: x.count, max: ranked[0].count, 'aria-label': Plan.KINDS[x.kind].label }), h('b', {}, x.count))))) : null));
+    root.Progress.planDone();
   }
   const chapters = () => h('ol', { class: 'rows chapters' }, CATEGORIES.map((c) => h('li', {}, h('a', { href: `#cat-${c.id}` },
     diagram(c.lessons),
@@ -246,9 +247,9 @@
       // عالموبايل: أربع أبواب سريعة وخطتك أول، والباقي بـ«تعلّم» و«المزيد»
       small ? h('div', { class: 'home-rest' },
         h('nav', { class: 'more-tiles quick', 'aria-label': 'أبواب سريعة' }, quick('answers', 'P', 'شو لعب خصمك؟'), quick('race', 'Q', 'سباق الألغاز'), quick('online', 'R', 'العب مع صاحبك'), quick('champion', 'K', 'العب مكان البطل')),
-        fresh ? null : planBlock(), journey()) : null,
+        fresh ? null : [root.Progress.strip(), planBlock()], journey()) : null,
       root.People.hero(),
-      small ? h('div', { class: 'home-rest' }, channel(), section('آخر الأخبار', ['news', 'كل الأخبار'], headlines)) : h('div', { class: 'home-rest' }, fresh ? null : planBlock(), journey(),
+      small ? h('div', { class: 'home-rest' }, channel(), section('آخر الأخبار', ['news', 'كل الأخبار'], headlines)) : h('div', { class: 'home-rest' }, fresh ? null : [root.Progress.strip(), planBlock()], journey(),
       section('الفهرس', ['learn', 'كل الدروس'], chapters()),
       channel(),
       section('كمان', null, h('ul', { class: 'rows' },
@@ -261,6 +262,7 @@
         linkRow('profile', level.now.piece, 'بروفايلك ومستواك', level.next ? `إنت ${level.now.name}. باقي ${level.left} نقطة لتصير ${level.next.name}` : 'وصلت لأعلى مستوى', h('b', {}, Rating.mine().value)))),
       section('آخر الأخبار', ['news', 'كل الأخبار'], headlines))));
     root.Puzzles.daily(host, title, status, dailyEnd);
+    root.Progress.planDone();
     loadNews().then((news) => {
       if (UI.alive(token)) fill(headlines, news.items.slice(0, 3).map((item) => h('li', {}, h('a', { href: '#news' }, h('span', { class: 'row-text' }, h('strong', {}, item.title), h('span', {}, item.tag || ''))))));
     }).catch(() => {});
@@ -272,7 +274,7 @@
       h('header', { class: 'page-head' }, h('h1', {}, 'تعلّم'), h('p', {}, 'امشي بالترتيب، وتقدّمك بينحفظ لحاله.'),
         next && h('a', { class: 'btn primary big', href: `#lesson-${next.id}` }, `${Store.done.size ? 'كمّل' : 'ابدأ'}: ${next.title}`),
         h('a', { href: '#level' }, 'شو مستواك؟ ست وضعيات ومنقلك من وين تبلّش')),
-      root.AnswersPage.invite(), journey(), chapters()));
+      root.Progress.strip(), root.Progress.path(), root.AnswersPage.invite(), h('h2', {}, 'كل الأقسام'), chapters()));
   }
   function category(id) {
     const cat = CATEGORIES.find((c) => c.id === id) || CATEGORIES[0];
@@ -315,6 +317,7 @@
     const hasMoves = lesson.steps.some((s) => s[0]);
     // الخط الأساسي، أو فرع: نفس البداية وبعدين رد مختلف من الخصم
     let steps = lesson.steps, branch = null;
+    let reward = null, misses = 0;
     let trying = !!lesson.puzzle, at, chess, previous, message, revealed, assisted, timer;
 
     const host = h('div', {});
@@ -330,6 +333,7 @@
 
     // at = عدد الخطوات اللي انعرضت
     function goto(n) {
+      misses = 0;
       clearTimeout(timer);
       chess = new Chess(lesson.fen);
       previous = null;
@@ -364,11 +368,16 @@
       const expected = steps[at][0];
       const played = chess.find(input);
       if (!played || chess.san(played) !== expected) {
-        message = { bad: true, text: 'مش هاي النقلة. فكّر كمان مرة.' };
-        return render();
+        // تاني غلطة: السهم بيورجيك
+        if (++misses > 1) revealed = assisted = true;
+        message = { bad: true, text: revealed ? 'مش هاي. السهم ورجاك النقلة، العبها إنت.' : 'مش هاي النقلة. فكّر كمان مرة.' };
+        root.Sound.buzz('bad');
+        render();
+        return board.shake();
       }
       goto(at + 1);
       message = { bad: false, text: 'صح!' };
+      root.Sound.buzz('good');
       render();
       autoplay();
     }
@@ -386,7 +395,15 @@
         arrows = [Chess.squareName(m.from) + Chess.squareName(m.to)];
       }
       if (trying && current && chess.turn === side && current[2]) arrows = arrows.concat(current[2]);
-      if (finished && !branch && (!trying || !assisted)) { if (!Store.done.has(lesson.id)) UI.track('lesson_done', { item_id: lesson.id }); Store.markDone(lesson.id); Plan.update('lesson', lesson.id); }
+      if (finished && !branch && (!trying || !assisted)) {
+        if (!Store.done.has(lesson.id)) {
+          UI.track('lesson_done', { item_id: lesson.id });
+          reward = root.Progress.earn(() => Store.markDone(lesson.id));
+          // خلّصه بإيده: شاشة فوز. قراه قراءة: سطر صغير تحت الشرح
+          if (trying) { const got = reward; setTimeout(() => UI.alive(token) && root.Progress.party('خلّصت الدرس!', lesson.title, got, after ? [`#lesson-${after.id}`, 'الدرس الجاي'] : ['#learn', 'كل الدروس']), 900); }
+        }
+        Plan.update('lesson', lesson.id);
+      }
       const brilliant = movedNow && lesson.puzzle && movedNow.fen.split(' ')[1] === side && Coach.isSacrifice(movedNow.fen, movedNow.uci);
       board.set(chess, {
         flip: side === 'b',
@@ -431,7 +448,8 @@
         message && h('p', { class: message.bad ? 'bad' : 'good' }, message.text),
         explain || ((text || !trying) && h('p', {}, text || (phone.matches ? lesson.summary : 'كبّس «التالي» وامشي نقلة نقلة.'))),
         myTurn && h('p', { class: 'status' }, `دورك (${side === 'w' ? 'أبيض' : 'أسود'}).`),
-        finished && trying && h('p', { class: 'good' }, assisted ? (branch ? 'خلصت مع مساعدة. أعدها لحالك.' : 'خلصت مع مساعدة. أعدها لحالك لتنحسب.') : branch ? 'ممتاز، حفظت هالفرع.' : 'ممتاز، خلّصت الدرس.'));
+        finished && trying && h('p', { class: 'good' }, assisted ? (branch ? 'خلصت مع مساعدة. أعدها لحالك.' : 'خلصت مع مساعدة. أعدها لحالك لتنحسب.') : branch ? 'ممتاز، حفظت هالفرع.' : 'ممتاز، خلّصت الدرس.'),
+        finished && reward && !trying && root.Progress.note(reward));
       panel.classList.toggle('easy', phone.matches);
       if (phone.matches) return easy();
       fill(top);

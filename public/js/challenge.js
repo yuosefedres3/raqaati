@@ -90,16 +90,24 @@
 
   // ---------- المستويات والأوسمة ----------
   const RANKS = [['P', 'بيدق', 0], ['N', 'حصان', 60], ['B', 'فيل', 160], ['R', 'قلعة', 320], ['Q', 'وزير', 550], ['K', 'ملك', 850]].map(([piece, name, need]) => ({ piece, name, need }));
-  const points = (x) => x.lessons * 10 + x.puzzles * 3;
+  const points = (x) => x.lessons * 10 + (x.puzzles + (x.answers || 0)) * 3;
   function rank(x) {
     const p = points(x), at = RANKS.findLastIndex((r) => p >= r.need), next = RANKS[at + 1] || null;
     return { at, points: p, now: RANKS[at], next, left: next ? next.need - p : 0, part: next ? (p - RANKS[at].need) / (next.need - RANKS[at].need) : 1 };
   }
   const won = (x, least) => x.games.some((g) => g.result === 'win' && g.delta != null && (least ? +g.level >= least : true));
+  const unit = (x, id) => !!x.units?.includes(id);
   const MEDALS = [
     { id: 'lesson', icon: 'P', name: 'أول خطوة', how: 'خلّص أول درس', got: (x) => x.lessons >= 1 },
     { id: 'lessons', icon: 'N', name: 'طالب شاطر', how: 'خلّص 15 درس', got: (x) => x.lessons >= 15 },
     { id: 'course', icon: 'Q', name: 'ختم الدروس', how: 'خلّص كل الدروس', got: (x) => x.lessons >= x.allLessons },
+    { id: 'unit-basics', icon: 'P', name: 'أساس متين', how: 'خلّص وحدة الأساسيات', got: (x) => unit(x, 'basics') },
+    { id: 'unit-openings', icon: 'B', name: 'خبير البدايات', how: 'خلّص الدروس الأساسية بالافتتاحيات', got: (x) => unit(x, 'openings') },
+    { id: 'unit-tactics', icon: 'N', name: 'عين الصقر', how: 'خلّص وحدة التكتيك', got: (x) => unit(x, 'tactics') },
+    { id: 'unit-middlegame', icon: 'R', name: 'صاحب خطة', how: 'خلّص وحدة وسط اللعبة', got: (x) => unit(x, 'middlegame') },
+    { id: 'unit-endgame', icon: 'K', name: 'سيّد النهايات', how: 'خلّص وحدة النهايات', got: (x) => unit(x, 'endgame') },
+    { id: 'guard', icon: 'b', name: 'حارس البداية', how: 'احفظ 10 ردود من «شو لعب خصمك؟»', got: (x) => x.answers >= 10 },
+    { id: 'steady', icon: '14', name: 'ما بيوقف', how: 'تعلّم أو العب 14 يوم ورا بعض', got: (x) => x.run >= 14 },
     { id: 'win', icon: 'R', name: 'أول ربح', how: 'اربح مباراة بدون تلميح ولا تراجع', got: (x) => won(x) },
     { id: 'club', icon: 'K', name: 'لاعب نادي', how: 'اربح على ريما أو أقوى، بدون تلميح', got: (x) => won(x, 4) },
     { id: 'brilliant', icon: '!!', name: 'بريليانت', how: 'العب نقلة بريليانت بمباراة', got: (x) => x.brilliants >= 1 },

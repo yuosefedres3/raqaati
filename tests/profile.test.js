@@ -20,11 +20,22 @@ test('older games give back the rating line, oldest first', () => {
 });
 test('streaks count neighbouring days, and yesterday still counts', () => {
   const days = [10, 11, 12, 20, 21].reduce((all, d) => P.addDay(all, d), {});
-  assert.deepEqual(P.streaks(days, 21), { now: 2, best: 3 });
-  assert.deepEqual(P.streaks(days, 22), { now: 2, best: 3 });
-  assert.deepEqual(P.streaks(days, 23), { now: 0, best: 3 });
-  assert.deepEqual(P.streaks({}, 0), { now: 0, best: 0 });
+  const short = (all, t) => { const { now, best } = P.streaks(all, t); return { now, best }; };
+  assert.deepEqual(short(days, 21), { now: 2, best: 3 });
+  assert.deepEqual(short(days, 22), { now: 2, best: 3 });
+  assert.deepEqual(short(days, 23), { now: 0, best: 3 });
+  assert.deepEqual(short({}, 0), { now: 0, best: 0 });
   assert.equal(P.addDay(days, 21)[21], 2);
+});
+test('five days in a row earn a rest day, two at most, and it is spent on a missed day', () => {
+  const row = (...list) => Object.fromEntries(list.map((d) => [d, 1]));
+  const five = row(1, 2, 3, 4, 5);
+  assert.deepEqual(P.streaks(five, 5), { now: 5, best: 5, rest: 1, rests: [] });
+  assert.deepEqual(P.streaks(five, 7), { now: 5, best: 5, rest: 0, rests: [6] });
+  assert.equal(P.streaks(five, 8).now, 0);
+  assert.deepEqual(P.streaks(row(1, 2, 3, 4, 5, 7), 7), { now: 6, best: 6, rest: 0, rests: [6] });
+  assert.equal(P.streaks(row(1, 2, 3, 4, 5, 7, 9), 9).now, 1, 'only one was earned');
+  assert.equal(P.streaks(Object.fromEntries(Array.from({ length: 20 }, (_, i) => [i, 1])), 19).rest, 2);
 });
 test('the longest known line names the opening', () => {
   const index = new Map([['e4', "King's Pawn"], ['e4 e5 Nf3 Nc6 Bc4', 'Italian Game']]);

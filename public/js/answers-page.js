@@ -158,10 +158,10 @@
       const id = key(side, path), dates = Store.pref('answersDue', {}), learned = known(), before = standing(side).open;
       const next = review(learned.has(id) ? dates[id] || [0, 0] : null, !helped, today());
       if (next) Store.setPref('answersDue', Object.assign({}, dates, { [id]: next }));
-      if (!helped) Store.setPref('answers', [...learned.add(id)]);
+      const got = root.Progress.earn(() => { if (!helped) Store.setPref('answers', [...learned.add(id)]); root.Profile.touch(); root.Moments.check(); });
       const after = standing(side).open;
       passed = before >= 0 && after !== before ? before + 1 : null;
-      if (passed) setTimeout(() => s.alive() && Sound.play('win'), 400);
+      if (passed || got.won.length) setTimeout(() => s.alive() && root.Progress.party(passed ? `خلّصت المرحلة ${passed}!` : 'مبروك!', passed && 'خمس ردود صاروا بجيبتك. رح نرجّعهن لعندك بعدين لتثبّتهن.', got, null), 900);
     }
     function draw() {
       const o = path[state === 'right' || state === 'done' ? at - 1 : Math.min(at, path.length - 1)];

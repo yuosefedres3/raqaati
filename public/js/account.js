@@ -9,7 +9,7 @@
   const each = (a, b, pick) => Object.fromEntries([...new Set([...Object.keys(a || {}), ...Object.keys(b || {})])].map((k) => [k, pick(a?.[k], b?.[k])]));
   const most = (a, b) => Math.max(a || 0, b || 0);
   const RULES = {
-    race: most, pawn: most, brilliants: most,
+    race: most, pawn: most, planParty: most, brilliants: most,
     since: (a, b) => Math.min(a || b, b || a),
     days: (a, b) => each(a, b, most), heroes: (a, b) => each(a, b, most), phases: (a, b) => each(a, b, most),
     record: (a, b) => ({ by: each(a.by, b.by, (x, y) => [0, 1, 2].map((i) => most(x?.[i], y?.[i]))), best: (a.best?.elo || 0) > (b.best?.elo || 0) ? a.best : b.best || a.best || null }),

@@ -29,19 +29,25 @@
     return {
       lessons: Store.done.size, allLessons: root.CATEGORIES.reduce((n, c) => n + c.lessons.length, 0), games: Store.games,
       puzzles: puzzles.total ?? (puzzles.seen || []).length, brilliants: Store.pref('brilliants', 0),
+      answers: Store.pref('answers', []).length, run: root.Profile ? root.Profile.streaks(root.Profile.days(), Challenge.dayNumber(new Date())).best : 0,
+      units: root.CATEGORIES.filter((c) => c.lessons.every((l) => l.more || Store.done.has(l.id))).map((c) => c.id),
       streak: Store.pref('daily', {}).best || 0, race: Store.pref('race', 0), hero: Math.max(0, ...Object.values(Store.pref('heroes', {}))),
     };
   }
   const medalIcon = (icon) => (/^[a-z]$/i.test(icon) ? root.pieceIcon(icon) : h('b', { dir: 'ltr' }, icon));
   // اللي انكسب بيضل، حتى إذا انمسحت المباراة من القائمة
+  // شاشة الفوز بتجمع الجوايز عندها بدل الإشعارات
+  let held = null;
+  function collect(work) { held = []; try { work(); return held; } finally { held = null; } }
   function check() {
+    const say = (...prize) => (held ? held.push(prize) : toast(...prize));
     const x = facts(), kept = Store.pref('medals', null), before = kept || { ids: [], rank: 0 };
     const fresh = Challenge.MEDALS.filter((m) => !before.ids.includes(m.id) && m.got(x));
     const at = Math.max(before.rank, Challenge.rank(x).at);
     if (!kept || fresh.length || at > before.rank) Store.setPref('medals', { ids: [...before.ids, ...fresh.map((m) => m.id)], rank: at });
     if (!kept && Store.done.size + Store.games.length > 1) return; // لاعب قديم: منسجّلهم بدون ما نغرقه إشعارات
-    if (at > before.rank) toast(root.pieceIcon(Challenge.RANKS[at].piece), `ترقّيت! صرت ${Challenge.RANKS[at].name}.`);
-    fresh.forEach((m) => toast(medalIcon(m.icon), `وسام جديد: ${m.name}`));
+    if (at > before.rank) say(root.pieceIcon(Challenge.RANKS[at].piece), `ترقّيت! صرت ${Challenge.RANKS[at].name}.`);
+    fresh.forEach((m) => say(medalIcon(m.icon), `وسام جديد: ${m.name}`));
   }
   const shelf = h('div', { class: 'toasts', role: 'status' });
   document.body.append(shelf);
@@ -56,7 +62,7 @@
     return h('section', { class: 'level' },
       h('h2', {}, `مستواك: ${r.now.name}`),
       h('ol', { class: 'ranks' }, Challenge.RANKS.map((k, i) => h('li', { class: i === r.at ? 'now' : i < r.at ? 'past' : '', 'aria-current': i === r.at ? 'step' : null }, root.pieceIcon(k.piece), h('span', {}, k.name)))),
-      r.next ? [h('progress', { value: r.part, max: 1, 'aria-label': 'تقدّمك للمستوى الجاي' }), h('p', { class: 'muted' }, `باقي ${r.left} نقطة لتصير ${r.next.name}. كل درس 10 نقاط، وكل لغز 3.`)] : h('p', {}, 'وصلت لأعلى مستوى. الرقعة إلك.'),
+      r.next ? [h('progress', { value: r.part, max: 1, 'aria-label': 'تقدّمك للمستوى الجاي' }), h('p', { class: 'muted' }, `باقي ${r.left} نقطة لتصير ${r.next.name}. كل درس 10 نقاط، وكل لغز أو رد حفظته 3.`)] : h('p', {}, 'وصلت لأعلى مستوى. الرقعة إلك.'),
       h('h2', {}, `أوسمتك: ${Challenge.MEDALS.filter(has).length} من ${Challenge.MEDALS.length}`),
       h('ul', { class: 'medals' }, Challenge.MEDALS.map((m) => h('li', { class: has(m) ? 'got' : '' }, h('span', { class: 'medal' + (has(m) ? ' got' : ''), 'aria-hidden': 'true' }, medalIcon(m.icon)),
         h('strong', {}, m.name, has(m) && h('span', { class: 'sr' }, ' (كسبته)')), h('small', {}, m.how)))));
@@ -346,5 +352,5 @@
     render();
   }
 
-  root.Moments = { shareRow, link, facts, check, levelBlock, celebrate, card, race, heroes };
+  root.Moments = { shareRow, link, facts, check, collect, levelBlock, celebrate, card, race, heroes };
 })(this);

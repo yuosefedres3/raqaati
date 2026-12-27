@@ -43,13 +43,19 @@
     return Object.fromEntries(Object.entries(all).sort((a, b) => a[0] - b[0]).slice(-400));
   }
   function streaks(days, today) {
-    let best = 0, run = 0, before = null;
+    // كل 5 أيام ورا بعض بتكسب يوم راحة (لحد يومين)، وبينصرف لحاله إذا غبت. rests: الأيام اللي غطّاها
+    let best = 0, run = 0, before = null, rest = 0, rests = [];
+    const cover = (from, to) => { for (let d = from; d < to; d++) { rests.push(d); rest--; } };
     for (const d of Object.keys(days || {}).map(Number).sort((a, b) => a - b)) {
-      run = d - 1 === before ? run + 1 : 1;
+      if (before !== null && d - before - 1 <= rest) { cover(before + 1, d); run++; } else { run = 1; rest = 0; rests = []; }
+      if (run % 5 === 0) rest = Math.min(2, rest + 1);
       best = Math.max(best, run);
       before = d;
     }
-    return { now: before >= today - 1 && before !== null ? run : 0, best };
+    const alive = before !== null && Math.max(0, today - before - 1) <= rest;
+    if (!alive) return { now: 0, best, rest: 0, rests: [] };
+    cover(before + 1, today);
+    return { now: run, best, rest, rests };
   }
 
   // ---------- الافتتاحيات ----------
@@ -297,5 +303,5 @@
     return h('section', { class: 'backup' }, h('h2', {}, 'نسخة احتياطية'), note, h('div', { class: 'row' }, btn('نزّل نسخة', save), btn('رجّع نسخة', () => file.click())), file);
   }
 
-  root.Profile = { page, player, played, log, touch, avatarOf, avatar, myAvatar, face };
+  root.Profile = { page, player, played, log, touch, days, streaks, avatarOf, avatar, myAvatar, face };
 })(this);

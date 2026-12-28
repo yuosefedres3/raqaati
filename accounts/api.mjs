@@ -76,6 +76,12 @@ function valid(data) {
     data.prefs !== null && typeof data.prefs === 'object' && !Array.isArray(data.prefs);
 }
 
+// مين داخل؟ (send.mjs بيستعملها كمان)
+export async function session(request, db) {
+  const token = readCookie(request, 'session');
+  return (token && await db.prepare('SELECT u.id, u.slug, u.version, u.updated FROM sessions s JOIN users u ON u.id = s.user WHERE s.token = ? AND s.expires > ?').bind(await hash(token), Date.now()).first()) || null;
+}
+
 // ---------- الطلبات ----------
 export async function handle(request, env) {
   try { return await answer(request, env); } catch (e) {
@@ -124,7 +130,7 @@ async function answer(request, env) {
     if (request.headers.get('Origin') !== url.origin) return json(403, { error: 'bad origin' });
     if (!(request.headers.get('Content-Type') || '').startsWith('application/json')) return json(415, { error: 'json only' });
   }
-  const me = token && await db.prepare('SELECT u.id, u.slug, u.version, u.updated FROM sessions s JOIN users u ON u.id = s.user WHERE s.token = ? AND s.expires > ?').bind(await hash(token), Date.now()).first();
+  const me = await session(request, db);
   if (!me) return json(401, { error: 'signed out' });
 
   if (method === 'GET' && path === 'sync') {

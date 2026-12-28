@@ -269,7 +269,8 @@
             h('p', {}, h('strong', { class: g.result }, names[g.result]), g.delta != null ? h('bdi', { dir: 'ltr', class: 'delta' }, g.delta >= 0 ? `+${g.delta}` : g.delta) : null),
             h('span', {}, `${rival(g)}، ${g.color === 'w' ? 'أبيض' : 'أسود'}`),
             h('span', { class: 'muted' }, date(g.played_at, { day: 'numeric', month: 'long' })),
-            h('a', { class: 'btn', href: `#analysis-${Date.parse(g.played_at)}` }, 'حلّلها')))))
+            h('a', { class: 'btn', href: `#analysis-${Date.parse(g.played_at)}` }, 'حلّلها'),
+            root.Send.available && g.moves.split(' ').length >= 10 ? h('a', { class: 'link', href: `#send-${Date.parse(g.played_at)}` }, 'ابعتها لنعملها فيديو') : null))))
           : h('p', { class: 'me-empty' }, 'لسا ما خلّصت أي مباراة. ', h('a', { href: '#play' }, 'العب وحدة هلأ')),
         Store.games.length > shown && btn('ورجيني أكتر', () => { shown += 12; drawGames(); }, 'btn'));
     }

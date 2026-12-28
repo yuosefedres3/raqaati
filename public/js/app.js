@@ -38,7 +38,8 @@
     list.splice(list.findIndex(([id]) => id === 'analysis') + 1, 0, ['setup', 'رتّب الرقعة', 'N']);
     list.splice(list.findIndex(([id]) => id === 'profile'), 1);
     list.unshift(['answers', 'شو لعب خصمك؟', 'P'], ['profile', 'بروفايلي', 'N'], ['race', 'سباق الألغاز', 'Q'], ['champion', 'مكان البطل', 'K']);
-    const here = ['setup', 'race', 'champion', 'answers'].includes(parse().page) ? parse().page : active;
+    if (root.Send.available) list.push(['send', 'ابعتلنا لعبتك', 'R']);
+    const here = ['setup', 'race', 'champion', 'answers', 'send'].includes(parse().page) ? parse().page : active;
     fill(tiles, list.map(([id, title, piece]) => h('a', { href: '#' + id, 'aria-current': here === id ? 'page' : null, onclick: closeMore }, id === 'profile' ? root.Profile.face() : icon(piece), h('span', {}, title))));
     if (UI.pageUrl('')) tiles.append(h('a', { class: 'wide', href: 'guide/' }, icon('K'), h('span', {}, 'شو في بالموقع؟', h('small', {}, 'شرح كل قسم وكل زر'))));
     if (root.Install && !root.Install.installed()) tiles.append(h('button', { type: 'button', class: 'wide', onclick: () => { closeMore(); root.Install.open(); } }, icon('P'), h('span', {}, 'نزّل رقعتي تطبيق', h('small', {}, 'ع شاشة موبايلك، بلا متجر'))));
@@ -213,6 +214,7 @@
     h('div', { class: 'channel-text' }, h('h2', {}, 'شطرنج بنص دقيقة'),
       h('p', {}, 'فخاخ، افتتاحيات، ونهايات حلوة. فيديوهات قصيرة بالعربي ع قناتنا بتيك توك.'),
       h('a', { class: 'btn big', href: TIKTOK, target: '_blank', rel: 'noopener', onclick: () => UI.track('tiktok_click') }, 'تابعنا ع تيك توك'),
+      root.Send.available ? h('a', { class: 'channel-send', href: '#send' }, 'ابعتلنا لعبتك، يمكن نعملها فيديو') : null,
       h('bdi', { dir: 'ltr', class: 'handle' }, '@raqaati.chess')),
     h('div', { class: 'reels', 'aria-hidden': 'true' }, ['napoleon', 'pawn', 'smother'].map((n) => h('img', { src: `assets/tiktok/${n}.jpg`, alt: '', width: 360, height: 640, loading: 'lazy' }))));
 
@@ -700,7 +702,7 @@
     UI.view++;
     const { page, id } = parse();
     drawNav();
-    const pages = { home, learn, plan: planPage, cat: () => category(id), answers: () => root.AnswersPage.page(id), lesson: () => lessonPage(id), play: () => playPage(id), analysis: () => analysisPage(id), setup: () => root.Setup.page(), openings: Pages.openings, library, people: () => root.People.people(id), videos: () => root.People.videos(), online: () => Lobby(...id.split('-')), stories: storiesPage, story: () => storyPage(id), news: newsPage, profile: () => root.Profile.page(id), games: () => root.Profile.page('games'), u: () => root.Profile.player(id), race: () => root.Moments.race(id), level: () => root.Level(), champion: () => root.Moments.heroes(id), puzzles: () => root.Puzzles(id) };
+    const pages = { home, learn, plan: planPage, cat: () => category(id), answers: () => root.AnswersPage.page(id), lesson: () => lessonPage(id), play: () => playPage(id), analysis: () => analysisPage(id), setup: () => root.Setup.page(), openings: Pages.openings, library, people: () => root.People.people(id), videos: () => root.People.videos(), online: () => Lobby(...id.split('-')), stories: storiesPage, story: () => storyPage(id), news: newsPage, profile: () => root.Profile.page(id), games: () => root.Profile.page('games'), u: () => root.Profile.player(id), send: () => root.Send.page(id), inbox: () => root.Send.inbox(), race: () => root.Moments.race(id), level: () => root.Level(), champion: () => root.Moments.heroes(id), puzzles: () => root.Puzzles(id) };
     (pages[page] || home)();
     window.scrollTo(0, 0);
     root.dispatchEvent(new Event('raqaati:page'));

@@ -1,33 +1,40 @@
 {
-  "updated": "2026-12-27",
+  "updated": "2026-12-28",
   "items": [
     {
       "tag": "بطولة العالم للسريع",
-      "title": "سارانا متصدر لحاله بعد أول يوم بـ5 من 5",
-      "body": "أليكسي سارانا غلب أرجون إريغايسي وكاروانا ورا بعض. كارلسن معه 4 من 5 بعد تعادلين مع نيمان وسليمانلي.",
-      "source": "Chess.com",
-      "url": "https://www.chess.com/news/view/2026-fide-world-rapid-chess-championship-day-1"
+      "title": "ستة لاعبين متصدرين سوا قبل آخر يوم",
+      "body": "كارلسن وأرجون إريغايسي وبراغناناندا وكاروانا وموريزي وخاقان أحمد معهم 7 من 9. كارلسن نجا من الخسارة قدام براغناناندا بالجولة التاسعة وطلعوا تعادل.",
+      "source": "ChessBase",
+      "url": "https://en.chessbase.com/post/world-rapid-blitz-2026-open-2"
     },
     {
       "tag": "شطرنج السيدات",
-      "title": "أربع لاعبات متصدرات ببطولة العالم للسريع للسيدات",
-      "body": "تان تشونغيي وسونغ يوشين ونانا دزاغنيدزه ومريم مكرتشيان معهن 4 من 4 بعد أول يوم. مكرتشيان غلبت هامبي كونيرو بالجولة الرابعة.",
-      "source": "FIDE",
-      "url": "https://www.fide.com/fide-world-rapid-championship-2026-day-1-sarana-leads-open-4-way-tie-in-women/"
+      "title": "لاغنو متصدرة لحالها بعد 4 انتصارات بيوم ميلادها",
+      "body": "كاترينا لاغنو صار معها 7 من 8 ببطولة العالم للسريع للسيدات. وراها بنص نقطة كونيرو ودزاغنيدزه وماريا موزيتشوك وشوفالوفا.",
+      "source": "ChessBase",
+      "url": "https://en.chessbase.com/post/world-rapid-blitz-2026-women-2"
     },
     {
       "tag": "مواهب",
-      "title": "شارفي (12 سنة) كسبت 102 نقطة تصنيف بيوم واحد",
-      "body": "الهندية شارفي جمعت 3 من 4 بأول يوم من بطولة العالم للسريع للسيدات. من يلي غلبتهن الأستاذة الكبيرة جاو شيويه.",
-      "source": "ChessBase India",
-      "url": "https://chessbase.in/news-bites/charvi-gains-102-elo-points-on-day-1-of-world-rapid-2026"
+      "title": "خاقان أحمد (15 سنة) مع المتصدرين وبلا ولا خسارة",
+      "body": "اللاعب الأذربيجاني بلّش البطولة بالترتيب 160، وغلب موريزي وما تشون وغرانديليوس وبرانيش. لسا لقبه أستاذ دولي.",
+      "source": "FIDE",
+      "url": "https://www.fide.com/fide-world-rapid-championship-2026-day-2-15-year-old-im-khagan-ahmad-leads-the-open-lagno-dominates-the-women/"
     },
     {
       "tag": "بطولة العالم للسريع",
-      "title": "مفاجآت أول يوم: خسارة عبد الستوروف وكايمر وفاشييه-لاغراف",
-      "body": "وهاب شانال غلب عبد الستوروف ودوبوف، ومهدي غلامي أوريمي غلب كايمر. وبراندون جيكوبسون غلب فاشييه-لاغراف بـ91 نقلة.",
-      "source": "Chess.com",
-      "url": "https://www.chess.com/news/view/2026-fide-world-rapid-chess-championship-day-1"
+      "title": "موريزي خسر مرتين بالبداية وبعدها ربح 6 ورا بعض",
+      "body": "الفرنسي مارك أندريا موريزي (19 سنة) خسر بالجولة الأولى والتالتة، وبعدها فاز بكل مبارياته لحد الجولة التاسعة. ما عنده ولا تعادل.",
+      "source": "ChessBase",
+      "url": "https://en.chessbase.com/post/world-rapid-blitz-2026-open-2"
+    },
+    {
+      "tag": "مواعيد",
+      "title": "ختام السريع بـ28 كانون الأول، والبليتز بـ29 و30",
+      "body": "الجولات بإسطنبول بتبلّش الساعة 2 الضهر بتوقيت إسطنبول. كارلسن عم يدافع عن لقبه بالسريع وبالبليتز.",
+      "source": "ChessBase India",
+      "url": "https://chessbase.in/news/fide-world-rapid-and-blitz-2026-starts-today-in-istanbul"
     },
     {
       "tag": "بطولات",
@@ -35,13 +42,6 @@
       "body": "جيكوبسون أخد المركز الأول ببطولة Sunway Sitges بفارق نقطة كاملة عن فيتوشكو. موسار طلع تالت بعد مباريات بليتز فاصلة.",
       "source": "ChessBase",
       "url": "https://en.chessbase.com/post/sunway-sitges-2026-final-report"
-    },
-    {
-      "tag": "ألقاب",
-      "title": "تاني أديوومي (16 سنة) كمّل شروط لقب أستاذ كبير",
-      "body": "الأمريكي تاني أديوومي فاز ببطولة أمريكا الشمالية للشباب بـ7.5 من 9، وأخد النورم التالت والأخير. ببطولة البنات فازت صوفي لي بنفس الرصيد.",
-      "source": "FIDE",
-      "url": "https://www.fide.com/2026-north-american-junior-championship/"
     }
   ]
 }

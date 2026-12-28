@@ -235,5 +235,25 @@
     draw();
   }
 
-  root.Send = { page, inbox, available };
+  // زر الوارد بالبروفايل: لصاحب الموقع وبس. إذا حدا زوّره بمتصفحه، الخادم بيرفض وما بيشوف شي
+  function shortcut() {
+    const host = h('div', { class: 'send-shortcut' });
+    const draw = async () => {
+      if (!root.Account.owner) return fill(host);
+      if (host.firstChild) return;
+      const count = h('b', { hidden: true });
+      fill(host, h('a', { href: '#inbox' }, icon('R'), h('span', {}, 'الألعاب اللي وصلت'), count));
+      try {
+        const { fresh } = await (await call('count')).json();
+        if (fresh) { count.textContent = `${fresh} جديدة`; count.hidden = false; }
+      } catch { /* الزر بيكفي بلا العدد */ }
+    };
+    draw();
+    // أول دخول: بنعرف مين صاحب الموقع بعد المزامنة
+    const again = () => { if (host.isConnected) draw(); else root.removeEventListener('raqaati:account', again); };
+    setTimeout(() => root.addEventListener('raqaati:account', again), 0);
+    return host;
+  }
+
+  root.Send = { page, inbox, shortcut, available };
 })(this);

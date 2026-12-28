@@ -1493,5 +1493,9 @@ dialog.win { position: fixed; width: min(420px, calc(100vw - 32px)); max-height:
 .inbox-list .done { opacity: .6; }
 .inbox-list p { margin: 0 0 6px; overflow-wrap: anywhere; }
 .inbox-list h2 { margin: 0; }
+.send-shortcut:empty { display: none; }
+.send-shortcut a { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 18px; border-radius: 14px; background: var(--surface); color: var(--ink); font-weight: 600; text-decoration: none; }
+.send-shortcut a:hover { background: var(--raised); }
+.send-shortcut b { margin-inline-start: auto; padding: 2px 12px; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-size: .92rem; }
 .channel-send { color: var(--on-stage); min-height: 44px; display: inline-flex; align-items: center; }
 @media (max-width: 640px) { .inbox-list li { grid-template-columns: minmax(0, 1fr); } }

@@ -80,7 +80,7 @@
         const now = snapshot(), merged = merge(now, got.data, before, first);
         if (JSON.stringify(merged) !== JSON.stringify(now)) { Store.absorb(merged); root.dispatchEvent(new Event('raqaati:synced')); }
       }
-      write('account', { id: got.id, version: got.version, slug: got.slug });
+      write('account', { id: got.id, version: got.version, slug: got.slug, owner: got.owner });
       if (!first && !Object.keys(before).length && got.data !== null) break;
       const put = await call('sync', 'PUT', { version: got.version, data: snapshot() });
       if (put.status === 413) return tell('full');
@@ -88,7 +88,7 @@
       if (put.status === 429) { await wait(3000); continue; }
       if (put.status === 401) return tell('expired');
       if (!put.ok) throw new Error(put.status);
-      write('account', { id: got.id, version: (await put.json()).version, slug: got.slug });
+      write('account', { id: got.id, version: (await put.json()).version, slug: got.slug, owner: got.owner });
       const left = dirty();
       for (const [k, n] of Object.entries(before)) if (left[k] === n) delete left[k];
       write('account-dirty', left);
@@ -215,5 +215,5 @@
     return host;
   }
 
-  root.Account = { available, start, sync, block, player, get linked() { return available && !!me(); } };
+  root.Account = { available, start, sync, block, player, get linked() { return available && !!me(); }, get owner() { return available && !!me()?.owner; } };
 })(this);

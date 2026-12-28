@@ -66,6 +66,11 @@ async function answer(request, env) {
     const { results } = await db.prepare('SELECT id, at, moves, link, side, name, tiktok, note, done FROM sent ORDER BY done, id DESC LIMIT 200').all();
     return json(200, results);
   }
+  if (request.method === 'GET' && path === 'count') {
+    if (!await owner()) return json(403, { error: 'owner only' });
+    await ready(db);
+    return json(200, { fresh: (await db.prepare('SELECT COUNT(*) AS n FROM sent WHERE done = 0').first()).n });
+  }
   if (request.method !== 'POST') return json(404, { error: 'not found' });
   if (request.headers.get('Origin') !== url.origin) return json(403, { error: 'bad origin' });
   if (!(request.headers.get('Content-Type') || '').startsWith('application/json')) return json(415, { error: 'json only' });

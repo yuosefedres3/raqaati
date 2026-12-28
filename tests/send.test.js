@@ -51,6 +51,11 @@ test('only the owner reads the games, and the sender can take one back', async (
   assert.equal((await ask('list', undefined, owner)).status, 403); // قبل ما ينحط OWNER ما حدا بيشوف
   env.OWNER = owner.id;
   assert.equal((await ask('list')).status, 403);
+  assert.equal((await ask('count')).status, 403);
+  assert.equal((await ask('count', undefined, other)).status, 403);
+  assert.deepEqual(await (await ask('count', undefined, owner)).json(), { fresh: 1 });
+  const flag = async (who) => (await (await (await import('../accounts/api.mjs')).handle(new Request(`${SITE}/api/account/sync`, { headers: { Cookie: who.cookie } }), env)).json()).owner;
+  assert.deepEqual([await flag(owner), await flag(other)], [true, undefined]);
   assert.equal((await ask('list', undefined, other)).status, 403);
   const [game] = await (await ask('list', undefined, owner)).json();
   assert.deepEqual([game.moves, game.name, game.tiktok, game.done, 'who' in game, 'token' in game], [OPERA, 'سامر', 'samer.chess', 0, false, false]);

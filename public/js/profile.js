@@ -276,7 +276,7 @@
     }
 
     drawTop(); drawTrend(); drawGames();
-    fill(host, top, root.Account.block(id === 'failed'), root.Remind?.block(), pair(trend, activity(days())), pair(results(record()), h('div', {}, openings, mistakes())), root.Moments.levelBlock(), games, backup());
+    fill(host, top, root.Send?.shortcut(), root.Account.block(id === 'failed'), root.Remind?.block(), pair(trend, activity(days())), pair(results(record()), h('div', {}, openings, mistakes())), root.Moments.levelBlock(), games, backup());
     fill(UI.main, host);
     drawOpenings();
     // وصل تقدّم من جهاز تاني: منعيد الصفحة، إلا إذا عم يكتب اسمه

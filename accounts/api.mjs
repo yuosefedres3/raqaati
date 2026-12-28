@@ -134,7 +134,7 @@ async function answer(request, env) {
   if (!me) return json(401, { error: 'signed out' });
 
   if (method === 'GET' && path === 'sync') {
-    const about = { id: me.id, slug: me.slug, version: me.version };
+    const about = { id: me.id, slug: me.slug, version: me.version, ...(env.OWNER && me.id === env.OWNER ? { owner: true } : {}) };
     if (url.searchParams.get('have') === `${me.id}.${me.version}`) return json(200, about);
     const row = await db.prepare('SELECT data, version FROM users WHERE id = ?').bind(me.id).first();
     return json(200, { ...about, version: row.version, data: row.data ? JSON.parse(row.data) : null });

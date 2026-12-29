@@ -1,40 +1,41 @@
 {
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "items": [
     {
       "tag": "بطولة العالم للسريع",
-      "title": "ستة لاعبين متصدرين سوا قبل آخر يوم",
-      "body": "كارلسن وأرجون إريغايسي وبراغناناندا وكاروانا وموريزي وخاقان أحمد معهم 7 من 9. كارلسن نجا من الخسارة قدام براغناناندا بالجولة التاسعة وطلعوا تعادل.",
-      "source": "ChessBase",
-      "url": "https://en.chessbase.com/post/world-rapid-blitz-2026-open-2"
+      "title": "براناف فينكاتيش (20 سنة) بطل العالم الجديد بالسريع",
+      "body": "الهندي جمع 10 من 13 بلا ولا خسارة بإسطنبول. كارلسن طلع تاني وسارانا تالت.",
+      "source": "Chess.com",
+      "url": "https://www.chess.com/news/view/pranav-lei-tingjie-win-2026-fide-world-rapid-chess-championships",
+      "big": "2026-12-29T11:49:00Z"
     },
     {
       "tag": "شطرنج السيدات",
-      "title": "لاغنو متصدرة لحالها بعد 4 انتصارات بيوم ميلادها",
-      "body": "كاترينا لاغنو صار معها 7 من 8 ببطولة العالم للسريع للسيدات. وراها بنص نقطة كونيرو ودزاغنيدزه وماريا موزيتشوك وشوفالوفا.",
-      "source": "ChessBase",
-      "url": "https://en.chessbase.com/post/world-rapid-blitz-2026-women-2"
-    },
-    {
-      "tag": "مواهب",
-      "title": "خاقان أحمد (15 سنة) مع المتصدرين وبلا ولا خسارة",
-      "body": "اللاعب الأذربيجاني بلّش البطولة بالترتيب 160، وغلب موريزي وما تشون وغرانديليوس وبرانيش. لسا لقبه أستاذ دولي.",
-      "source": "FIDE",
-      "url": "https://www.fide.com/fide-world-rapid-championship-2026-day-2-15-year-old-im-khagan-ahmad-leads-the-open-lagno-dominates-the-women/"
-    },
-    {
-      "tag": "بطولة العالم للسريع",
-      "title": "موريزي خسر مرتين بالبداية وبعدها ربح 6 ورا بعض",
-      "body": "الفرنسي مارك أندريا موريزي (19 سنة) خسر بالجولة الأولى والتالتة، وبعدها فاز بكل مبارياته لحد الجولة التاسعة. ما عنده ولا تعادل.",
-      "source": "ChessBase",
-      "url": "https://en.chessbase.com/post/world-rapid-blitz-2026-open-2"
+      "title": "لي تينغجيه بطلة العالم للسريع عند السيدات",
+      "body": "الصينية غلبت كاترينا لاغنو بآخر جولة بعد ما خلص وقت لاغنو، وصار معها 9 من 11. لاغنو طلعت تانية وماريا موزيتشوك تالتة.",
+      "source": "Chess.com",
+      "url": "https://www.chess.com/news/view/pranav-lei-tingjie-win-2026-fide-world-rapid-chess-championships"
     },
     {
       "tag": "مواعيد",
-      "title": "ختام السريع بـ28 كانون الأول، والبليتز بـ29 و30",
-      "body": "الجولات بإسطنبول بتبلّش الساعة 2 الضهر بتوقيت إسطنبول. كارلسن عم يدافع عن لقبه بالسريع وبالبليتز.",
-      "source": "ChessBase India",
-      "url": "https://chessbase.in/news/fide-world-rapid-and-blitz-2026-starts-today-in-istanbul"
+      "title": "بطولة العالم للبليتز بتبلّش اليوم بإسطنبول",
+      "body": "اليوم 13 جولة بالمفتوح و10 للسيدات، والبداية حوالي الساعة 2 الضهر بتوقيت إسطنبول. بكرا بتكمل الجولات وبعدها نص النهائي والنهائي.",
+      "source": "FIDE",
+      "url": "https://www.fide.com/fide-world-rapid-championship-2026-day-3-pranav-v-and-lei-tingjie-new-fide-world-rapid-champions/"
+    },
+    {
+      "tag": "لاعبين عرب",
+      "title": "الإماراتي سالم عبد الرحمن بالمركز 25 ببطولة العالم للسريع",
+      "body": "سالم أنهى البطولة المفتوحة بإسطنبول ومعه 8.5 من 13، يعني أقل من البطل بنقطة ونص.",
+      "source": "Chess.com",
+      "url": "https://www.chess.com/news/view/pranav-lei-tingjie-win-2026-fide-world-rapid-chess-championships"
+    },
+    {
+      "tag": "مواهب",
+      "title": "خاقان أحمد (15 سنة) بالمركز التاسع بالعالم بالسريع",
+      "body": "اللاعب الأذربيجاني بلّش بالترتيب 160 وخلّص بـ9 من 13. خسارته الوحيدة كانت قدام براغناناندا بالجولة 11.",
+      "source": "ChessBase",
+      "url": "https://en.chessbase.com/post/world-rapid-blitz-2026-open-3"
     },
     {
       "tag": "بطولات",

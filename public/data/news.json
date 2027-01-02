@@ -1,6 +1,34 @@
 {
-  "updated": "2026-12-29",
+  "updated": "2027-01-02",
   "items": [
+    {
+      "tag": "تصنيف",
+      "title": "كارلسن لسا الأول عالمياً بتصنيف كانون الثاني",
+      "body": "كارلسن معه 2804، وبعده كاروانا وناكامورا بـ2792 لكل واحد. بطل العالم سينداروف بالمركز الرابع بـ2779.",
+      "source": "Chess.com",
+      "url": "https://www.chess.com/news/view/january-2027-fide-rating-list"
+    },
+    {
+      "tag": "بطولة جاية",
+      "title": "بطولة تاتا ستيل بهولندا هالشهر",
+      "body": "النسخة 89 بفايك آن زيه بتخلص بـ31 كانون الثاني. من المشاركين سينداروف وعبد الستاروف وكايمر وغيري.",
+      "source": "ChessBase",
+      "url": "https://en.chessbase.com/post/tata-steel-chess-2027-announcement"
+    },
+    {
+      "tag": "بطولة العالم للبليتز",
+      "title": "كارلسن بطل العالم بالبليتز للمرة العاشرة",
+      "body": "غلب التركي إديز غوريل (18 سنة) بالنهائي 2.5-0.5 بإسطنبول، وهاد لقبه الخامس ورا بعض. نيمان ويو يانغيي أخدوا البرونز.",
+      "source": "ChessBase",
+      "url": "https://en.chessbase.com/post/world-rapid-blitz-2026-open-5"
+    },
+    {
+      "tag": "شطرنج السيدات",
+      "title": "جو جينر بطلة العالم للبليتز، وفضية لبنت عمرها 11 سنة",
+      "body": "الصينية جو جينر غلبت بودانا سيفاناندان 3-1 بالنهائي. هاد أول لقب عالمي إلها بالبليتز.",
+      "source": "ChessBase",
+      "url": "https://en.chessbase.com/post/world-rapid-blitz-2026-women-5"
+    },
     {
       "tag": "بطولة العالم للسريع",
       "title": "براناف فينكاتيش (20 سنة) بطل العالم الجديد بالسريع",
@@ -10,39 +38,11 @@
       "big": "2026-12-29T11:49:00Z"
     },
     {
-      "tag": "شطرنج السيدات",
-      "title": "لي تينغجيه بطلة العالم للسريع عند السيدات",
-      "body": "الصينية غلبت كاترينا لاغنو بآخر جولة بعد ما خلص وقت لاغنو، وصار معها 9 من 11. لاغنو طلعت تانية وماريا موزيتشوك تالتة.",
-      "source": "Chess.com",
-      "url": "https://www.chess.com/news/view/pranav-lei-tingjie-win-2026-fide-world-rapid-chess-championships"
-    },
-    {
-      "tag": "مواعيد",
-      "title": "بطولة العالم للبليتز بتبلّش اليوم بإسطنبول",
-      "body": "اليوم 13 جولة بالمفتوح و10 للسيدات، والبداية حوالي الساعة 2 الضهر بتوقيت إسطنبول. بكرا بتكمل الجولات وبعدها نص النهائي والنهائي.",
-      "source": "FIDE",
-      "url": "https://www.fide.com/fide-world-rapid-championship-2026-day-3-pranav-v-and-lei-tingjie-new-fide-world-rapid-champions/"
-    },
-    {
       "tag": "لاعبين عرب",
       "title": "الإماراتي سالم عبد الرحمن بالمركز 25 ببطولة العالم للسريع",
       "body": "سالم أنهى البطولة المفتوحة بإسطنبول ومعه 8.5 من 13، يعني أقل من البطل بنقطة ونص.",
       "source": "Chess.com",
       "url": "https://www.chess.com/news/view/pranav-lei-tingjie-win-2026-fide-world-rapid-chess-championships"
-    },
-    {
-      "tag": "مواهب",
-      "title": "خاقان أحمد (15 سنة) بالمركز التاسع بالعالم بالسريع",
-      "body": "اللاعب الأذربيجاني بلّش بالترتيب 160 وخلّص بـ9 من 13. خسارته الوحيدة كانت قدام براغناناندا بالجولة 11.",
-      "source": "ChessBase",
-      "url": "https://en.chessbase.com/post/world-rapid-blitz-2026-open-3"
-    },
-    {
-      "tag": "بطولات",
-      "title": "براندون جيكوبسون بيفوز ببطولة سيتجس بـ9 من 10",
-      "body": "جيكوبسون أخد المركز الأول ببطولة Sunway Sitges بفارق نقطة كاملة عن فيتوشكو. موسار طلع تالت بعد مباريات بليتز فاصلة.",
-      "source": "ChessBase",
-      "url": "https://en.chessbase.com/post/sunway-sitges-2026-final-report"
     }
   ]
 }
